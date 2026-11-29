@@ -16,7 +16,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 
 ## Queue (take from the top)
 - [x] Why Pocky has a bare handle (outlier: 4.6M views, 64x, Noble Deeds) - done 2026-11-28
-- [ ] Why is there empty space before the zero on a ruler (1.4M, 455x, TrueFlicks)
+- [x] Why is there empty space before the zero on a ruler (1.4M, 455x, TrueFlicks) - done 2026-11-29
 - [ ] Why do plastic chairs have a hole in the middle (746K, 8.7x, Craze Capsule)
 - [ ] Why the McFlurry spoon is hollow / shaped weird (306K, 38x, Bugs Boom)
 - [ ] Why are Takis rolled (206K, 4x, BiteBattle)

@@ -1,4 +1,4 @@
-"""Why Pocky Has a Bare Handle - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
+"""Why Is There Space Before the Zero on Your Ruler - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -2284,4 +2284,562 @@ class P10(Sc):
 FX_OK = {'ding', 'thud', 'sizzle', 'pop', 'boom', 'splat', 'rattle', 'riser', 'cash', 'tick', 'scratch', 'swipe', 'trombone', 'bigpop',
          'bloop', 'buzzer', 'wind', 'crack', 'rustle', 'tape', 'party', 'chime', 'squeak', 'swipe'}
 
-SCENES = [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10]
+# ================================================================ RULER props (generic, no logos)
+RYEL = (255, 214, 72)
+RBLU = (120, 200, 240)
+
+_RU = {}
+def ruler(L=1400, h=230, gap=70, ncm=15, col=RYEL, chip=0, zero_edge=False, zero_col=None, nums=True):
+    """Horizontal ruler sprite. Returns (sprite, mm->x function). chip = depth (px) of chipped/worn material on the left end."""
+    key = (L, h, gap, ncm, col, chip, zero_edge, zero_col, nums)
+    if key in _RU:
+        return _RU[key]
+    g = 16 if zero_edge else gap
+    ppm = (L - g - gap) / (ncm * 10.0)
+    im, d = _ss(L, h + 26)
+    s = SS
+    # thickness (2.5D) under body
+    d.rounded_rectangle([0, 22 * s, L * s, (h + 24) * s], 10 * s, fill=dk(col, 0.62))
+    d.rounded_rectangle([0, 0, L * s, h * s], 10 * s, fill=col)
+    d.rectangle([4 * s, h * 0.62 * s, (L - 4) * s, h * 0.68 * s], fill=lt(col, 0.35))
+    d.rectangle([4 * s, h * 0.9 * s, (L - 4) * s, (h - 3) * s], fill=dk(col, 0.9))
+    # margin shading on the blank ends (subtle, so the gap reads)
+    ink = (35, 30, 30)
+    fnt = font(int(h * 0.2 * s), FONT_BOLD)
+    for mm in range(ncm * 10 + 1):
+        x = (g + mm * ppm) * s
+        if mm % 10 == 0:
+            ln, w = h * 0.42, 5
+        elif mm % 5 == 0:
+            ln, w = h * 0.3, 4
+        else:
+            ln, w = h * 0.18, 3
+        c = ink
+        if mm == 0 and zero_col:
+            c, w = zero_col, 9
+        d.line([(x, 0), (x, ln * s)], fill=c, width=int(w * s * h / 230))
+        if mm % 10 == 0 and nums:
+            txt = str(mm // 10)
+            tw = d.textlength(txt, font=fnt)
+            d.text((x - tw / 2, h * 0.44 * s), txt, font=fnt, fill=c if mm == 0 else ink)
+    out = _down(im)
+    if chip > 0:
+        # bite jagged chunks out of the left end
+        a = out.getchannel('A')
+        ad = ImageDraw.Draw(a)
+        import random
+        rnd = random.Random(chip * 7 + L)
+        pts = [(-5, -5)]
+        y = -5
+        while y < h + 30:
+            pts.append((chip * (0.55 + 0.6 * rnd.random()), y))
+            y += 18 + rnd.random() * 26
+        pts += [(chip * 0.8, h + 30), (-5, h + 30)]
+        ad.polygon(pts, fill=0)
+        # a few nicks on the top corner
+        ad.polygon([(chip, -2), (chip + 26, -2), (chip + 8, 22)], fill=0)
+        out.putalpha(a)
+    f = lambda mm: g + mm * ppm
+    _RU[key] = (out, f)
+    return out, f
+
+def put_ruler(img, sp, x_left, y_top, rot=0.0, shadow=True):
+    """paste ruler with its top-left at (x_left, y_top) (rotation about its centre)."""
+    cx, cy = x_left + sp.width / 2, y_top + sp.height / 2
+    if shadow:
+        shd = Image.new('RGBA', sp.size, (0, 0, 0, 0))
+        shd.putalpha(sp.getchannel('A').point(lambda v: int(v * 0.3)))
+        shd = shd.filter(ImageFilter.GaussianBlur(10))
+        put(img, shd, cx + 18, cy + 26, 1.0, rot)
+    put(img, sp, cx, cy, 1.0, rot)
+
+def rpt(x_left, y_top, sp, rot, px, py):
+    """point (px,py) in ruler-local coords -> image coords after rotation about centre."""
+    cx, cy = x_left + sp.width / 2, y_top + sp.height / 2
+    a = math.radians(-rot)
+    dx, dy = px - sp.width / 2, py - sp.height / 2
+    return cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a)
+
+_PC = {}
+def pencil(L=700, th=70, col=(250, 190, 40)):
+    key = (L, th, col)
+    if key in _PC:
+        return _PC[key]
+    im, d = _ss(L, th)
+    s = SS
+    e = th * 0.9
+    d.rounded_rectangle([0, 0, e * s, th * s], 12 * s, fill=(240, 130, 150))
+    d.rectangle([e * 0.8 * s, 0, e * 1.5 * s, th * s], fill=(190, 190, 200))
+    for k in range(3):
+        x = (e * 0.9 + k * e * 0.2) * s
+        d.line([(x, 0), (x, th * s)], fill=(140, 140, 150), width=3 * s)
+    body_end = L - th * 1.6
+    d.rectangle([e * 1.5 * s, 0, body_end * s, th * s], fill=col)
+    d.rectangle([e * 1.5 * s, th * 0.36 * s, body_end * s, th * 0.5 * s], fill=lt(col, 0.4))
+    d.rectangle([e * 1.5 * s, th * 0.78 * s, body_end * s, th * s], fill=dk(col, 0.85))
+    d.polygon([(body_end * s, 0), (L * s, th * 0.5 * s), (body_end * s, th * s)], fill=(235, 200, 150))
+    d.polygon([((L - th * 0.55) * s, th * 0.33 * s), (L * s, th * 0.5 * s), ((L - th * 0.55) * s, th * 0.67 * s)], fill=(60, 60, 65))
+    out = _down(im)
+    _PC[key] = out
+    return out
+
+def backpack(w=420, col=(90, 120, 220)):
+    h = int(w * 1.25)
+    im, d = _ss(w, h)
+    s = SS
+    d.rounded_rectangle([0.06 * w * s, 0.12 * h * s, 0.94 * w * s, h * s], int(0.22 * w * s), fill=col)
+    d.rounded_rectangle([0.18 * w * s, 0.55 * h * s, 0.82 * w * s, 0.92 * h * s], int(0.1 * w * s), fill=dk(col, 0.85))
+    d.line([(0.22 * w * s, 0.62 * h * s), (0.78 * w * s, 0.62 * h * s)], fill=(230, 230, 235), width=5 * s)
+    d.arc([0.3 * w * s, 0.0, 0.7 * w * s, 0.3 * h * s], 180, 360, fill=dk(col, 0.6), width=int(0.05 * w * s))
+    d.rounded_rectangle([0.06 * w * s, 0.12 * h * s, 0.94 * w * s, 0.3 * h * s], int(0.12 * w * s), fill=lt(col, 0.15))
+    return _down(im)
+
+def magnifier(r=230):
+    im, d = _ss(r * 2 + 60, r * 3.4)
+    s = SS
+    c = (r + 30) * s
+    d.line([(c, c), (c + r * 0.95 * s, c + r * 2.3 * s)], fill=(60, 40, 30), width=int(r * 0.28 * s))
+    d.ellipse([c - (r + 24) * s, c - (r + 24) * s, c + (r + 24) * s, c + (r + 24) * s], fill=(70, 70, 80))
+    return _down(im)
+
+def lens_view(img, cx, cy, r, src_box, zoom, paste=True):
+    """magnifier lens: crop src_box region of img (before lens), scale, circle-mask and paste at cx, cy"""
+    x0, y0 = src_box
+    side = int(2 * r / zoom)
+    crop = img.crop((int(x0 - side / 2), int(y0 - side / 2), int(x0 + side / 2), int(y0 + side / 2))).resize((2 * r, 2 * r), Image.BICUBIC)
+    m = Image.new('L', (2 * r, 2 * r), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
+    crop.putalpha(m)
+    hl = Image.new('RGBA', (2 * r, 2 * r), (0, 0, 0, 0))
+    ImageDraw.Draw(hl).arc([18, 18, 2 * r - 18, 2 * r - 18], 200, 250, fill=(255, 255, 255, 170), width=14)
+    crop.alpha_composite(hl)
+    if paste:
+        paste_at(img, crop, int(cx - r), int(cy - r))
+    return crop
+
+def check_mark(img, cx, cy, t, t0, size=120, col=(60, 190, 90)):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2.2)
+    d = ImageDraw.Draw(img)
+    r = size * u
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255), outline=col, width=10)
+    d.line([(cx - r * 0.45, cy), (cx - r * 0.1, cy + r * 0.38), (cx + r * 0.5, cy - r * 0.35)], fill=col, width=max(4, int(r * 0.18)), joint='curve')
+
+def red_x(img, cx, cy, t, t0, r=200):
+    if t < t0:
+        return
+    u = clamp01((t - t0) / 0.22)
+    rr = r * ease_back(u, 2)
+    d = ImageDraw.Draw(img)
+    for c_, w_ in (((255, 255, 255), 54), ((230, 35, 45), 36)):
+        d.line([(cx - rr, cy - rr * 0.8), (cx + rr, cy + rr * 0.8)], fill=c_, width=w_)
+        d.line([(cx - rr, cy + rr * 0.8), (cx + rr, cy - rr * 0.8)], fill=c_, width=w_)
+
+def bracket(img, x0, x1, y, t, t0, col=(60, 190, 90), h=60):
+    if t < t0:
+        return
+    u = ease_out(clamp01((t - t0) / 0.3))
+    xm = (x0 + x1) / 2
+    a, b = xm - (xm - x0) * u, xm + (x1 - xm) * u
+    d = ImageDraw.Draw(img)
+    for c_, w_ in (((255, 255, 255), 22), (col, 12)):
+        d.line([(a, y + h), (a, y), (b, y), (b, y + h)], fill=c_, width=w_, joint='curve')
+
+def flakes(img, cx, cy, t, t0, n=10, col=RYEL, spread=220):
+    if t < t0 or t > t0 + 1.3:
+        return
+    u = t - t0
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        a = math.radians(190 + 160 * k / max(1, n - 1))
+        v = spread * (0.6 + 0.5 * ((k * 7) % 5) / 5)
+        x = cx + math.cos(a) * v * u * 1.5
+        y = cy + math.sin(a) * v * u * 1.6 + 1100 * u * u
+        r = 16 * (1 - u * 0.5)
+        d.polygon([(x - r, y), (x, y - r * 0.7), (x + r * 0.8, y + r * 0.2), (x - r * 0.2, y + r * 0.8)], fill=dk(col, 0.85))
+
+@cached
+def desk_plate():
+    """top-down desk surface with school stuff around the edges"""
+    arr = wood(PW, PH, '#C8935A', '#8E5E33', seed=5, stretch=10, rings=26, contrast=0.4)
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    # notebook (lined paper) bottom right
+    d.polygon([(700, 1700), (1260, 1640), (1330, 2330), (760, 2380)], fill=(250, 250, 245))
+    for k in range(12):
+        y = 1760 + k * 50
+        d.line([(712, y + 6 - k * 0), (1270, y - 56 + 6)], fill=(150, 190, 230), width=3)
+    d.line([(800, 1700), (850, 2370)], fill=(240, 130, 130), width=4)
+    # sticky notes top
+    d.polygon([(60, 330), (330, 300), (350, 560), (80, 590)], fill=(255, 240, 120))
+    d.polygon([(980, 320), (1220, 350), (1200, 590), (960, 560)], fill=(250, 170, 200))
+    # eraser + sharpener bottom left
+    d.rounded_rectangle([90, 1820, 330, 1940], 18, fill=(250, 140, 160))
+    d.rectangle([90, 1820, 170, 1940], fill=(90, 140, 220))
+    d.rounded_rectangle([380, 2050, 520, 2150], 16, fill=(120, 200, 140))
+    d.ellipse([420, 2070, 480, 2130], fill=(60, 100, 70))
+    # paper clips
+    for k in range(3):
+        x = 420 + k * 60
+        d.rounded_rectangle([x, 380, x + 34, 500], 16, outline=(170, 175, 185), width=6)
+    return finish_plate(im, 0.45, 41)
+
+@cached
+def print_plate():
+    """factory floor with a big printing machine"""
+    im = factory_plate().copy()
+    d = ImageDraw.Draw(im)
+    # printing machine body
+    d.rounded_rectangle([140, 640, 1160, 1060], 30, fill=(70, 110, 160), outline=(40, 60, 90), width=8)
+    d.rectangle([180, 690, 600, 820], fill=(40, 45, 55))
+    for k in range(5):
+        d.ellipse([200 + k * 80, 860, 260 + k * 80, 920], fill=[(240, 60, 60), (250, 200, 60), (60, 190, 90), (240, 240, 240), (60, 140, 230)][k])
+    d.rectangle([700, 700, 1100, 800], fill=(220, 225, 235), outline=(150, 155, 165), width=5)
+    for k in range(6):
+        d.rectangle([720 + k * 62, 720, 760 + k * 62, 780], fill=(120, 210, 140) if k < 4 else (240, 200, 80))
+    return im
+
+@cached
+def cut_plate():
+    """close-up workbench in the factory: steel table + cutting rail"""
+    im = factory_plate().copy()
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 1100, PW, PH], fill=(150, 156, 166))
+    for x in range(0, PW, 108):
+        d.line([(x, 1100), (x, PH)], fill=(135, 140, 150), width=3)
+    d.rectangle([0, 1085, PW, 1110], fill=(110, 115, 125))
+    # cutting rail
+    d.rectangle([0, 560, PW, 640], fill=(80, 85, 95))
+    d.rectangle([0, 640, PW, 660], fill=(50, 55, 62))
+    for x in range(40, PW, 160):
+        d.ellipse([x, 585, x + 30, 615], fill=(170, 175, 185))
+    return im
+
+def rotary_blade(r=120, ang=0.0):
+    im, d = _ss(r * 2 + 20, r * 2 + 20)
+    s = SS
+    c = (r + 10) * s
+    d.ellipse([c - r * s, c - r * s, c + r * s, c + r * s], fill=(215, 220, 228), outline=(120, 125, 135), width=6 * s)
+    d.ellipse([c - r * 0.82 * s, c - r * 0.82 * s, c + r * 0.82 * s, c + r * 0.82 * s], outline=(240, 243, 248), width=4 * s)
+    d.ellipse([c - r * 0.22 * s, c - r * 0.22 * s, c + r * 0.22 * s, c + r * 0.22 * s], fill=(90, 95, 105))
+    for k in range(4):
+        a = math.radians(ang + k * 90)
+        d.line([(c + math.cos(a) * r * 0.3 * s, c + math.sin(a) * r * 0.3 * s), (c + math.cos(a) * r * 0.7 * s, c + math.sin(a) * r * 0.7 * s)], fill=(160, 165, 175), width=8 * s)
+    return _down(im)
+
+def sheet(n=4, L=1100, h=170, sp_=34, col=RBLU, progress=1.0, cuts=0.0):
+    """big plastic sheet with n rulers printed; progress = how much is printed (0..1, left->right); cuts = fraction of cut lines drawn"""
+    W_ = L + 120
+    H_ = n * (h + sp_) + sp_
+    im = Image.new('RGBA', (W_, H_ + 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 20, W_, H_ + 24], 12, fill=dk(col, 0.62))
+    d.rounded_rectangle([0, 0, W_, H_], 12, fill=col)
+    pr = Image.new('RGBA', (W_, H_), (0, 0, 0, 0))
+    for k in range(n):
+        r, _ = ruler(L, h, 60, 12, col, nums=True)
+        r2 = r.crop((0, 0, r.width, h))
+        # print only the ink: knock out body colour by drawing ruler marks on transparent
+        pr.alpha_composite(r2, (60, sp_ + k * (h + sp_)))
+    if progress < 1:
+        m = Image.new('L', (W_, H_), 0)
+        ImageDraw.Draw(m).rectangle([0, 0, int(W_ * progress), H_], fill=255)
+        a = pr.getchannel('A')
+        pr.putalpha(Image.fromarray(np.minimum(np.array(a), np.array(m))))
+    im.alpha_composite(pr, (0, 0))
+    if cuts > 0:
+        for k in range(n + 1):
+            y = sp_ / 2 + k * (h + sp_) - 2
+            x1 = W_ * clamp01(cuts * 1.4 - k * 0.1)
+            d.line([(0, y), (x1, y)], fill=(250, 250, 255), width=5)
+            d.line([(0, y + 4), (x1, y + 4)], fill=(60, 70, 90), width=2)
+    return im
+
+# ================================================================ RULER scenes
+def hero_ruler(img, t, x0=90, y0=850):
+    sp, f = ruler(1150, 400, 150, 9)
+    rot = 4 + 1.0 * math.sin(t * 2.2)
+    y0 = y0 + 8 * math.sin(t * 3)
+    put_ruler(img, sp, x0, y0, rot)
+    gx, gy = rpt(x0, y0, sp, rot, 78, 180)
+    return gx, gy
+
+# 0  Why is there empty space before the zero on your ruler?
+class R0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'empty') - 0.06, 'pop', 0.45), (wx(self, 'zero') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, 600, 1152), (wx(self, 'zero') - 0.05, 1.3, 1.4, 470, 1080)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        em = wx(self, 'empty') - 0.06
+        school_desk(img, 640, 1760, 900)
+        gx, gy = hero_ruler(img, t)
+        ring(img, gx, gy, 170, t, -0.4)
+        arrow(img, gx + 330, gy + 330, gx + 120, gy + 140, t, em)
+        P(img, GIRL, 1020, 2150, t, 'think' if t < em else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=25 if t < em else 150,
+          scale=0.95, look_dir=-1)
+
+# 1  It's not a mistake, and it's not wasted plastic.
+class R1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'mistake') - 0.05, 'buzzer', 0.4), (wx(self, 'wasted') - 0.05, 'buzzer', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1200), (wx(self, 'wasted') - 0.08, 1.25, 1.3, 480, 1050)]
+    def plate(self):
+        return hallway_plate()
+    def dyn(self, img, t):
+        mi, wa = wx(self, 'mistake') - 0.05, wx(self, 'wasted') - 0.05
+        sp, f = ruler(1000, 240, 120, 8)
+        x0, y0 = 140, 700
+        put_ruler(img, sp, x0, y0, 0)
+        P(img, BOY, 330, 2080, t, 'smile' if t < mi else ('nervous' if t < wa else 'shocked'), talk=talk_frame(t),
+          arm_l=20, arm_r=150 + 4 * math.sin(t * 6), scale=0.92, look_dir=1)
+        P(img, TEEN2, 1040, 2080, t, 'think' if t < wa else 'happy', arm_l=150 + 6 * math.sin(t * 5), arm_r=20, scale=0.9, phase=2, look_dir=-1)
+        if t >= mi:
+            red_x(img, x0 + 60, y0 + 120, t, mi, 110)
+        if t >= wa:
+            d = ImageDraw.Draw(img)
+            for yy in range(int(y0 - 60), int(y0 + 300), 34):
+                d.line([(x0 + 118, yy), (x0 + 118, yy + 18)], fill=(230, 35, 45), width=8)
+            red_x(img, x0 + 118, y0 - 130, t, wa + 0.25, 80)
+
+# 2  Rulers get dropped, bumped and tossed in backpacks, so the ends get chipped and worn down.
+class R2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'dropped') + 0.15, 'thud', 0.5), (wx(self, 'bumped') - 0.02, 'thud', 0.4),
+                (wx(self, 'tossed') - 0.02, 'rustle', 0.45), (wx(self, 'chipped') - 0.03, 'crack', 0.5), (wx(self, 'worn') - 0.03, 'scratch', 0.35)]
+    def shots(self):
+        tb, ch = wx(self, 'tossed') - 0.05, wx(self, 'ends') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1300), (wx(self, 'bumped') - 0.05, 1.2, 1.25, 760, 1450), (tb, 1.05, 1.1, 640, 1350),
+                (ch, 1.35, 1.45, 430, 1150)]
+    def plate(self):
+        return hallway_plate()
+    def dyn(self, img, t):
+        dr, bu, to, ch = wx(self, 'dropped'), wx(self, 'bumped'), wx(self, 'tossed') - 0.05, wx(self, 'ends') - 0.05
+        if t < to:
+            u = clamp01((t - dr + 0.25) / 0.4)
+            P(img, GIRL, 330, 2100, t, 'shocked' if t >= dr else 'happy', arm_l=20, arm_r=150 if t >= dr else 70, scale=0.95, look_dir=1)
+            sp, f = ruler(860, 170, 100, 7)
+            if t < bu:
+                y = 1180 + 660 * u * u
+                if u >= 1:
+                    y = 1840 - 90 * abs(math.sin((t - dr - 0.15) * 7)) * math.exp(-(t - dr) * 2)
+                put(img, sp, 760, y, 1.0, -25 * (1 - u) + 4)
+            else:
+                v = clamp01((t - bu) / 0.25)
+                put(img, sp, 760 + 260 * ease_out(v), 1850 - 60 * math.sin(v * math.pi), 1.0, 4 + 30 * v)
+                flakes(img, 1080, 1760, t, bu, 8)
+        elif t < ch:
+            u = t - to
+            bp = backpack(560)
+            sp, f = ruler(860, 170, 100, 7)
+            put(img, sp, 640, 1260 + 160 * clamp01(u / 0.3), 1.0, -70)
+            put(img, bp, 600 + 12 * math.sin(u * 30) * math.exp(-u * 3), 1640, 1.0, 4 * math.sin(u * 25) * math.exp(-u * 3))
+            P(img, BOY, 1080, 2120, t, 'happy', arm_l=150, arm_r=20, scale=0.85, phase=1, look_dir=-1)
+        else:
+            chip = 50 if t < wx(self, 'worn') - 0.03 else 75
+            sp, f = ruler(1250, 340, 150, 8, chip=chip)
+            put_ruler(img, sp, 170, 980, 0)
+            flakes(img, 220, 1140, t, wx(self, 'chipped') - 0.03, 12)
+            ring(img, 250, 1150, 190, t, wx(self, 'chipped'))
+            P(img, GIRL, 1080, 2150, t, 'sad', arm_l=20, arm_r=20, scale=0.85, look_dir=-1)
+
+def edge_ruler(chip):
+    return ruler(1000, 320, 0, 8, RBLU, chip=chip, zero_edge=True, zero_col=(230, 50, 60))
+
+# 3  If the zero sat right on the edge, every chip would make your measurement wrong.
+class R3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'edge') - 0.03, 'pop', 0.4), (wx(self, 'chip') - 0.03, 'crack', 0.5),
+                (wx(self, 'measurement') - 0.03, 'buzzer', 0.4)]
+    def shots(self):
+        return [(0.0, 1.22, 1.28, 690, 1080), (wx(self, 'chip') - 0.05, 1.5, 1.58, 520, 1000), (wx(self, 'measurement') - 0.05, 1.22, 1.26, 690, 1050)]
+    def plate(self):
+        return desk_plate()
+    def dyn(self, img, t):
+        ed, ch, wr = wx(self, 'edge') - 0.03, wx(self, 'chip') - 0.03, wx(self, 'measurement') - 0.03
+        chip = 0 if t < ch else 55
+        sp, f = edge_ruler(chip)
+        x0, y0 = 210, 780
+        put_ruler(img, sp, x0, y0, 0)
+        if ed <= t < ch:
+            ring(img, x0 + 70, y0 + 80, 110, t, ed)
+        shift = chip * ease_out(clamp01((t - ch - 0.15) / 0.4))
+        pc = pencil(700, 90)
+        px = x0 + shift
+        put(img, pc, px + pc.width / 2, y0 - 70)
+        tipx = px + pc.width
+        d = ImageDraw.Draw(img)
+        d.line([(tipx, y0 - 130), (tipx, y0 + 120)], fill=(230, 50, 60) if t >= wr else (60, 60, 70), width=7)
+        if t >= ch:
+            flakes(img, x0 + 20, y0 + 140, t, ch, 10, RBLU)
+        if t >= wr:
+            red_x(img, tipx, y0 - 280, t, wr, 90)
+
+# 4  Lose half a millimeter at the end, and your answer is off by half a millimeter.
+class R4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'half') - 0.03, 'pop', 0.4), (wx(self, 'answer') - 0.03, 'tick', 0.4),
+                (wx(self, 'off') - 0.03, 'bloop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.2, 1.26, 690, 950), (wx(self, 'answer') - 0.05, 1.22, 1.26, 690, 1000)]
+    def plate(self):
+        return desk_plate()
+    def dyn(self, img, t):
+        ha, an = wx(self, 'half') - 0.03, wx(self, 'answer') - 0.03
+        sp, f = edge_ruler(55)
+        x0, y0 = 210, 780
+        put_ruler(img, sp, x0, y0, 0)
+        pc = pencil(700, 90)
+        put(img, pc, x0 + 55 + pc.width / 2, y0 - 70)
+        tipx = x0 + 55 + pc.width
+        d = ImageDraw.Draw(img)
+        for yy in range(y0, y0 + 330, 30):
+            d.line([(x0 + 4, yy), (x0 + 4, yy + 15)], fill=(230, 50, 60), width=6)
+        if t >= an:
+            # the reading is off by exactly the missing piece
+            d.line([(tipx - 55, y0 - 130), (tipx - 55, y0 + 120)], fill=(60, 190, 90), width=7)
+            d.line([(tipx, y0 - 130), (tipx, y0 + 120)], fill=(230, 50, 60), width=7)
+            bracket(img, tipx - 55, tipx, y0 - 190, t, an, col=(230, 50, 60), h=50)
+        if t >= ha:
+            u = ease_back(clamp01((t - ha) / 0.35), 2)
+            r = int(230 * u) + 1
+            lx, ly = x0 + 300, y0 - 330
+            if r > 20:
+                lens = lens_view(img, lx, ly, r, (x0 + 40, y0 + 150), 2.0, paste=False)
+                put(img, magnifier(r), lx, ly + r * 0.7 - 30, 1.0)
+                paste_at(img, lens, int(lx - r), int(ly - r))
+
+# 5  That little gap protects the zero line, so it stays perfect even when the edge doesn't.
+class R5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'gap') - 0.03, 'pop', 0.4), (wx(self, 'protects') - 0.03, 'chime', 0.35),
+                (wx(self, 'perfect') - 0.03, 'ding', 0.4), (wx(self, 'edge') - 0.03, 'crack', 0.45)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1100), (wx(self, 'protects') - 0.05, 1.3, 1.38, 450, 1000), (wx(self, 'even') - 0.05, 1.1, 1.15, 560, 1100)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        ga, pr, ed = wx(self, 'gap') - 0.03, wx(self, 'protects') - 0.03, wx(self, 'edge') - 0.03
+        school_desk(img, 640, 1760, 900)
+        chip = 0 if t < ed else 70
+        sp, f = ruler(1250, 340, 160, 8, chip=chip, zero_col=(60, 190, 90) if t >= pr else None)
+        x0, y0 = 90, 820
+        put_ruler(img, sp, x0, y0, 0)
+        if t >= ga:
+            bracket(img, x0 + 6, x0 + f(0), y0 - 70, t, ga)
+        if t >= ed:
+            flakes(img, x0 + 30, y0 + 160, t, ed, 12)
+        check_mark(img, x0 + f(0) + 90, y0 - 150, t, wx(self, 'perfect') - 0.03, 80)
+        P(img, GIRL, 1020, 2180, t, 'smile' if t < pr else 'proud', talk=talk_frame(t), arm_l=150 if t >= pr else 100, arm_r=20, scale=0.92, look_dir=-1)
+
+# 6  And there's a second reason: rulers are printed on big sheets, then cut apart.
+class R6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'second') - 0.03, 'ding', 0.4), (wx(self, 'printed') - 0.03, 'rattle', 0.45),
+                (wx(self, 'cut') - 0.03, 'scratch', 0.45)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1200), (wx(self, 'printed') - 0.05, 1.15, 1.2, CX, 1250), (wx(self, 'cut') - 0.05, 1.3, 1.35, 600, 1250)]
+    def plate(self):
+        return print_plate()
+    def dyn(self, img, t):
+        pr, cu = wx(self, 'printed') - 0.03, wx(self, 'cut') - 0.03
+        prog = 0.5 + 0.5 * clamp01((t - pr) / 1.2)
+        sh = sheet(4, 940, 150, 30, RBLU, progress=prog, cuts=clamp01((t - cu) / 0.6))
+        cy = 1400
+        put(img, sh, CX, cy)
+        if t < pr + 1.3:
+            rx = CX - sh.width / 2 + sh.width * prog
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([rx - 40, cy - sh.height / 2 - 40, rx + 40, cy + sh.height / 2 + 40], 30, fill=(60, 65, 75))
+            d.rectangle([rx - 18, cy - sh.height / 2 - 40, rx + 18, cy + sh.height / 2 + 40], fill=(120, 125, 135))
+        if t >= cu:
+            bx = CX - sh.width / 2 + sh.width * clamp01((t - cu) / 0.6)
+            for k in range(5):
+                y = cy - sh.height / 2 + 15 + k * 180 - 12
+                put(img, rotary_blade(50, t * 900), bx, y)
+        P(img, FW1, 130, 2250, t, 'happy', talk=talk_frame(t) and t < pr, arm_l=20, arm_r=120 + 8 * math.sin(t * 5), scale=0.75, look_dir=1)
+        P(img, FW2, 1170, 2250, t, 'think' if t < cu else 'happy', arm_l=130, arm_r=20, scale=0.75, phase=2, look_dir=-1)
+
+# 7  Cutting exactly on the zero line is really hard, so factories leave a safety margin.
+class R7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'exactly') - 0.03, 'scratch', 0.4), (wx(self, 'hard') - 0.03, 'buzzer', 0.4),
+                (wx(self, 'safety') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1152), (wx(self, 'line') - 0.05, 1.3, 1.36, 420, 1050), (wx(self, 'factories') - 0.05, 1.05, 1.1, CX, 1152)]
+    def plate(self):
+        return cut_plate()
+    def dyn(self, img, t):
+        ha, fa, sa = wx(self, 'hard') - 0.03, wx(self, 'factories') - 0.05, wx(self, 'safety') - 0.03
+        sp, f = ruler(1250, 320, 160, 8, RBLU)
+        x0, y0 = 140, 900
+        put_ruler(img, sp, x0, y0, 0)
+        zx = x0 + f(0)
+        d = ImageDraw.Draw(img)
+        if t < fa:
+            wob = 26 * math.sin(t * 13) + 14 * math.sin(t * 29)
+            bx = zx + wob
+            d.line([(bx, 660), (bx, y0 + 340)], fill=(230, 50, 60) if t >= ha else (255, 255, 255), width=7)
+            put(img, rotary_blade(110, t * 600), bx, y0 - 130)
+            if t >= ha:
+                red_x(img, zx + 300, y0 - 160, t, ha, 80)
+        else:
+            cx_ = x0 + 14
+            d.line([(cx_, 660), (cx_, y0 + 340)], fill=(60, 190, 90), width=8)
+            put(img, rotary_blade(110, t * 600), cx_ + 4 * math.sin(t * 8), y0 - 130)
+            bracket(img, cx_, zx, y0 + 370, t, sa, h=-50)
+            check_mark(img, (cx_ + zx) / 2, y0 + 500, t, sa + 0.15, 70)
+        P(img, FW1, 1040, 2280, t, 'nervous' if t < fa else 'proud', arm_l=150 if t >= sa else 110, arm_r=20, scale=0.85, look_dir=-1)
+
+# 8  So always start measuring at the line, not the edge.
+class R8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'line') - 0.03, 'ding', 0.45), (wx(self, 'not') - 0.03, 'pop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1100), (wx(self, 'line') - 0.05, 1.3, 1.36, 470, 950)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        li, no = wx(self, 'line') - 0.03, wx(self, 'not') - 0.03
+        school_desk(img, 640, 1760, 900)
+        sp, f = ruler(1250, 320, 160, 8)
+        x0, y0 = 60, 860
+        put_ruler(img, sp, x0, y0, 0)
+        zx = x0 + f(0)
+        pc = pencil(700, 84, (90, 150, 230))
+        slide = 160 * (1 - ease_out(clamp01(t / 0.9)))
+        put(img, pc, zx + pc.width / 2 + slide, y0 - 70)
+        d = ImageDraw.Draw(img)
+        if t >= li:
+            d.line([(zx, y0 - 150), (zx, y0 + 330)], fill=(60, 190, 90), width=8)
+            check_mark(img, zx, y0 - 240, t, li, 70)
+        if t >= no:
+            red_x(img, x0 + 20, y0 + 420, t, no, 60)
+        P(img, TEACH, 1040, 2200, t, 'proud' if t >= li else 'happy', talk=talk_frame(t), arm_l=150 if t >= li else 90, arm_r=20, scale=0.92, look_dir=-1)
+
+# 9  Now you know why there's empty space before the zero on your ruler.
+class R9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'empty') - 0.03, 'pop', 0.4), (wx(self, 'zero') - 0.03, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1152), (wx(self, 'empty') - 0.05, 1.0, 1.08, 600, 1152)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        em = wx(self, 'empty') - 0.03
+        school_desk(img, 640, 1760, 900)
+        gx, gy = hero_ruler(img, t)
+        if t >= em:
+            ring(img, gx, gy, 170, t, em)
+        P(img, BOY, 300, 2170, t, 'happy', talk=talk_frame(t) and t < em, arm_l=20, arm_r=60, scale=0.82, look_dir=1)
+        P(img, GIRL, 1020, 2150, t, 'proud' if t < em else 'think', arm_l=150 if t >= em else 30, arm_r=25, scale=0.95, phase=1.3, look_dir=-1)
+
+FX_OK = {'ding', 'thud', 'sizzle', 'pop', 'boom', 'splat', 'rattle', 'riser', 'cash', 'tick', 'scratch', 'swipe', 'trombone', 'bigpop',
+         'bloop', 'buzzer', 'wind', 'crack', 'rustle', 'tape', 'party', 'chime', 'squeak', 'swipe'}
+
+SCENES = [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9]
