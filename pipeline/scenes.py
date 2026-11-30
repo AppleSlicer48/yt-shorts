@@ -1,4 +1,4 @@
-"""Why Is There Space Before the Zero on Your Ruler - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
+"""Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -2842,4 +2842,555 @@ class R9(Sc):
 FX_OK = {'ding', 'thud', 'sizzle', 'pop', 'boom', 'splat', 'rattle', 'riser', 'cash', 'tick', 'scratch', 'swipe', 'trombone', 'bigpop',
          'bloop', 'buzzer', 'wind', 'crack', 'rustle', 'tape', 'party', 'chime', 'squeak', 'swipe'}
 
-SCENES = [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9]
+
+# ================================================================ PLASTIC CHAIR (generic monobloc stand-in)
+CWHITE = (246, 246, 242)
+CGREEN = (70, 170, 110)
+CRED = (225, 70, 70)
+CBLUE = (70, 130, 220)
+
+_CH = {}
+def chair(w=900, col=CWHITE, hole=True):
+    """front 3/4 monobloc chair. returns sprite; hole centre at (0.5w, 0.69h_unit) where unit = w (sprite h = 1.3w)"""
+    key = (w, col, hole)
+    if key in _CH:
+        return _CH[key]
+    h = int(w * 1.3)
+    im, d = _ss(w, h)
+    X = lambda u: u * w * SS
+    Y = lambda v: v * w * SS
+    side, deep, hi = dk(col, 0.80), dk(col, 0.62), lt(col, 0.5)
+    ol = dk(col, 0.55)
+    # back legs (behind)
+    for a, b in (((0.22, 0.60), (0.15, 1.17)), ((0.78, 0.60), (0.85, 1.17))):
+        d.polygon([(X(a[0] - 0.035), Y(a[1])), (X(a[0] + 0.035), Y(a[1])), (X(b[0] + 0.025), Y(b[1])), (X(b[0] - 0.025), Y(b[1]))], fill=deep)
+    # backrest
+    d.rounded_rectangle([X(0.14), Y(0.02), X(0.86), Y(0.62)], radius=int(X(0.12)), fill=col, outline=ol, width=SS * 4)
+    d.rounded_rectangle([X(0.17), Y(0.05), X(0.83), Y(0.12)], radius=int(X(0.04)), fill=hi)
+    for k in range(3):
+        y0 = 0.17 + k * 0.1
+        d.rounded_rectangle([X(0.26), Y(y0), X(0.74), Y(y0 + 0.055)], radius=int(X(0.025)), fill=(0, 0, 0, 0))
+        d.rounded_rectangle([X(0.26), Y(y0), X(0.74), Y(y0 + 0.018)], radius=int(X(0.01)), fill=dk(col, 0.5))
+    # armrests / side panels
+    for sx in (-1, 1):
+        cx = 0.5 + sx * 0.36
+        pts = [(cx, 0.36), (0.5 + sx * 0.49, 0.58), (0.5 + sx * 0.49, 0.86), (0.5 + sx * 0.42, 0.86), (0.5 + sx * 0.42, 0.62), (cx, 0.46)]
+        d.polygon([(X(p[0]), Y(p[1])) for p in pts], fill=side, outline=ol)
+        d.line([(X(cx), Y(0.36)), (X(0.5 + sx * 0.49), Y(0.58))], fill=hi, width=int(X(0.022)))
+    # seat
+    seat = [(0.17, 0.58), (0.83, 0.58), (0.93, 0.79), (0.07, 0.79)]
+    d.polygon([(X(p[0]), Y(p[1])) for p in seat], fill=col, outline=ol)
+    d.polygon([(X(0.07), Y(0.79)), (X(0.93), Y(0.79)), (X(0.92), Y(0.845)), (X(0.08), Y(0.845))], fill=side, outline=ol)
+    d.line([(X(0.2), Y(0.6)), (X(0.8), Y(0.6))], fill=dk(col, 0.88), width=int(X(0.01)))
+    # front legs
+    for a, b in (((0.11, 0.84), (0.03, 1.29)), ((0.89, 0.84), (0.97, 1.29))):
+        d.polygon([(X(a[0] - 0.045), Y(a[1])), (X(a[0] + 0.045), Y(a[1])), (X(b[0] + 0.032), Y(b[1])), (X(b[0] - 0.032), Y(b[1]))], fill=side, outline=ol)
+        d.line([(X(a[0] - 0.02), Y(a[1] + 0.01)), (X(b[0] - 0.015), Y(b[1] - 0.02))], fill=hi, width=int(X(0.012)))
+    if hole:
+        hx, hy, rx, ry = 0.5, 0.69, 0.085, 0.038
+        d.ellipse([X(hx - rx), Y(hy - ry), X(hx + rx), Y(hy + ry)], fill=(0, 0, 0, 0))
+        d.arc([X(hx - rx), Y(hy - ry), X(hx + rx), Y(hy + ry)], 180, 360, fill=dk(col, 0.5), width=int(X(0.016)))
+        d.arc([X(hx - rx), Y(hy - ry), X(hx + rx), Y(hy + ry)], 0, 180, fill=hi, width=int(X(0.006)))
+    out = _down(im)
+    _CH[key] = out
+    return out
+
+def chair_hole(cx, cy, w):
+    """plate position of the hole for a chair put() at (cx, cy) with width w"""
+    h = w * 1.3
+    return cx, cy - h / 2 + 0.69 * w
+
+def put_chair(img, cx, floor_y, w=900, col=CWHITE, hole=True, shadow=True, rot=0.0):
+    sp = chair(w, col, hole)
+    if shadow:
+        floor_shadow(img, cx, floor_y + 10, w * 0.75, 0.3)
+    cy = floor_y - sp.height / 2
+    put(img, sp, cx, cy, 1.0, rot)
+    return chair_hole(cx, cy, w)
+
+def chair_stack(img, cx, floor_y, w, n, col=CWHITE, step=0.085, drop=None, t=0.0):
+    """n chairs stacked; drop=(t0) animates the top one landing"""
+    hx = hy = 0
+    for k in range(n):
+        y = floor_y - k * step * w
+        if drop is not None and k == n - 1:
+            u = clamp01((t - drop) / 0.3)
+            y -= 400 * (1 - ease_out(u))
+        hx, hy = put_chair(img, cx, y, w, col, True, shadow=(k == 0))
+    return hx, hy
+
+def seat_section(img, cx, y, w, col=CWHITE, hole=False, th=60, gap=80):
+    """side cross-section of a seat shell (a shallow dish)"""
+    d = ImageDraw.Draw(img)
+    pts = []
+    for k in range(41):
+        u = -1 + 2 * k / 40
+        pts.append((cx + u * w / 2, y + 90 * (1 - u * u) - 30))
+    lip = [(pts[0][0] - 10, pts[0][1] + 90), pts[0]]
+    lip2 = [pts[-1], (pts[-1][0] + 10, pts[-1][1] + 90)]
+    segs = [pts] if not hole else [[p for p in pts if p[0] < cx - gap / 2], [p for p in pts if p[0] > cx + gap / 2]]
+    for c_, ww in ((dk(col, 0.45), th + 10), (col, th)):
+        for sg in segs + [lip, lip2]:
+            d.line(sg, fill=c_, width=ww, joint='curve')
+    for sg in segs:
+        d.line([(x, yy - th * 0.3) for x, yy in sg], fill=lt(col, 0.5), width=6)
+    return y + 40  # bottom of dish centre
+
+def air_dot(img, x, y, r=22):
+    d = ImageDraw.Draw(img)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(150, 210, 255), outline=(255, 255, 255), width=4)
+
+def suction_cup(w=320, col=(240, 80, 90)):
+    im, d = _ss(w, w * 0.9)
+    s = SS
+    d.pieslice([0, w * 0.3 * s, w * s, w * 1.3 * s], 180, 360, fill=col + (215,), outline=dk(col, 0.6), width=5 * s)
+    d.ellipse([w * 0.1 * s, w * 0.4 * s, w * 0.45 * s, w * 0.6 * s], fill=lt(col, 0.6) + (200,))
+    d.rounded_rectangle([w * 0.42 * s, w * 0.05 * s, w * 0.58 * s, w * 0.36 * s], 8 * s, fill=dk(col, 0.8))
+    d.ellipse([w * 0.36 * s, 0, w * 0.64 * s, w * 0.1 * s], fill=dk(col, 0.7))
+    return _down(im)
+
+def price_tag(w=300, txt='$'):
+    im, d = _ss(w, w * 0.62)
+    s = SS
+    H_ = w * 0.62
+    d.polygon([(w * 0.22 * s, 4 * s), (w * s - 4 * s, 4 * s), (w * s - 4 * s, (H_ - 4) * s), (w * 0.22 * s, (H_ - 4) * s), (4 * s, H_ / 2 * s)],
+              fill=(255, 230, 90), outline=(170, 130, 30), width=5 * s)
+    d.ellipse([w * 0.12 * s, (H_ / 2 - 14) * s, (w * 0.12 + 28 / w * w) * s, (H_ / 2 + 14) * s], fill=(255, 255, 255), outline=(170, 130, 30), width=3 * s)
+    f = font(int(H_ * 0.7 * s))
+    d.text((w * 0.62 * s, H_ / 2 * s), txt, font=f, fill=(40, 120, 60), anchor='mm')
+    return _down(im)
+
+def down_arrow(img, cx, cy, t, t0, col=(60, 190, 90), L=160):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    yo = 18 * math.sin((t - t0) * 8)
+    d = ImageDraw.Draw(img)
+    for c_, ww in (((255, 255, 255), 14), (col, 0)):
+        pass
+    top, bot = cy - L / 2 * u + yo, cy + L / 2 * u + yo
+    d.rectangle([cx - 26, top, cx + 26, bot - 50], fill=col, outline=(255, 255, 255), width=6)
+    d.polygon([(cx - 70 * u, bot - 60), (cx + 70 * u, bot - 60), (cx, bot + 20)], fill=col, outline=(255, 255, 255))
+
+def raindrops(img, t, x0=0, x1=PW, y0=0, y1=PH, n=70, seed=3, speed=2200, a=180):
+    rng = np.random.RandomState(seed)
+    xs = rng.uniform(x0, x1, n)
+    ph = rng.uniform(0, 1, n)
+    ov = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    span = y1 - y0
+    for x, p in zip(xs, ph):
+        y = y0 + ((p * span + t * speed) % span)
+        d.line([(x - 6, y), (x, y + 46)], fill=(200, 225, 255, a), width=5)
+    img.alpha_composite(ov)
+
+def disc(w=120, col=CWHITE):
+    im, d = _ss(w, w * 0.55)
+    s = SS
+    d.ellipse([0, w * 0.12 * s, w * s, w * 0.55 * s], fill=dk(col, 0.7))
+    d.ellipse([0, 0, w * s, w * 0.43 * s], fill=col, outline=dk(col, 0.6), width=3 * s)
+    return _down(im)
+
+# ---------------------------------------------------------------- plates for the chair video
+@cached
+def patio_plate():
+    """backyard party: sky, fence, string lights, bushes, grass, a small table"""
+    im = Image.new('RGBA', (PW, PH), (150, 205, 245))
+    d = ImageDraw.Draw(im)
+    arr = vgrad(PW, 1300, [(0, '#78B9F0'), (1, '#C8E6FA')])
+    im.paste(to_img(arr).convert('RGBA'), (0, 0))
+    d = ImageDraw.Draw(im)
+    for cx_, cy_, r in ((200, 220, 70), (330, 200, 90), (460, 230, 70), (950, 330, 60), (1060, 300, 85), (1170, 330, 60)):
+        d.ellipse([cx_ - r, cy_ - r * 0.6, cx_ + r, cy_ + r * 0.6], fill=(250, 252, 255))
+    # trees
+    for tx, r in ((140, 260), (1150, 300), (650, 220)):
+        d.ellipse([tx - r, 520 - r, tx + r, 520 + r * 0.8], fill=(70, 140, 80))
+        d.ellipse([tx - r * 0.6, 470 - r * 0.8, tx + r * 0.5, 470 + r * 0.2], fill=(95, 165, 95))
+    # fence
+    d.rectangle([0, 760, PW, 1250], fill=(205, 160, 115))
+    for x in range(0, PW, 92):
+        d.polygon([(x + 4, 1250), (x + 4, 740), (x + 44, 700), (x + 86, 740), (x + 86, 1250)], fill=(220, 178, 130), outline=(160, 115, 75))
+    d.rectangle([0, 840, PW, 880], fill=(185, 140, 95))
+    d.rectangle([0, 1100, PW, 1140], fill=(185, 140, 95))
+    # string lights
+    pts = []
+    for k in range(29):
+        x = -20 + k * 48
+        y = 640 + 70 * math.sin(math.pi * ((k % 14) / 14))
+        pts.append((x, y))
+    d.line(pts, fill=(60, 60, 60), width=4)
+    for k, (x, y) in enumerate(pts[::2]):
+        c_ = [(255, 220, 100), (255, 150, 170), (150, 220, 255), (180, 240, 150)][k % 4]
+        d.ellipse([x - 16, y + 4, x + 16, y + 40], fill=c_, outline=(255, 255, 255))
+    # bushes
+    for x in range(-40, PW + 80, 170):
+        d.ellipse([x, 1140, x + 230, 1330], fill=(60, 130, 70))
+        d.ellipse([x + 40, 1110, x + 200, 1260], fill=(80, 155, 85))
+        for k in range(3):
+            d.ellipse([x + 50 + k * 50, 1170 + (k % 2) * 30, x + 72 + k * 50, 1192 + (k % 2) * 30], fill=[(250, 120, 160), (255, 220, 90), (250, 250, 250)][k])
+    # grass
+    d.rectangle([0, 1290, PW, PH], fill=(110, 185, 90))
+    rng = np.random.RandomState(5)
+    for k in range(500):
+        x, y = rng.uniform(0, PW), rng.uniform(1300, PH)
+        L = 10 + (y - 1300) / 50
+        d.line([(x, y), (x + rng.uniform(-6, 6), y - L)], fill=(90, 165, 75) if k % 2 else (130, 200, 100), width=3)
+    # patio stones
+    for k in range(5):
+        y = 1750 + k * 120
+        for j in range(-2, 8):
+            x = j * 260 + (k % 2) * 130
+            d.rounded_rectangle([x, y, x + 240, y + 100], 18, fill=(200, 195, 185), outline=(160, 155, 145), width=3)
+    return finish_plate(im, 0.35, 7)
+
+@cached
+def hall_plate():
+    """school gym / party hall: wood floor, painted wall, bunting, stage curtain, windows"""
+    im = Image.new('RGBA', (PW, PH), (235, 225, 205))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 1350], fill=(225, 220, 235))
+    d.rectangle([0, 1000, PW, 1350], fill=(150, 160, 200))
+    d.line([(0, 1000), (PW, 1000)], fill=(110, 120, 160), width=10)
+    # stage with curtains
+    d.rectangle([330, 300, 970, 1000], fill=(60, 40, 60))
+    for k in range(7):
+        x = 330 + k * 92
+        d.rectangle([x, 300, x + 80, 1000], fill=(185, 40, 55) if k in (0, 1, 5, 6) else (70, 45, 70))
+        d.line([(x + 40, 300), (x + 40, 1000)], fill=(150, 30, 45) if k in (0, 1, 5, 6) else (60, 40, 60), width=8)
+    d.rectangle([300, 260, 1000, 320], fill=(150, 30, 45))
+    d.rectangle([300, 1000, 1000, 1080], fill=(170, 120, 80))
+    # windows
+    window(d, 60, 380, 250, 760, 'city')
+    window(d, 1050, 380, 1240, 760, 'city')
+    # bunting
+    for k in range(14):
+        x = 10 + k * 95
+        d.polygon([(x, 150), (x + 85, 150), (x + 42, 240)], fill=[(240, 90, 110), (90, 180, 240), (250, 210, 80), (120, 210, 130)][k % 4])
+    d.line([(0, 150), (PW, 150)], fill=(90, 80, 80), width=5)
+    # balloons
+    for bx, by, c_ in ((90, 900, (240, 80, 120)), (170, 860, (90, 170, 240)), (1170, 880, (250, 200, 60)), (1100, 920, (130, 210, 120))):
+        d.line([(bx, by + 60), (bx + 10, by + 260)], fill=(120, 120, 120), width=3)
+        d.ellipse([bx - 50, by - 65, bx + 50, by + 65], fill=c_)
+        d.ellipse([bx - 28, by - 45, bx - 10, by - 15], fill=lt(c_, 0.6))
+    wood_floor(d, 1350, (205, 160, 105))
+    # court line
+    d.line([(0, 1900), (PW, 1820)], fill=(250, 250, 250), width=10)
+    return finish_plate(im, 0.35, 13)
+
+JANITOR = dict(PRESETS['worker'], hat=None, top=(80, 150, 120), hair='short')
+WORKER = dict(PRESETS['worker'], skin='light', top=(240, 150, 60))
+
+def sparkle(img, cx, cy, r, t, col=(255, 230, 90)):
+    d = ImageDraw.Draw(img)
+    k = 0.75 + 0.25 * math.sin(t * 9 + cx)
+    rr = r * k
+    d.polygon([(cx, cy - rr), (cx + rr * 0.25, cy - rr * 0.25), (cx + rr, cy), (cx + rr * 0.25, cy + rr * 0.25),
+               (cx, cy + rr), (cx - rr * 0.25, cy + rr * 0.25), (cx - rr, cy), (cx - rr * 0.25, cy - rr * 0.25)], fill=col, outline=(255, 255, 255))
+
+def panel(img, x0, y0, x1, y1, col=(232, 240, 250)):
+    sh = Image.new('RGBA', (int(x1 - x0 + 80), int(y1 - y0 + 80)), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([40, 50, sh.width - 40, sh.height - 30], 40, fill=(0, 0, 0, 90))
+    paste_at(img, sh.filter(ImageFilter.GaussianBlur(16)), int(x0 - 40), int(y0 - 40))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0, y0, x1, y1], 40, fill=col, outline=(255, 255, 255), width=10)
+    for x in range(int(x0) + 60, int(x1), 60):
+        d.line([(x, y0 + 10), (x, y1 - 10)], fill=dk(col, 0.95), width=2)
+    for y in range(int(y0) + 60, int(y1), 60):
+        d.line([(x0 + 10, y), (x1 - 10, y)], fill=dk(col, 0.95), width=2)
+
+def hero_chair(img, t, cx=560, floor=1760, w=800):
+    sway = 1.2 * math.sin(t * 2.0)
+    return put_chair(img, cx, floor + 6 * math.sin(t * 3), w, CWHITE, True, rot=sway)
+
+# 0  Why do plastic chairs have a hole in the middle?
+class C0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'hole') - 0.06, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, 600, 1150), (wx(self, 'hole') - 0.05, 1.3, 1.42, 580, 1250)]
+    def plate(self):
+        return patio_plate()
+    def dyn(self, img, t):
+        ho = wx(self, 'hole') - 0.06
+        hx, hy = hero_chair(img, t)
+        ring(img, hx, hy, 140, t, -0.4)
+        arrow(img, hx + 330, hy - 300, hx + 110, hy - 70, t, ho)
+        P(img, GIRL, 1100, 2240, t, 'think' if t < ho else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=25 if t < ho else 150,
+          scale=0.92, look_dir=-1)
+
+# 1  Most people think it's just for looks, but it's not.
+class C1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'looks') - 0.05, 'chime', 0.4), (wx(self, 'but') - 0.05, 'buzzer', 0.45)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1300), (wx(self, 'but') - 0.05, 1.3, 1.35, 640, 1250)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        lo, no = wx(self, 'looks') - 0.05, wx(self, 'but') - 0.05
+        hx, hy = put_chair(img, 640, 1720, 640, CRED, True, rot=1.0 * math.sin(t * 2))
+        if lo <= t < no:
+            for k, (dx, dy) in enumerate(((-150, -120), (160, -90), (-40, -230), (220, 60), (-230, 40))):
+                if t > lo + k * 0.08:
+                    sparkle(img, hx + dx, hy + dy, 46, t)
+        if t >= no:
+            red_x(img, hx, hy, t, no, 120)
+        P(img, TEEN2, 230, 2240, t, 'happy' if t < no else 'shocked', arm_l=20, arm_r=150 if lo <= t < no else 40, scale=0.85, look_dir=1)
+        P(img, BOY, 1070, 2240, t, 'smile' if t < no else 'wink', talk=talk_frame(t), arm_l=150 if t >= no else 60, arm_r=20,
+          scale=0.85, phase=1.5, look_dir=-1)
+
+# 2  Schools, churches and party halls stack these chairs super high to save space.
+class C2(Sc):
+    def events(self):
+        ev = [(0.04, 'swipe', 0.3)]
+        for wd in ('Schools', 'churches', 'party', 'stack', 'chairs', 'super', 'high'):
+            ev.append((wx(self, wd, 't1') - 0.04, 'thud', 0.25))
+        return ev
+    def keys(self):
+        return [wx(self, wd) + 0.05 for wd in ('Schools', 'churches', 'party', 'stack', 'chairs', 'super', 'high')]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1300), (wx(self, 'stack') - 0.05, 1.05, 1.12, 560, 1200), (wx(self, 'high') - 0.1, 1.0, 1.04, 600, 1100)]
+    def plate(self):
+        return hall_plate()
+    def dyn(self, img, t):
+        ks = self.keys()
+        n = 2 + sum(1 for k in ks if t >= k)
+        last = max([k for k in ks if t >= k], default=None)
+        chair_stack(img, 1120, 1950, 300, 9, CBLUE, step=0.13)
+        chair_stack(img, 560, 1960, 440, n, CWHITE, step=0.13, drop=last, t=t)
+        P(img, JANITOR, 180, 2250, t, 'happy' if n < 9 else 'proud', talk=False, arm_l=40, arm_r=150 if n < 9 else 100,
+          scale=0.82, look_dir=1)
+
+def section_scene(img, t, cx, y, top_y, hole=False, air_out=None, air_in=None, lift=0.0):
+    """bottom seat at y; top seat at top_y (moving); air dots between"""
+    w = 860
+    seat_section(img, cx, y, w, CWHITE, hole)
+    gap = y - top_y
+    if air_out is not None:
+        u = clamp01(air_out)
+        for k in range(10):
+            side = -1 if k % 2 == 0 else 1
+            x0 = cx + side * (40 + (k // 2) * 70)
+            x = x0 + side * u * (w / 2 + 160 - abs(x0 - cx))
+            yy = y + 30 - max(8, gap * 0.5) + 8 * math.sin(k + t * 6)
+            if u < 0.98:
+                air_dot(img, x, yy, 16)
+            else:
+                air_dot(img, x, yy - 40 * (k % 3), 14)
+    if air_in is not None:
+        u = clamp01(air_in)
+        for k in range(8):
+            ph = (u * 2.2 + k / 8) % 1.0
+            yy = y - 300 + ph * 380
+            xx = cx + 30 * math.sin(k * 2.1) * (1 - ph)
+            air_dot(img, xx, yy, 14)
+            if ph > 0.75:
+                sx = -1 if k % 2 else 1
+                air_dot(img, xx + sx * (ph - 0.75) * 600, y + 30, 14)
+    seat_section(img, cx, top_y, w, (235, 235, 230), hole)
+
+# 3  But smooth plastic pressed together squeezes the air out from between them.
+class C3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'pressed') - 0.03, 'squeak', 0.3), (wx(self, 'squeezes') - 0.03, 'wind', 0.35),
+                (wx(self, 'out') - 0.03, 'pop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150), (wx(self, 'squeezes') - 0.08, 1.15, 1.22, CX, 1040)]
+    def plate(self):
+        return hall_plate()
+    def dyn(self, img, t):
+        pr, sq = wx(self, 'pressed') - 0.03, wx(self, 'squeezes') - 0.03
+        panel(img, 80, 560, 1216, 1360)
+        y = 1080
+        u = ease_in_out(clamp01((t - pr) / (sq - pr + 0.3)))
+        top_y = y - 230 + 205 * u
+        section_scene(img, t, CX, y, top_y, False, air_out=(t - sq) / 0.9 if t >= sq else 0.0)
+        if t >= sq:
+            arrow(img, CX - 300, y - 10, CX - 560, y - 10, t, sq + 0.2, col=(60, 140, 230))
+            arrow(img, CX + 300, y - 10, CX + 560, y - 10, t, sq + 0.2, col=(60, 140, 230))
+        else:
+            arrow(img, CX, 620, CX, top_y - 60, t, pr, col=(240, 90, 60))
+        P(img, BOY, 1050, 2260, t, 'think' if t < sq else 'shocked', arm_l=150 if t >= sq else 100, arm_r=20, scale=0.8, look_dir=-1)
+        P(img, TEEN2, 240, 2260, t, 'smile', talk=talk_frame(t), arm_l=20, arm_r=120 + 10 * math.sin(t * 5), scale=0.8, phase=1, look_dir=1)
+
+# 4  That makes suction, like a suction cup, and the chairs get stuck.
+class C4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'suction', 't1') - 0.05, 'squeak', 0.25), (wx(self, 'cup', 't1') - 0.05, 'pop', 0.35),
+                (wx(self, 'get') - 0.05, 'buzzer', 0.25)]
+    def shots(self):
+        an = wx(self, 'and') - 0.05
+        return [(0.0, 1.05, 1.12, 640, 1050), (an, 1.0, 1.06, CX, 1300)]
+    def plate(self):
+        return living_plate() if False else kitchen_plate()
+    def dyn(self, img, t):
+        an, st = wx(self, 'and') - 0.05, wx(self, 'stuck') - 0.03
+        if t < an:
+            su = wx(self, 'suction') - 0.03
+            u = clamp01((t - su) / 0.3)
+            sq = 1 + 0.12 * math.sin(clamp01((t - wx(self, 'cup') + 0.03) / 0.4) * math.pi)
+            cp = suction_cup(520)
+            sp = cp.resize((int(cp.width * sq), int(cp.height / sq)))
+            put(img, sp, 640, 820 - 500 * (1 - ease_back(u, 1.8)) + (cp.height - sp.height) / 2)
+            ring(img, 640, 940, 330, t, wx(self, 'cup') - 0.03, col=(60, 140, 230))
+            P(img, GIRL, 1120, 2250, t, 'happy', talk=talk_frame(t), arm_l=150, arm_r=20, scale=0.85, look_dir=-1)
+        else:
+            u = t - an
+            lift = 230 * ease_out(clamp01(u / 0.5)) + 14 * math.sin(u * 22) * (t >= st)
+            floor = 1880 - lift
+            chair_stack(img, 520, floor, 520, 2, CGREEN, step=0.13)
+            if t >= st:
+                ring(img, 520, floor - 0.13 * 520 * 0 - 520 * 0.62, 300, t, st, col=(240, 40, 50))
+            P(img, BOY, 900, 2250, t, 'nervous' if t >= st else 'happy', arm_l=150 + 5 * math.sin(u * 20), arm_r=40, scale=0.92, look_dir=-1)
+
+# 5  The hole lets air rush back in, so they pull right apart.
+class C5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'hole') - 0.03, 'pop', 0.4), (wx(self, 'rush') - 0.03, 'wind', 0.35),
+                (wx(self, 'pull') - 0.03, 'squeak', 0.4), (wx(self, 'right') + 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150), (wx(self, 'hole') + 0.1, 1.15, 1.2, CX, 1050), (wx(self, 'pull') - 0.05, 1.0, 1.04, CX, 1150)]
+    def plate(self):
+        return patio_plate()
+    def dyn(self, img, t):
+        ho, ru, pu = wx(self, 'hole') - 0.03, wx(self, 'rush') - 0.05, wx(self, 'pull') - 0.03
+        panel(img, 80, 560, 1216, 1360)
+        y = 1080
+        lift = 260 * ease_out(clamp01((t - pu) / 0.45))
+        section_scene(img, t, CX, y, y - 25 - lift, True, air_in=(t - ru) / 1.2 if t >= ru else None)
+        if t < pu:
+            ring(img, CX, y - 10, 90, t, ho, col=(240, 40, 50))
+            arrow(img, CX, 640, CX, y - 130, t, ru, col=(60, 140, 230))
+        else:
+            arrow(img, CX + 340, y - 60, CX + 340, y - 330, t, pu, col=(60, 190, 90))
+            check_mark(img, 1060, 700, t, pu + 0.3, 70)
+        P(img, BOY, 1050, 2260, t, 'happy' if t < pu else 'proud', arm_l=150 if t >= pu else 90, arm_r=20, scale=0.8, look_dir=-1)
+        P(img, GIRL, 240, 2260, t, 'think' if t < ru else 'happy', arm_l=20, arm_r=150 if t >= pu else 30, scale=0.8, phase=1, look_dir=1)
+
+# 6  And when they're left outside in the rain, the water drains right through instead of making a puddle.
+class C6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'rain') - 0.05, 'wind', 0.45), (wx(self, 'drains') - 0.03, 'bloop', 0.45),
+                (wx(self, 'through') - 0.03, 'bloop', 0.35), (wx(self, 'instead') - 0.03, 'buzzer', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1300), (wx(self, 'water') - 0.05, 1.25, 1.32, 860, 1350), (wx(self, 'instead') - 0.05, 1.25, 1.32, 430, 1350)]
+    def plate(self):
+        im = patio_plate()
+        arr = to_arr(im)
+        arr = arr * np.array([0.72, 0.76, 0.86])
+        return plate_img(arr)
+    def dyn(self, img, t):
+        ra, dr, ins = wx(self, 'rain') - 0.05, wx(self, 'drains') - 0.03, wx(self, 'instead') - 0.03
+        lx, ly = put_chair(img, 400, 1900, 540, CGREEN, False)
+        rx, ry = put_chair(img, 900, 1900, 540, CWHITE, True)
+        d = ImageDraw.Draw(img)
+        if t >= ra:
+            raindrops(img, t, y0=200, y1=2300)
+            pu = clamp01((t - ra) / 2.5)
+            rr = 40 + 150 * pu
+            d.ellipse([lx - rr, ly - rr * 0.32, lx + rr, ly + rr * 0.32], fill=(110, 170, 230), outline=(200, 230, 255), width=4)
+            d.ellipse([rx - 30, ry - 10, rx + 30, ry + 10], fill=(110, 170, 230))
+        if t >= dr:
+            ph = (t * 3) % 1
+            for k in range(4):
+                yy = ry + 30 + ((ph + k / 4) % 1) * 420
+                d.ellipse([rx - 14, yy - 22, rx + 14, yy + 22], fill=(120, 180, 240), outline=(220, 240, 255), width=3)
+            sw = 60 + 20 * math.sin(t * 8)
+            d.ellipse([rx - sw, ry + 470, rx + sw, ry + 500], fill=(110, 170, 230))
+            check_mark(img, rx, ry - 330, t, dr, 70)
+        if t >= ins:
+            red_x(img, lx, ly - 330, t, ins, 90)
+        P(img, KID1, 1170, 2280, t, 'happy' if t < ins else 'proud', arm_l=150, arm_r=20, scale=0.75, look_dir=-1)
+
+# 7  The hole also means less plastic, so each chair is lighter and cheaper.
+class C7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'hole') - 0.03, 'pop', 0.45), (wx(self, 'less') - 0.03, 'tick', 0.4),
+                (wx(self, 'lighter') - 0.03, 'squeak', 0.4), (wx(self, 'and') - 0.05, 'cash', 0.45)]
+    def shots(self):
+        return [(0.0, 1.1, 1.18, 560, 1250), (wx(self, 'so') - 0.05, 1.0, 1.05, CX, 1250)]
+    def plate(self):
+        return hall_plate()
+    def dyn(self, img, t):
+        ho, le, li, ch = wx(self, 'hole') - 0.03, wx(self, 'less') - 0.03, wx(self, 'lighter') - 0.03, wx(self, 'cheaper') - 0.05
+        lift = 150 * ease_out(clamp01((t - li) / 0.4)) + (10 * math.sin(t * 6) if t >= li else 0)
+        hx, hy = put_chair(img, 560, 1800 - lift, 660, CWHITE, t >= ho, shadow=True)
+        if t >= ho:
+            u = clamp01((t - ho) / 0.6)
+            dx, dy = hx + 380 * ease_out(u), hy - 520 * math.sin(u * math.pi * 0.8)
+            if t >= le:
+                ring(img, dx, dy, 90, t, le, col=(60, 190, 90))
+            put(img, disc(110), dx, dy, 1.0, t * 200 * (1 - u))
+        P(img, GIRL, 1060, 2260, t, 'shocked' if t < li else 'proud', arm_l=150 if t >= li else 60, arm_r=20, scale=0.88, look_dir=-1)
+        if t >= ch:
+            u = ease_back(clamp01((t - ch) / 0.35), 2)
+            put(img, price_tag(300), 260, 820, u + 0.001, 8 * math.sin(t * 4))
+            down_arrow(img, 470, 820, t, ch + 0.1)
+
+def conveyor(img, y, t, speed=260):
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, y, PW, y + 60], fill=(60, 65, 75))
+    d.rectangle([0, y + 60, PW, y + 90], fill=(40, 42, 48))
+    off = (t * speed) % 80
+    for x in range(-80, PW + 80, 80):
+        d.line([(x + off, y + 8), (x + off, y + 52)], fill=(85, 90, 100), width=6)
+    for x in range(60, PW, 200):
+        d.rectangle([x, y + 90, x + 30, y + 330], fill=(110, 115, 125))
+
+# 8  Factories make millions of them, so that tiny hole really adds up.
+class C8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'millions', 't1') - 0.05, 'rattle', 0.25), (wx(self, 'tiny') - 0.03, 'pop', 0.4),
+                (wx(self, 'adds') - 0.03, 'cash', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1200), (wx(self, 'tiny') - 0.05, 1.05, 1.12, 380, 1350)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        mi, ti = wx(self, 'millions') - 0.03, wx(self, 'tiny') - 0.03
+        chair_stack(img, 1120, 1680, 260, 7, CRED, step=0.13)
+        chair_stack(img, 900, 1640, 240, 6, CBLUE, step=0.13)
+        cy = 1520
+        conveyor(img, cy, t, 300 if t < mi else 520)
+        sp = 300 if t < mi else 520
+        cols = [CWHITE, CGREEN, CRED, CBLUE]
+        for k in range(6):
+            x = -200 + ((k * 300 + t * sp) % 1800)
+            put_chair(img, x, cy + 8, 260, cols[k % 4], True, shadow=False)
+        # bin of cut-out discs growing
+        d = ImageDraw.Draw(img)
+        bx, by = 330, 2050
+        g = clamp01((t - ti) / max(0.5, self.dur - ti - 0.2)) if t >= ti else 0
+        rng = np.random.RandomState(2)
+        nd = int(8 + 50 * g)
+        for k in range(nd):
+            a = rng.uniform(-1, 1)
+            hgt = 40 + 220 * g
+            px = bx + a * 230 * (1 - 0.3 * rng.uniform())
+            py = by - 10 - rng.uniform(0, 1) * hgt * (1 - abs(a) ** 2)
+            put(img, disc(64, cols[k % 4]), px, py)
+        d.polygon([(bx - 270, by - 40), (bx + 270, by - 40), (bx + 230, by + 170), (bx - 230, by + 170)], fill=(120, 130, 145), outline=(80, 85, 95))
+        d.rectangle([bx - 270, by - 60, bx + 270, by - 30], fill=(150, 160, 175))
+        if t >= ti:
+            ring(img, bx, by - 120, 300, t, ti, col=(60, 190, 90))
+        P(img, WORKER, 1020, 2280, t, 'happy' if t < ti else 'proud', talk=talk_frame(t) and t < ti, arm_l=150 if t >= ti else 70, arm_r=20,
+          scale=0.82, look_dir=-1)
+
+# 9  That's why plastic chairs have a hole in the middle.
+class C9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'hole') - 0.05, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, 600, 1150), (wx(self, 'hole') - 0.05, 1.25, 1.35, 580, 1250)]
+    def plate(self):
+        return patio_plate()
+    def dyn(self, img, t):
+        ho = wx(self, 'hole') - 0.05
+        hx, hy = hero_chair(img, t)
+        if t >= ho:
+            ring(img, hx, hy, 150, t, ho)
+        P(img, BOY, 1120, 2260, t, 'proud' if t < ho else 'happy', talk=talk_frame(t) and t < ho, arm_l=150 if t < ho else 40, arm_r=20,
+          scale=0.85, look_dir=-1)
+
+SCENES = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9]
