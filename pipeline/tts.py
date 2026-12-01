@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'mcflurry': 'məkflˈɜɹi', 'mcflurries': 'məkflˈɜɹiz', "mcdonald's": 'məkdˈɑnᵊldz', "spoon's": 'spˈunz', 'twenty-one': 'twˈɛnti wˈʌn', 'twenty-three': 'twˈɛnti θɹˈi', 'u-s': 'jˌuˈɛs', "wasn't": 'wˈʌzᵊnt',
     'glico': 'ɡlˈikO', 'pokkin': 'pˈOkˌin', 'skewers': 'skjˈuəɹz', 'pocky': 'pˈɑkɪ', 'chocolate-coated': 'ʧˈɔklət kˈOtɪd', 'guinness': 'ɡˈɪnəs', 'plus': 'plˈʌs',
     'moji': 'mˈOʤi', 'kurita': 'kuɹˈiɾə', 'shigetaka': 'ʃˌiɡətˈɑkə', 'iphone': 'ˈIfˌOn',
     'nutella': 'nutˈɛlə', 'ferrero': 'fəɹˈɛɹO', 'pietro': 'piˈAtɹO', 'supercrema': 'sˌupəɹkɹˈɛmə', 'michele': 'mikˈɛlA', 'hazelnuts': 'hˈAzəlnˌʌts', "everyone's": 'ˈɛvɹiwˌʌnz', "world's": 'wˈɜɹldz', 'ella': 'ˈɛlə',

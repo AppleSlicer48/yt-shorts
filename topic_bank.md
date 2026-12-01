@@ -18,7 +18,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why Pocky has a bare handle (outlier: 4.6M views, 64x, Noble Deeds) - done 2026-11-28
 - [x] Why is there empty space before the zero on a ruler (1.4M, 455x, TrueFlicks) - done 2026-11-29
 - [x] Why do plastic chairs have a hole in the middle (746K, 8.7x, Craze Capsule) - done 2026-11-30
-- [ ] Why the McFlurry spoon is hollow / shaped weird (306K, 38x, Bugs Boom)
+- [x] Why the McFlurry spoon is hollow / shaped weird (306K, 38x, Bugs Boom) - done 2026-12-01 (told in past tense: US retired the hollow spoon in Oct 2023)
 - [ ] Why are Takis rolled (206K, 4x, BiteBattle)
 - [ ] How Pringles were invented / why they're shaped like a saddle (3.9M, The Outliners)
 - [ ] Why pen caps have a tiny hole (122K, 12x, Told You So Toons)

@@ -1,29 +1,31 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why do plastic chairs have a hole in the middle (2026-11-30)
-# Sources: SAYS (2026-06-29, 'Here's Why Plastic Chairs Have A Hole In The Middle'): stacked chairs create a vacuum/suction,
-#            the hole lets air escape so they separate; less material = lower cost, millions produced; rain passes through.
-#          India.com (2025-09-16): air pocket suction when stacked, hole lets air escape; lighter, less plastic, millions of chairs;
-#            spilled water drains instead of pooling.
-#          News24 (2025-09-14): stacked chairs trap air -> suction, hole lets air out; less material/weight/cost, millions made;
-#            water drains out.
-#          CPG Click Petroleo e Gas (2026-02-20): vacuum between stacked chairs, hole eases separation; less material; drains rain.
-TITLE = "Why Plastic Chairs Have a Tiny Hole 🪑"
-HOOK_TEXT = "WHY THE\nHOLE?!"
+# Topic: Why the McFlurry spoon was hollow (2026-12-01)
+# Sources: Mental Floss (2022-09-13): spoon handle fits onto the machine's mixing attachment, spins to mix, served with the same spoon;
+#            a permanent metal attachment would need cleaning between uses.
+#          Mashed (2020-04-30, McDonald's worker TikTok): hole designed to fit onto the machine; staff pop the spoon off and serve it;
+#            "not faulty, square straws".
+#          TODAY / NBC (2021-05-02): McDonald's gave a free McFlurry (May 4, 2021, via the app) to anyone who thought the spoon was a straw.
+#          Yahoo/ca.news.yahoo: same free-McFlurry apology promo.
+#          TODAY (Oct 2023) / NBC10 + KUTV (2023-10-26): McDonald's US replaced the hollow spoon with a reusable spindle cleaned after
+#            each McFlurry, customers get a smaller black spoon, to cut single-use plastic.
+#          Fox News / QSR Web (2021-04-27/28): hollow handle connects to the machine for mixing; free McFlurry May 4, 2021.
+TITLE = "Why Was the McFlurry Spoon Hollow? 🍦"
+HOOK_TEXT = "WHY WAS IT\nHOLLOW?!"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why do plastic chairs have a hole in the middle?"),
-    ws("Most people think it's just for looks, but it's not."),
-    ws("Schools, churches and party halls stack these chairs super high to save space."),
-    ws("But smooth plastic pressed together squeezes the air out from between them."),
-    ws("That makes suction, like a suction cup, and the chairs get stuck."),
-    ws("The hole lets air rush back in, so they pull right apart."),
-    ws("And when they're left outside in the rain, the water drains right through instead of making a puddle."),
-    ws("The hole also means less plastic, so each chair is lighter and cheaper."),
-    ws("Factories make millions of them, so that tiny hole really adds up."),
-    ws("That's why plastic chairs have a hole in the middle."),
+    ws("Why was the McFlurry spoon hollow?"),
+    ws("No, it wasn't a broken straw."),
+    ws("Look at the top of the handle: there was a square hole."),
+    ws("That hole clipped right onto the McFlurry machine."),
+    ws("Workers snapped the spoon onto a spinning mixer, and the spoon itself stirred in the toppings."),
+    ws("Then they popped it off and handed it to you, right in the cup."),
+    ws("So there was no blade to wash: your spoon was the blade."),
+    ws("And so many people tried sipping through it that McDonald's gave away free McFlurries in") + [W("2021", "twenty twenty-one")] + ws("to anyone who thought it was a straw."),
+    ws("Then in") + [W("2023,", "twenty twenty-three,")] + [W("McDonald's"), W("in"), W("the"), W("U.S.", "U-S")] + ws("swapped it for a metal mixer that's cleaned after every McFlurry, to cut plastic."),
+    ws("So that weird hollow spoon you remember was the mixer the whole time."),
 ]

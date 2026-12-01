@@ -1,4 +1,5 @@
-"""Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
+"""Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -3393,4 +3394,721 @@ class C9(Sc):
         P(img, BOY, 1120, 2260, t, 'proud' if t < ho else 'happy', talk=talk_frame(t) and t < ho, arm_l=150 if t < ho else 40, arm_r=20,
           scale=0.85, look_dir=-1)
 
-SCENES = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9]
+
+
+# ================================================================ McFLURRY SPOON props (generic stand-ins, no logos)
+SPW = (248, 248, 250)      # spoon plastic
+SPW_D = (200, 202, 210)
+CUPC = (252, 252, 252)
+SWIRL1 = (70, 130, 220)
+SWIRL2 = (150, 90, 210)
+ICE = (255, 252, 244)
+COOK = (55, 40, 35)
+STEEL = (190, 196, 205)
+STEEL_D = (130, 136, 148)
+
+_SPN = {}
+def spoon_sp(L=1000, spin=1.0, col=SPW, black=False):
+    """Vertical spoon: hollow square-tube handle on TOP (opening visible), bowl at the BOTTOM.
+    spin: -1..1 scales the bowl width (fake 3D rotation)."""
+    key = (int(L), round(spin, 2), col, black)
+    if key in _SPN:
+        return _SPN[key]
+    if black:
+        col = (45, 45, 50)
+    hw = L * 0.075
+    w = L * 0.30
+    h = L * 1.04
+    im, d = _ss(w, h)
+    s = SS
+    cx = w / 2 * s
+    top = L * 0.04 * s
+    hb = top + L * 0.70 * s                       # handle bottom
+    edge = dk(col, 0.82)
+    # bowl
+    bw = L * 0.11 * max(0.12, abs(spin))
+    bh = L * 0.30
+    by0 = hb - L * 0.04 * s
+    d.ellipse([cx - bw * s, by0, cx + bw * s, by0 + bh * s], fill=col, outline=edge, width=int(4 * s))
+    if abs(spin) > 0.3:
+        d.ellipse([cx - bw * 0.6 * s, by0 + bh * 0.18 * s, cx + bw * 0.6 * s, by0 + bh * 0.8 * s], fill=dk(col, 0.93))
+    # neck
+    d.polygon([(cx - hw * 0.5 * s, hb - 10 * s), (cx + hw * 0.5 * s, hb - 10 * s), (cx + hw * 0.32 * s, by0 + 30 * s), (cx - hw * 0.32 * s, by0 + 30 * s)], fill=col)
+    # handle (square tube)
+    d.rectangle([cx - hw / 2 * s, top, cx + hw / 2 * s, hb], fill=col, outline=edge, width=int(4 * s))
+    d.rectangle([cx - hw / 2 * s, top, cx - hw * 0.28 * s, hb], fill=dk(col, 0.9))
+    d.line([(cx + hw * 0.22 * s, top + 20 * s), (cx + hw * 0.22 * s, hb - 20 * s)], fill=lt(col, 0.8), width=int(5 * s))
+    # opening at the top (seen slightly from above)
+    oh = hw * 0.42
+    d.polygon([(cx - hw / 2 * s, top), (cx, top - oh * s), (cx + hw / 2 * s, top), (cx, top + oh * s)], fill=lt(col, 0.4), outline=edge)
+    ih = 0.62
+    d.polygon([(cx - hw / 2 * ih * s, top), (cx, top - oh * ih * s), (cx + hw / 2 * ih * s, top), (cx, top + oh * ih * s)], fill=(40, 40, 50))
+    out = _down(im)
+    _SPN[key] = out
+    return out
+
+def spoon_hole_off(L):
+    """offset of the opening from the sprite centre (unrotated)."""
+    h = int(L * 1.04)
+    return 0.0, L * 0.04 - h / 2
+
+def put_spoon(img, hx, hy, L, ang=0.0, spin=1.0, black=False, alpha=1.0):
+    """Place spoon so the top opening sits at (hx, hy). ang: degrees, rotates CCW (positive = bowl swings right)."""
+    sp = spoon_sp(L, spin, black=black)
+    ox, oy = spoon_hole_off(L)
+    th = math.radians(ang)
+    rx = ox * math.cos(th) + oy * math.sin(th)
+    ry = -ox * math.sin(th) + oy * math.cos(th)
+    put(img, sp, hx - rx, hy - ry, 1.0, ang, alpha)
+
+def spoon_point(hx, hy, L, ang, frac):
+    """point along the spoon axis, frac 0 = opening, 1 = bowl tip."""
+    th = math.radians(ang)
+    dist = L * frac
+    return hx + dist * math.sin(th), hy + dist * math.cos(th)
+
+_CUP = {}
+def cup_parts(w=420, mix=1.0, ph=0.0, black_spoon=False):
+    """returns (mound sprite, body sprite, h_mound) for a generic swirl cup; mix 0 = toppings on top, 1 = mixed in."""
+    key = (int(w), round(mix, 2), round(ph % (2 * math.pi), 1))
+    if key in _CUP:
+        return _CUP[key]
+    s = SS
+    hb = w * 1.05
+    hm = w * 0.42
+    # mound
+    m, dm = _ss(w * 1.1, hm + 20)
+    mw = w * 1.1 * s
+    dm.ellipse([w * 0.05 * s, hm * 0.15 * s, mw - w * 0.05 * s, (hm + 20) * s + hm * 0.6 * s], fill=ICE, outline=(225, 215, 200), width=int(3 * s))
+    dm.ellipse([w * 0.25 * s, 0, mw - w * 0.25 * s, hm * 0.9 * s], fill=ICE)
+    rng = np.random.RandomState(4)
+    for k in range(26):
+        a = rng.uniform(0, 2 * math.pi) + ph * (0.3 + 0.7 * mix)
+        rr = rng.uniform(0.05, 0.42) * w * (0.4 + 0.6 * mix)
+        x = mw / 2 + math.cos(a) * rr * s
+        y = (hm * 0.55 + math.sin(a) * rr * 0.28 + (1 - mix) * -hm * 0.2) * s
+        r = rng.uniform(8, 16) * s * w / 420
+        dm.rectangle([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=COOK if k % 3 else (240, 235, 225))
+    for k in range(5):
+        x = mw * (0.25 + 0.12 * k)
+        dm.arc([x - 50 * s, hm * 0.25 * s, x + 50 * s, hm * 0.9 * s], 200, 330, fill=(240, 232, 215), width=int(5 * s))
+    mound = _down(m)
+    # body (tapered cup)
+    b, db = _ss(w, hb)
+    W_ = w * s
+    pts = [(0, 0), (W_, 0), (W_ * 0.86, hb * s), (W_ * 0.14, hb * s)]
+    db.polygon(pts, fill=CUPC)
+    # generic swirl stripes
+    for k in range(3):
+        y0 = hb * (0.28 + 0.2 * k) * s
+        pts2 = []
+        for j in range(21):
+            u = j / 20
+            x = W_ * (0.02 + 0.96 * u)
+            y = y0 + math.sin(u * 2 * math.pi + k) * 26 * s
+            pts2.append((x, y))
+        db.line(pts2, fill=SWIRL1 if k % 2 == 0 else SWIRL2, width=int(w * 0.07 * s))
+    db.rectangle([0, 0, W_, hb * 0.07 * s], fill=(235, 235, 240))
+    db.line([(W_ * 0.12, hb * 0.1 * s), (W_ * 0.22, hb * 0.92 * s)], fill=(255, 255, 255), width=int(14 * s))
+    db.polygon(pts, outline=(170, 170, 180))
+    # mask to cup shape
+    mask = Image.new('L', b.size, 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    b.putalpha(mask)
+    body = _down(b)
+    _CUP[key] = (mound, body, hm)
+    return _CUP[key]
+
+def put_cup(img, cx, top_y, w=420, mix=1.0, ph=0.0, spoon=None, shadow=True):
+    """Cup whose rim is at top_y. spoon = dict(hx, hy, L, ang, spin, black) drawn between mound and body."""
+    mound, body, hm = cup_parts(w, mix, ph)
+    if shadow:
+        floor_shadow(img, cx, top_y + body.height + 10, w * 0.6, 0.3)
+    paste_at(img, mound, int(cx - mound.width / 2), int(top_y - hm * 0.9))
+    if spoon:
+        put_spoon(img, spoon['hx'], spoon['hy'], spoon['L'], spoon.get('ang', 0), spoon.get('spin', 1.0), spoon.get('black', False))
+    paste_at(img, body, int(cx - body.width / 2), int(top_y))
+
+def cup_with_spoon(img, cx, top_y, w, L, ang, t=0.0, mix=1.0, black=False, shadow=True):
+    """spoon stuck in the cup; bowl buried ~0.25 L below the rim. returns opening position."""
+    # bowl tip ~ at rim + 0.3 w; opening = tip - L*0.98 along axis
+    th = math.radians(ang)
+    tip = (cx + math.sin(th) * w * 0.05, top_y + w * 0.32)
+    hx, hy = tip[0] - math.sin(th) * L * 0.98, tip[1] - math.cos(th) * L * 0.98
+    put_cup(img, cx, top_y, w, mix, 0.0, dict(hx=hx, hy=hy, L=L, ang=ang, spin=1.0, black=black), shadow)
+    return hx, hy
+
+def machine(img, cx, top, h=900, spindle=True, steel_only=False):
+    """generic blender/mixer machine: tall stainless body on the LEFT of cx, arm over cx with a spindle coming down.
+    returns spindle peg bottom (x, y)."""
+    d = ImageDraw.Draw(img)
+    bx0, bx1 = cx - 520, cx - 160
+    # body
+    floor_shadow(img, (bx0 + bx1) / 2, top + h + 10, 300, 0.35)
+    d.rounded_rectangle([bx0, top, bx1, top + h], 30, fill=STEEL, outline=STEEL_D, width=6)
+    for k in range(6):
+        x = bx0 + 40 + k * 55
+        d.line([(x, top + 40), (x, top + h - 40)], fill=lt(STEEL, 0.25), width=6)
+    d.rounded_rectangle([bx0 + 50, top + 80, bx1 - 50, top + 260], 20, fill=(60, 70, 85), outline=STEEL_D, width=6)
+    for k in range(3):
+        d.ellipse([bx0 + 80 + k * 75, top + 140, bx0 + 130 + k * 75, top + 190], fill=[(90, 220, 120), (250, 200, 60), (240, 80, 80)][k])
+    # arm
+    d.rounded_rectangle([bx0 + 40, top + 300, cx + 140, top + 420], 36, fill=STEEL, outline=STEEL_D, width=6)
+    d.rounded_rectangle([cx - 90, top + 300, cx + 90, top + 470], 30, fill=lt(STEEL, 0.15), outline=STEEL_D, width=6)
+    # drip tray / platform
+    d.rounded_rectangle([bx0 + 20, top + h - 150, cx + 220, top + h - 80], 20, fill=STEEL_D, outline=dk(STEEL_D, 0.8), width=5)
+    peg = (cx, top + 590)
+    if spindle:
+        d.rectangle([cx - 14, top + 470, cx + 14, top + 560], fill=(150, 156, 168), outline=(100, 105, 115), width=3)
+        d.rectangle([cx - 24, top + 540, cx + 24, top + 595], fill=(120, 126, 138), outline=(80, 85, 95), width=3)
+    return peg
+
+def metal_mixer(L=520):
+    """reusable metal spindle (the 2023 replacement)."""
+    w = L * 0.3
+    im, d = _ss(w, L)
+    s = SS
+    cx = w / 2 * s
+    d.rectangle([cx - 14 * s, 0, cx + 14 * s, L * 0.75 * s], fill=STEEL, outline=STEEL_D, width=int(3 * s))
+    d.line([(cx - 4 * s, 10 * s), (cx - 4 * s, L * 0.72 * s)], fill=(250, 250, 255), width=int(4 * s))
+    for k in range(2):
+        y = L * (0.78 + 0.1 * k) * s
+        d.polygon([(cx - w * 0.45 * s, y), (cx + w * 0.45 * s, y - 25 * s), (cx + w * 0.45 * s, y + 10 * s), (cx - w * 0.45 * s, y + 35 * s)],
+                  fill=lt(STEEL, 0.2), outline=STEEL_D)
+    return _down(im)
+
+def speed_lines(img, cx, cy, r, t, n=8, col=(255, 255, 255)):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        a = k / n * 2 * math.pi + t * 9
+        x0, y0 = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.35
+        x1, y1 = cx + math.cos(a + 0.5) * r, cy + math.sin(a + 0.5) * r * 0.35
+        d.line([(x0, y0), (x1, y1)], fill=col, width=8)
+
+def coupon(w=420):
+    """phone screen with a FREE coupon (generic)."""
+    h = int(w * 1.9)
+    im, d = _ss(w, h)
+    s = SS
+    d.rounded_rectangle([0, 0, w * s - 1, h * s - 1], int(w * 0.14) * s, fill=(35, 35, 45))
+    d.rounded_rectangle([w * 0.05 * s, w * 0.05 * s, w * 0.95 * s, (h - w * 0.05) * s], int(w * 0.11) * s, fill=(255, 245, 225))
+    d.rounded_rectangle([w * 0.12 * s, h * 0.12 * s, w * 0.88 * s, h * 0.62 * s], 24 * s, fill=(255, 255, 255), outline=(240, 90, 80), width=int(6 * s))
+    f = font(int(w * 0.2 * s))
+    tx = 'FREE'
+    d.text((w / 2 * s - f.getlength(tx) / 2, h * 0.15 * s), tx, font=f, fill=(230, 50, 60))
+    # tiny cup icon
+    cxp, cyp, cw = w / 2 * s, h * 0.45 * s, w * 0.22 * s
+    d.ellipse([cxp - cw * 0.6, cyp - cw * 0.55, cxp + cw * 0.6, cyp + cw * 0.05], fill=ICE, outline=(200, 190, 180))
+    d.polygon([(cxp - cw * 0.6, cyp - cw * 0.2), (cxp + cw * 0.6, cyp - cw * 0.2), (cxp + cw * 0.45, cyp + cw * 0.9), (cxp - cw * 0.45, cyp + cw * 0.9)], fill=(250, 250, 250), outline=(200, 200, 210))
+    d.line([(cxp - cw * 0.55, cyp + cw * 0.3), (cxp + cw * 0.55, cyp + cw * 0.3)], fill=SWIRL1, width=int(10 * s))
+    # barcode
+    for k in range(26):
+        x = w * (0.18 + k * 0.024) * s
+        d.rectangle([x, h * 0.7 * s, x + (6 if k % 3 else 3) * s, h * 0.84 * s], fill=(30, 30, 35))
+    return _down(im)
+
+def recycle_leaf(img, cx, cy, r, t, t0):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    rr = r * u
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(90, 190, 110), outline=(255, 255, 255), width=10)
+    d.polygon([(cx - rr * 0.45, cy + rr * 0.35), (cx + rr * 0.1, cy - rr * 0.55), (cx + rr * 0.5, cy - rr * 0.5), (cx + rr * 0.35, cy + rr * 0.1)], fill=(255, 255, 255))
+    d.line([(cx - rr * 0.45, cy + rr * 0.35), (cx + rr * 0.3, cy - rr * 0.35)], fill=(90, 190, 110), width=max(2, int(rr * 0.08)))
+
+def no_plastic(img, cx, cy, r, t, t0):
+    """bag-of-plastic-forks icon crossed out = less plastic"""
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    rr = r * u
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(255, 255, 255), outline=(230, 40, 50), width=max(4, int(rr * 0.12)))
+    for k in range(3):
+        x = cx + (k - 1) * rr * 0.3
+        d.rounded_rectangle([x - rr * 0.07, cy - rr * 0.55, x + rr * 0.07, cy + rr * 0.55], int(rr * 0.05) + 1, fill=(200, 205, 215))
+    d.line([(cx - rr * 0.7, cy - rr * 0.7), (cx + rr * 0.7, cy + rr * 0.7)], fill=(230, 40, 50), width=max(4, int(rr * 0.14)))
+
+# ---------------------------------------------------------------- plates for the McFlurry video
+def menu_board(d, x0, y0, x1, y1, seed=0):
+    d.rounded_rectangle([x0, y0, x1, y1], 18, fill=(40, 40, 50), outline=(20, 20, 25), width=8)
+    rng = np.random.RandomState(seed)
+    cw = (x1 - x0) / 2
+    for k in range(4):
+        cx_ = x0 + cw * (0.5 + (k % 2))
+        cy_ = y0 + (y1 - y0) * (0.3 + 0.45 * (k // 2))
+        kind = (k + seed) % 4
+        if kind == 0:   # burger
+            d.ellipse([cx_ - 60, cy_ - 50, cx_ + 60, cy_ + 5], fill=(230, 160, 70))
+            d.rectangle([cx_ - 64, cy_ - 2, cx_ + 64, cy_ + 14], fill=(110, 190, 80))
+            d.rectangle([cx_ - 62, cy_ + 12, cx_ + 62, cy_ + 34], fill=(120, 70, 45))
+            d.rounded_rectangle([cx_ - 60, cy_ + 32, cx_ + 60, cy_ + 54], 10, fill=(230, 160, 70))
+        elif kind == 1:  # fries
+            for j in range(6):
+                d.rectangle([cx_ - 45 + j * 16, cy_ - 60 + (j % 2) * 12, cx_ - 33 + j * 16, cy_], fill=(250, 210, 80))
+            d.polygon([(cx_ - 55, cy_ - 10), (cx_ + 55, cy_ - 10), (cx_ + 42, cy_ + 55), (cx_ - 42, cy_ + 55)], fill=(220, 60, 60))
+        elif kind == 2:  # drink
+            d.polygon([(cx_ - 45, cy_ - 45), (cx_ + 45, cy_ - 45), (cx_ + 35, cy_ + 55), (cx_ - 35, cy_ + 55)], fill=(240, 240, 245))
+            d.rectangle([cx_ - 50, cy_ - 55, cx_ + 50, cy_ - 42], fill=(200, 200, 210))
+            d.line([(cx_ + 10, cy_ - 55), (cx_ + 25, cy_ - 95)], fill=(230, 70, 70), width=8)
+        else:            # cone
+            d.polygon([(cx_ - 32, cy_), (cx_ + 32, cy_), (cx_, cy_ + 70)], fill=(220, 170, 100))
+            d.ellipse([cx_ - 40, cy_ - 55, cx_ + 40, cy_ + 10], fill=(255, 250, 240))
+        d.rounded_rectangle([cx_ - 50, cy_ + 72, cx_ + 50, cy_ + 86], 6, fill=(250, 200, 70))
+
+@cached
+def ff_front_plate():
+    """fast-food counter, customer side: menu boards, tile wall, counter, register, checker floor."""
+    im = Image.new('RGBA', (PW, PH), (245, 235, 220))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 900], fill=(250, 180, 70))
+    d.rectangle([0, 0, PW, 110], fill=(225, 80, 60))
+    for x in range(0, PW, 60):
+        d.line([(x, 0), (x, 110)], fill=(205, 65, 50), width=4)
+    menu_board(d, 40, 600, 420, 1000, 0)
+    menu_board(d, 460, 600, 840, 1000, 1)
+    menu_board(d, 880, 600, 1260, 1000, 2)
+    # pendant lamps
+    for x in (200, 650, 1100):
+        d.line([(x, 110), (x, 300)], fill=(60, 60, 60), width=4)
+        d.polygon([(x - 70, 360), (x + 70, 360), (x + 35, 290), (x - 35, 290)], fill=(230, 70, 60))
+        d.ellipse([x - 26, 345, x + 26, 380], fill=(255, 240, 180))
+    # tile wall
+    for y in range(1000, 1500, 60):
+        for x in range(-(y // 60 % 2) * 40, PW, 80):
+            d.rectangle([x + 2, y + 2, x + 78, y + 58], fill=(250, 248, 242), outline=(215, 205, 195), width=2)
+    # kitchen pass window behind counter with shelves + cups
+    d.rectangle([520, 1080, 1220, 1440], fill=(205, 210, 218), outline=(160, 165, 175), width=8)
+    for k in range(6):
+        put_cup(im, 600 + k * 115, 1200, 90, shadow=False)
+    d = ImageDraw.Draw(im)
+    d.rectangle([520, 1290, 1220, 1305], fill=(150, 155, 165))
+    # counter
+    d.rectangle([-20, 1500, PW + 20, 1560], fill=(70, 70, 80))
+    d.rectangle([-20, 1560, PW + 20, 1900], fill=(225, 80, 60))
+    for x in range(0, PW, 108):
+        d.rectangle([x + 8, 1600, x + 100, 1860], fill=(240, 105, 80))
+    # register + napkins + straws
+    d.rounded_rectangle([90, 1330, 330, 1500], 16, fill=(60, 65, 75))
+    d.rounded_rectangle([120, 1350, 300, 1430], 10, fill=(130, 220, 170))
+    d.rectangle([380, 1400, 470, 1500], fill=(245, 245, 245), outline=(190, 190, 195), width=4)
+    # checker floor
+    for r in range(8):
+        y0 = 1900 + r * 60
+        for c in range(-2, 24):
+            if (r + c) % 2 == 0:
+                d.rectangle([c * 70, y0, c * 70 + 70, y0 + 60], fill=(40, 40, 45))
+            else:
+                d.rectangle([c * 70, y0, c * 70 + 70, y0 + 60], fill=(240, 240, 235))
+    return finish_plate(im, 0.33, 21)
+
+@cached
+def ff_kitchen_plate():
+    """fast-food back kitchen: stainless wall, shelves with cups, order tickets, red tile floor."""
+    im = Image.new('RGBA', (PW, PH), (200, 205, 212))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 216):
+        d.rectangle([x, 0, x + 214, 1500], fill=(205 + (x // 216 % 2) * 8, 210 + (x // 216 % 2) * 8, 218))
+        for y in range(60, 1500, 300):
+            d.ellipse([x + 14, y, x + 24, y + 10], fill=(150, 155, 165))
+            d.ellipse([x + 190, y, x + 200, y + 10], fill=(150, 155, 165))
+    # ticket rail
+    d.rectangle([60, 330, 1240, 350], fill=(150, 155, 165))
+    for k in range(9):
+        x = 90 + k * 128
+        d.rectangle([x, 350, x + 100, 520 + (k % 3) * 20], fill=(255, 255, 250), outline=(200, 200, 200))
+        for j in range(5):
+            d.line([(x + 12, 380 + j * 24), (x + 88 - (j % 2) * 25, 380 + j * 24)], fill=(130, 130, 140), width=5)
+    # shelves with cup stacks + toppings bins
+    for y in (700, 960):
+        d.rectangle([40, y, 1260, y + 22], fill=(150, 155, 165))
+    for k in range(7):
+        x = 90 + k * 170
+        for j in range(4):
+            d.polygon([(x - 45, 700 - 40 - j * 18), (x + 45, 700 - 40 - j * 18), (x + 38, 700 - j * 18), (x - 38, 700 - j * 18)],
+                      fill=(250, 250, 250), outline=(190, 190, 200))
+            d.line([(x - 42, 700 - 25 - j * 18), (x + 42, 700 - 25 - j * 18)], fill=SWIRL1 if j % 2 else SWIRL2, width=5)
+    for k, c in enumerate([(60, 40, 35), (240, 200, 60), (230, 90, 140), (120, 70, 40), (250, 250, 250), (90, 170, 230)]):
+        x = 80 + k * 200
+        d.rounded_rectangle([x, 860, x + 160, 960], 12, fill=(230, 232, 238), outline=(150, 155, 165), width=4)
+        rng = np.random.RandomState(k)
+        for j in range(18):
+            px, py = x + rng.uniform(15, 145), 870 + rng.uniform(5, 40)
+            d.ellipse([px - 9, py - 7, px + 9, py + 7], fill=c)
+    # back counter
+    d.rectangle([0, 1380, PW, 1440], fill=(170, 175, 185))
+    d.rectangle([0, 1440, PW, 1560], fill=(150, 156, 166))
+    # red tile floor
+    d.rectangle([0, 1560, PW, PH], fill=(190, 70, 60))
+    for k in range(-10, 12):
+        xb = CX + k * 140
+        d.line([(CX + (xb - CX) * 0.5, 1560), (CX + (xb - CX) * 2.0, PH)], fill=(160, 55, 48), width=4)
+    y, gap = 1560, 40
+    while y < PH:
+        d.line([(0, y), (PW, y)], fill=(160, 55, 48), width=4)
+        gap *= 1.3
+        y += gap
+    return finish_plate(im, 0.35, 23)
+
+@cached
+def booth_plate():
+    """restaurant dining room: big windows to the street, red booths, tables."""
+    im = Image.new('RGBA', (PW, PH), (245, 235, 220))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 1500], fill=(250, 225, 170))
+    # windows with street
+    for x0 in (40, 680):
+        d.rectangle([x0, 180, x0 + 580, 980], fill=(150, 205, 240), outline=(80, 80, 90), width=18)
+        d.rectangle([x0 + 9, 640, x0 + 571, 980], fill=(150, 150, 160))
+        for k in range(3):
+            bx = x0 + 40 + k * 180
+            d.rectangle([bx, 420 - k * 40, bx + 140, 640], fill=[(230, 150, 120), (200, 190, 230), (160, 210, 170)][k])
+            for j in range(3):
+                d.rectangle([bx + 20, 450 - k * 40 + j * 60, bx + 50, 490 - k * 40 + j * 60], fill=(255, 250, 220))
+                d.rectangle([bx + 85, 450 - k * 40 + j * 60, bx + 115, 490 - k * 40 + j * 60], fill=(255, 250, 220))
+        d.line([(x0 + 290, 180), (x0 + 290, 980)], fill=(80, 80, 90), width=12)
+    # wall art strip
+    d.rectangle([0, 1000, PW, 1060], fill=(225, 80, 60))
+    # booths
+    for x0 in (-60, 700):
+        d.rounded_rectangle([x0, 1060, x0 + 640, 1500], 50, fill=(200, 50, 50), outline=(150, 35, 35), width=8)
+        for k in range(4):
+            d.line([(x0 + 80 + k * 160, 1090), (x0 + 80 + k * 160, 1470)], fill=(170, 40, 40), width=6)
+    # floor
+    for r in range(14):
+        y0 = 1500 + r * 60
+        for c in range(-2, 24):
+            d.rectangle([c * 70, y0, c * 70 + 70, y0 + 60], fill=(40, 40, 45) if (r + c) % 2 == 0 else (240, 240, 235))
+    return finish_plate(im, 0.33, 25)
+
+@cached
+def sink_plate():
+    """kitchen dish area: stainless wall, big sink, dish rack, sprayer."""
+    im = Image.new('RGBA', (PW, PH), (205, 210, 218))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1400, 70):
+        for x in range(-(y // 70 % 2) * 50, PW, 100):
+            d.rectangle([x + 2, y + 2, x + 98, y + 68], fill=(235, 240, 245), outline=(195, 200, 210), width=2)
+    # shelf with stacked trays
+    d.rectangle([60, 420, 1240, 440], fill=(150, 155, 165))
+    for k in range(5):
+        x = 100 + k * 230
+        for j in range(5):
+            d.rounded_rectangle([x, 410 - j * 16, x + 180, 420 - j * 16], 4, fill=[(220, 80, 70), (250, 190, 70)][j % 2])
+    # sprayer hose
+    d.line([(980, 440), (980, 900)], fill=(120, 125, 135), width=16)
+    d.arc([880, 820, 1080, 1100], 270, 90, fill=(60, 60, 70), width=12)
+    # sink counter
+    d.rectangle([0, 1250, PW, 1600], fill=(180, 186, 196))
+    d.rounded_rectangle([120, 1280, 1180, 1560], 30, fill=(140, 146, 156), outline=(110, 115, 125), width=8)
+    d.rectangle([0, 1600, PW, PH], fill=(150, 156, 166))
+    for x in range(0, PW, 216):
+        d.line([(x, 1600), (x, PH)], fill=(130, 136, 146), width=5)
+    return finish_plate(im, 0.35, 27)
+
+CREW = dict(PRESETS['boy'], skin='medium', hair='short', hair_color=(30, 25, 20), top=(225, 70, 60), bottom=(50, 50, 60), hat='cap', hat_color=(250, 195, 60))
+CREW2 = dict(PRESETS['girl'], skin='light', hair='ponytail', hair_color=(150, 95, 50), top=(225, 70, 60), bottom=(50, 50, 60))
+
+
+# ================================================================ McFLURRY scenes
+def hero_cup(img, t, cx=540, top=1560, w=580, L=820, ang=-14):
+    sway = ang + 1.5 * math.sin(t * 2.2)
+    return cup_with_spoon(img, cx, top + 5 * math.sin(t * 3), w, L, sway)
+
+# 0  Why was the McFlurry spoon hollow?
+class M0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'spoon') - 0.06, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, 600, 1150), (wx(self, 'spoon') - 0.05, 1.15, 1.25, 620, 1180)]
+    def plate(self):
+        return ff_front_plate()
+    def dyn(self, img, t):
+        ho = wx(self, 'hollow') - 0.06
+        hx, hy = hero_cup(img, t)
+        ring(img, hx, hy, 105, t, -0.4)
+        arrow(img, hx + 330, hy + 260, hx + 90, hy + 60, t, -0.2 if t < ho else ho)
+        P(img, GIRL, 1060, 2090, t, 'think' if t < ho else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=25 if t < ho else 150,
+          scale=1.0, look_dir=-1)
+
+# 1  No, it wasn't a broken straw.
+class M1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'wasn\'t') - 0.05, 'squeak', 0.4), (wx(self, 'broken') - 0.05, 'buzzer', 0.45)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, 640, 1150), (wx(self, 'broken') - 0.05, 1.25, 1.3, 640, 1050)]
+    def plate(self):
+        return booth_plate()
+    def dyn(self, img, t):
+        so = wx(self, 'straw') - 0.05
+        a = P(img, BFF, 640, 1990, t, 'nervous' if t < so else 'shocked', arm_l=60, arm_r=60, scale=1.0, bob=0.4)
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([150, 1720, 1150, 1790], 20, fill=(250, 250, 250), outline=(200, 200, 205), width=5)
+        d.rectangle([610, 1790, 670, 2304], fill=(150, 150, 160))
+        hx, hy = a['head']
+        mx, my = hx + 6, hy + 75
+        L, cw, ang = 430, 260, -6
+        th = math.radians(ang)
+        tipx, tipy = mx + math.sin(th) * L * 0.98, my + math.cos(th) * L * 0.98
+        top = tipy - cw * 0.32
+        put_cup(img, tipx, top, cw, 1.0, 0.0, dict(hx=mx, hy=my, L=L, ang=ang), shadow=False)
+        d = ImageDraw.Draw(img)
+        for sx in (-1, 1):
+            d.ellipse([tipx + sx * cw * 0.45 - 40, top + 120, tipx + sx * cw * 0.45 + 40, top + 200], fill=(246, 208, 178))
+        if t < so:
+            for k in range(3):
+                ph = (t * 1.6 + k / 3) % 1
+                r = 14 + 6 * k
+                d.ellipse([hx + 160 + ph * 60 - r, hy - 60 - ph * 160 - r, hx + 160 + ph * 60 + r, hy - 60 - ph * 160 + r], outline=(80, 80, 90), width=5)
+        red_x(img, mx, my + 150, t, so, 200)
+
+# 2  Look at the top of the handle: there was a square hole.
+class M2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'handle') - 0.05, 'tick', 0.35), (wx(self, 'square') - 0.06, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150), (wx(self, 'there') - 0.05, 1.12, 1.18, 700, 1000)]
+    def plate(self):
+        return ff_kitchen_plate()
+    def dyn(self, img, t):
+        sq = wx(self, 'square') - 0.06
+        # giant handle close-up, tilted so we look into the opening
+        L = 2300
+        hx, hy = 700, 820 - 20 * ease_out(clamp01(t / 0.6))
+        put_spoon(img, hx, hy, L, -8 + 1.0 * math.sin(t * 2))
+        if t >= sq:
+            ring(img, hx, hy, 190, t, sq)
+            arrow(img, hx - 420, hy + 380, hx - 150, hy + 110, t, sq + 0.15)
+        a = P(img, SCI, 240, 2090, t, 'think' if t < sq else 'shocked', arm_l=20, arm_r=150 if t >= sq else 60, scale=1.0,
+              look_dir=1, phase=1.0)
+
+SCI = dict(PRESETS['scientist'])
+
+# 3  That hole clipped right onto the McFlurry machine.
+class M3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'clipped') + 0.1, 'crack', 0.45), (wx(self, 'onto') - 0.05, 'ding', 0.3)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, 760, 1150), (wx(self, 'right') - 0.05, 1.35, 1.42, 860, 900)]
+    def plate(self):
+        return ff_kitchen_plate()
+    def dyn(self, img, t):
+        cl = wx(self, 'clipped') + 0.1
+        peg = machine(img, 860, 300, 900)
+        L = 620
+        u = ease_out(clamp01((t - 0.0) / max(0.1, cl)))
+        hy = peg[1] + 260 * (1 - u)
+        put_spoon(img, peg[0], hy, L, 0)
+        a = P(img, CREW, 300, 2090, t, 'think' if t < cl else 'happy', arm_l=30, arm_r=120 if t < cl else 150, scale=1.0, look_dir=1)
+        if t >= cl:
+            ring(img, peg[0], peg[1], 90, t, cl, col=(60, 190, 90))
+            sparkle(img, peg[0] + 110, peg[1] - 60, 40, t)
+
+# 4  Workers snapped the spoon onto a spinning mixer, and the spoon itself stirred in the toppings.
+class M4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'snapped') + 0.05, 'crack', 0.4), (wx(self, 'spinning') - 0.05, 'riser', 0.3),
+                (wx(self, 'stirred') - 0.05, 'rattle', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, 760, 1150), (wx(self, 'spinning') - 0.05, 1.12, 1.18, 860, 1050),
+                (wx(self, 'and') - 0.05, 1.4, 1.5, 860, 1150)]
+    def plate(self):
+        return ff_kitchen_plate()
+    def dyn(self, img, t):
+        sp = wx(self, 'spinning') - 0.05
+        st = wx(self, 'and') - 0.05
+        peg = machine(img, 860, 300, 900)
+        L = 620
+        on = t >= sp
+        spin = math.cos(t * 30) if on else 1.0
+        # cup rises under the spoon
+        cup_top = peg[1] + L * 0.72 + 220 * (1 - ease_out(clamp01((t - 0.2) / 0.8)))
+        mix = clamp01((t - st) / 2.0)
+        mound, body, hm = cup_parts(360, mix, t * 12 if on else 0.0)
+        paste_at(img, mound, int(peg[0] - mound.width / 2), int(cup_top - hm * 0.9))
+        put_spoon(img, peg[0], peg[1], L, 0, spin)
+        paste_at(img, body, int(peg[0] - body.width / 2), int(cup_top))
+        if on:
+            speed_lines(img, peg[0], cup_top - 20, 230, t)
+            speed_lines(img, peg[0], peg[1] + 120, 70, t + 0.3, n=4)
+        a = P(img, CREW, 300, 2090, t, 'happy' if t < st else 'proud', talk=talk_frame(t) and t < sp, arm_l=30, arm_r=110,
+              scale=1.0, look_dir=1)
+
+# 5  Then they popped it off and handed it to you, right in the cup.
+class M5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'popped') - 0.03, 'pop', 0.5), (wx(self, 'handed') - 0.05, 'swipe', 0.35),
+                (wx(self, 'right') - 0.05, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1350), (wx(self, 'handed') - 0.05, 1.12, 1.18, 700, 1350)]
+    def plate(self):
+        return ff_front_plate()
+    def dyn(self, img, t):
+        po = wx(self, 'popped') - 0.03
+        ha = wx(self, 'handed') - 0.05
+        # worker behind the counter (drawn before counter overlay)
+        u = ease_in_out(clamp01((t - ha) / 0.7))
+        a = P(img, CREW, 330, 1850, t, 'happy', talk=talk_frame(t) and t < ha + 0.8, arm_l=20, arm_r=80 + 30 * u, scale=0.95, look_dir=1)
+        d = ImageDraw.Draw(img)
+        d.rectangle([-20, 1500, PW + 20, 1560], fill=(70, 70, 80))
+        d.rectangle([-20, 1560, PW + 20, 1900], fill=(225, 80, 60))
+        for x in range(0, PW, 108):
+            d.rectangle([x + 8, 1600, x + 100, 1860], fill=(240, 105, 80))
+        cx = 560 + 300 * u
+        top = 1330 - 60 * math.sin(math.pi * u)
+        hy = top - 300 if t >= po else top - 300 - 40 * (1 - clamp01((t - 0.0) / 0.3))
+        cup_with_spoon(img, cx, top, 300, 560, -10 + 6 * u, mix=1.0)
+        if po <= t < po + 0.5:
+            hearts = False
+            sparkle(img, cx - 60, top - 520, 50, t)
+        P(img, TEEN2, 1090, 2090, t, 'smile' if t < ha else 'happy', arm_l=40 + 110 * u, arm_r=20, scale=1.0, look_dir=-1)
+
+# 6  So there was no blade to wash: your spoon was the blade.
+class M6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'blade') - 0.05, 'splat', 0.3), (wx(self, 'wash') + 0.15, 'buzzer', 0.35),
+                (wx(self, 'spoon') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1250), (wx(self, 'your') - 0.05, 1.15, 1.22, 700, 1150)]
+    def plate(self):
+        return sink_plate()
+    def dyn(self, img, t):
+        bo = wx(self, 'blade') - 0.05
+        wo = wx(self, 'wash') + 0.15
+        yo = wx(self, 'your') - 0.05
+        if t < yo:
+            # a metal blade in the sink with suds
+            mm = metal_mixer(820)
+            put(img, mm, 600, 1050, 1.0, 20 * math.sin(t * 3))
+            d = ImageDraw.Draw(img)
+            for k in range(12):
+                x = 220 + k * 80
+                y = 1330 + 20 * math.sin(t * 4 + k)
+                d.ellipse([x - 40, y - 30, x + 40, y + 30], fill=(250, 252, 255), outline=(200, 215, 230), width=4)
+            red_x(img, 600, 1050, t, wo, 240)
+            P(img, CREW2, 1060, 2090, t, 'nervous', arm_l=150, arm_r=20, scale=1.0, look_dir=-1)
+        else:
+            u = ease_back(clamp01((t - yo) / 0.35), 1.6)
+            L = 900
+            put_spoon(img, 640, 700 + 60 * (1 - u), L, -15 * (1 - u) + 4 * math.sin(t * 3))
+            check_mark(img, 900, 900, t, yo + 0.25, 110)
+            sparkle(img, 450, 1000, 50, t)
+            sparkle(img, 860, 1350, 40, t + 0.5)
+            P(img, CREW2, 1060, 2090, t, 'happy', arm_l=150, arm_r=150, scale=1.0, look_dir=-1)
+
+# 7  And so many people tried sipping through it that McDonald's gave away free McFlurries in 2021 to anyone who thought it was a straw.
+class M7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'sipping') - 0.05, 'squeak', 0.35), (wx(self, 'through') + 0.05, 'squeak', 0.3),
+                (wx(self, 'gave') - 0.05, 'swipe', 0.35), (wx(self, 'free') - 0.04, 'cash', 0.45), (wx(self, '2021') - 0.05, 'pop', 0.4),
+                (wx(self, 'anyone') - 0.05, 'party', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1300), (wx(self, 'gave') - 0.05, 1.08, 1.14, CX, 1200),
+                (wx(self, 'anyone') - 0.05, 1.0, 1.05, CX, 1250)]
+    def plate(self):
+        return booth_plate()
+    def dyn(self, img, t):
+        go = wx(self, 'gave') - 0.05
+        fo = wx(self, 'free') - 0.04
+        yo = wx(self, '2021') - 0.05
+        an = wx(self, 'anyone') - 0.05
+        happy = t >= fo
+        looks = [(TEEN2, 230), (BFF, 650), (GRAN, 1070)]
+        for k, (lk, x) in enumerate(looks):
+            if k == 2 and t < 0.5:
+                pass
+            sc = 0.78
+            a = P(img, lk, x, 1960, t, 'nervous' if not happy else ('happy' if k != 1 else 'shocked'), arm_l=150, arm_r=150 if not happy else 30,
+                  scale=sc, phase=k * 1.3, bob=0.6)
+            hx, hy = a['head']
+            if not happy:
+                put_cup(img, hx + 20, hy + 420, 220, 1.0, 0.0, dict(hx=hx - 5, hy=hy + 60, L=470, ang=-6), shadow=False)
+            else:
+                put_cup(img, a['hand_l'][0] + 10, a['hand_l'][1] - 120, 220, 1.0, 0.0, dict(hx=a['hand_l'][0] - 60, hy=a['hand_l'][1] - 330, L=420, ang=-12), shadow=False)
+        if t >= go:
+            u = ease_back(clamp01((t - go) / 0.4), 1.8)
+            put(img, coupon(360), 650, 700 + 200 * (1 - u), 0.6 + 0.4 * u, 4 * math.sin(t * 3))
+        if t >= yo:
+            u = ease_back(clamp01((t - yo) / 0.3), 2)
+            put(img, calendar(320, 'MAY 2021', '4'), 1010, 650, 0.5 + 0.5 * u, -6)
+        if t >= an:
+            hearts_burst(img, 650, 700, t, an, n=9, spread=460, r=40)
+
+GRAN = dict(PRESETS['grandma'])
+
+# 8  Then in 2023, McDonald's in the U.S. swapped it for a metal mixer that's cleaned after every McFlurry, to cut plastic.
+class M8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '2023') - 0.05, 'pop', 0.4), (wx(self, 'swapped') - 0.05, 'swipe', 0.4),
+                (wx(self, 'metal') - 0.05, 'ding', 0.4), (wx(self, 'cleaned') - 0.05, 'rustle', 0.4), (wx(self, 'cut') - 0.05, 'chime', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, 760, 1150), (wx(self, 'swapped') - 0.05, 1.15, 1.2, 860, 950),
+                (wx(self, 'cleaned') - 0.05, 1.05, 1.1, 650, 1150), (wx(self, 'cut') - 0.05, 1.05, 1.1, 800, 1150)]
+    def plate(self):
+        return ff_kitchen_plate()
+    def dyn(self, img, t):
+        yo = wx(self, '2023') - 0.05
+        so = wx(self, 'swapped') - 0.05
+        mo = wx(self, 'metal') - 0.05
+        co = wx(self, 'cleaned') - 0.05
+        cu = wx(self, 'cut') - 0.05
+        peg = machine(img, 860, 300, 900)
+        if t < so + 0.5:
+            u = ease_in_out(clamp01((t - so) / 0.5))
+            put_spoon(img, peg[0] + 500 * u, peg[1] - 200 * u * u, 620, -50 * u)
+        mixer_in = ease_out(clamp01((t - mo) / 0.4))
+        if t >= mo:
+            if t < co:
+                mm = metal_mixer(420)
+                put(img, mm, peg[0], peg[1] + 210 - 120 * (1 - mixer_in), 1.0, 0)
+        a = P(img, CREW2, 300, 2090, t, 'happy' if t < co else 'proud', talk=talk_frame(t) and t < so, arm_l=30,
+              arm_r=110 if t < co else 140, scale=1.0, look_dir=1)
+        if t >= co:
+            # mixer held + being wiped clean
+            mm = metal_mixer(600)
+            hx, hy = a['hand_r']
+            put(img, mm, hx + 60, hy - 200, 1.0, 10 * math.sin(t * 6))
+            for k in range(3):
+                sparkle(img, hx + 40 + (k - 1) * 90, hy - 220 + (k % 2) * 140, 34, t + k)
+            d = ImageDraw.Draw(img)
+            wy = hy - 200 + 120 * math.sin(t * 10)
+            d.rounded_rectangle([hx - 20, wy - 40, hx + 110, wy + 40], 18, fill=(110, 190, 240), outline=(70, 140, 200), width=5)
+        if t >= yo:
+            u = ease_back(clamp01((t - yo) / 0.3), 2)
+            put(img, calendar(300, 'OCT 2023', '24'), 1100, 720, 0.5 + 0.5 * u, 5)
+        if t >= cu:
+            no_plastic(img, 1120, 1250, 120, t, cu)
+
+# 9  So that weird hollow spoon you remember was the mixer the whole time.
+class M9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'hollow') - 0.05, 'pop', 0.4), (wx(self, 'mixer') - 0.05, 'riser', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, 640, 1180), (wx(self, 'mixer') - 0.05, 1.15, 1.25, 700, 1150)]
+    def plate(self):
+        return ff_front_plate()
+    def dyn(self, img, t):
+        ho = wx(self, 'hollow') - 0.05
+        mi = wx(self, 'mixer') - 0.05
+        if t < mi:
+            hx, hy = hero_cup(img, t)
+            if t >= ho:
+                ring(img, hx, hy, 105, t, ho)
+        else:
+            # flash back: spoon spinning on the mixer
+            L = 900
+            spin = math.cos(t * 30)
+            mound, body, hm = cup_parts(520, 1.0, t * 12)
+            top = 1500
+            paste_at(img, mound, int(560 - mound.width / 2), int(top - hm * 0.9))
+            put_spoon(img, 560, top - L * 0.68, L, 0, spin)
+            paste_at(img, body, int(560 - body.width / 2), int(top))
+            speed_lines(img, 560, top - 20, 320, t)
+            d = ImageDraw.Draw(img)
+            d.rectangle([540, 0, 580, top - L * 0.68 + 10], fill=STEEL, outline=STEEL_D, width=4)
+            ring(img, 560, top - L * 0.68, 100, t, mi, col=(60, 190, 90))
+        P(img, GIRL, 1060, 2090, t, 'shocked' if t >= mi else 'think', arm_l=150, arm_r=25 if t < mi else 150, scale=1.0, look_dir=-1)
+
+SCENES = [M0, M1, M2, M3, M4, M5, M6, M7, M8, M9]
