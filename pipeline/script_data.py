@@ -1,31 +1,30 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why the McFlurry spoon was hollow (2026-12-01)
-# Sources: Mental Floss (2022-09-13): spoon handle fits onto the machine's mixing attachment, spins to mix, served with the same spoon;
-#            a permanent metal attachment would need cleaning between uses.
-#          Mashed (2020-04-30, McDonald's worker TikTok): hole designed to fit onto the machine; staff pop the spoon off and serve it;
-#            "not faulty, square straws".
-#          TODAY / NBC (2021-05-02): McDonald's gave a free McFlurry (May 4, 2021, via the app) to anyone who thought the spoon was a straw.
-#          Yahoo/ca.news.yahoo: same free-McFlurry apology promo.
-#          TODAY (Oct 2023) / NBC10 + KUTV (2023-10-26): McDonald's US replaced the hollow spoon with a reusable spindle cleaned after
-#            each McFlurry, customers get a smaller black spoon, to cut single-use plastic.
-#          Fox News / QSR Web (2021-04-27/28): hollow handle connects to the machine for mixing; free McFlurry May 4, 2021.
-TITLE = "Why Was the McFlurry Spoon Hollow? 🍦"
-HOOK_TEXT = "WHY WAS IT\nHOLLOW?!"
+# Topic: Why are Takis rolled? (2026-12-02)
+# Sources: Wikipedia "Takis": made by Barcel (Grupo Bimbo), Mexico; "The shape of Takis is fashioned after the taquito";
+#            first sold in Mexico in 1999 as "Taquis" (cites USPTO Taquis registration + bag specimen), renamed Takis;
+#            Fuego = hot chili pepper and lime, introduced 2006, purple packaging, most popular / best-selling flavor.
+#          Sporked "What Are Takis?" (2023): rolled tortilla chips "designed to imitate taquitos"; Fuego most popular, purple bag.
+#          Sporked "Who Invented Takis?" (2024): Barcel, Mexico, around 1999; look like mini taquitos.
+#          SnackHistory "Takis": 1999 Mexico, came out as Taquis; taquito-style small rolled tortilla; Fuego 2006 purple, best-selling.
+#          Wikipedia "Taquito" / Dictionary.com "taquito": small tortilla rolled around a filling and fried crisp.
+# Cut (unverified): who invented them, crunch/seasoning reasons for the roll, exact US launch year.
+TITLE = "Why Are Takis Rolled Up? 🌶️"
+HOOK_TEXT = "WHY ARE THEY\nROLLED?!"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why was the McFlurry spoon hollow?"),
-    ws("No, it wasn't a broken straw."),
-    ws("Look at the top of the handle: there was a square hole."),
-    ws("That hole clipped right onto the McFlurry machine."),
-    ws("Workers snapped the spoon onto a spinning mixer, and the spoon itself stirred in the toppings."),
-    ws("Then they popped it off and handed it to you, right in the cup."),
-    ws("So there was no blade to wash: your spoon was the blade."),
-    ws("And so many people tried sipping through it that McDonald's gave away free McFlurries in") + [W("2021", "twenty twenty-one")] + ws("to anyone who thought it was a straw."),
-    ws("Then in") + [W("2023,", "twenty twenty-three,")] + [W("McDonald's"), W("in"), W("the"), W("U.S.", "U-S")] + ws("swapped it for a metal mixer that's cleaned after every McFlurry, to cut plastic."),
-    ws("So that weird hollow spoon you remember was the mixer the whole time."),
+    ws("Why are Takis rolled up?"),
+    ws("It's not just to look cool."),
+    ws("They're copying a famous Mexican food called a taquito."),
+    ws("A taquito is a small tortilla, rolled tight around a filling, and fried crispy."),
+    ws("In") + [W("1999,", "nineteen ninety-nine,")] + ws("the Mexican snack company Barcel made a chip shaped just like one."),
+    ws("Basically a tiny taquito, just without the filling inside."),
+    ws("Here's the twist: early bags weren't even spelled Takis."),
+    ws("They said Taquis, with a") + [W("Q-U,", "Q-U,")] + ws("just like taquito."),
+    ws("Then in") + [W("2006", "two thousand six")] + ws("came Fuego, the chili and lime one in the purple bag, and it became the top seller."),
+    ws("So every Taki is a mini taquito, and that's why Takis are rolled up."),
 ]

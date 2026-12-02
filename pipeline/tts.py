@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'copying': 'kˈɑpiɪŋ', 'takis': 'tˈɑkˌiz', 'taki': 'tˈɑkˌi', 'taquis': 'tˈɑkˌiz', 'taquito': 'tɑkˈitO', 'barcel': 'bɑɹsˈɛl', 'fuego': 'fwˈAɡO', 'tortilla': 'tɔɹtˈijə', 'ninety-nine': 'nˈInti nˈIn', 'q-u': 'kjˈu jˈu', "they're": 'ðˈɛɹ', "here's": 'hˈɪɹz', "weren't": 'wˈɜɹᵊnt',
     'mcflurry': 'məkflˈɜɹi', 'mcflurries': 'məkflˈɜɹiz', "mcdonald's": 'məkdˈɑnᵊldz', "spoon's": 'spˈunz', 'twenty-one': 'twˈɛnti wˈʌn', 'twenty-three': 'twˈɛnti θɹˈi', 'u-s': 'jˌuˈɛs', "wasn't": 'wˈʌzᵊnt',
     'glico': 'ɡlˈikO', 'pokkin': 'pˈOkˌin', 'skewers': 'skjˈuəɹz', 'pocky': 'pˈɑkɪ', 'chocolate-coated': 'ʧˈɔklət kˈOtɪd', 'guinness': 'ɡˈɪnəs', 'plus': 'plˈʌs',
     'moji': 'mˈOʤi', 'kurita': 'kuɹˈiɾə', 'shigetaka': 'ʃˌiɡətˈɑkə', 'iphone': 'ˈIfˌOn',

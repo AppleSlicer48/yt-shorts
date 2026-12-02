@@ -1,4 +1,4 @@
-"""Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -4111,4 +4111,752 @@ class M9(Sc):
             ring(img, 560, top - L * 0.68, 100, t, mi, col=(60, 190, 90))
         P(img, GIRL, 1060, 2090, t, 'shocked' if t >= mi else 'think', arm_l=150, arm_r=25 if t < mi else 150, scale=1.0, look_dir=-1)
 
-SCENES = [M0, M1, M2, M3, M4, M5, M6, M7, M8, M9]
+
+
+# ================================================================ TAKIS video (2026-12-02): props + plates
+FUEGO = (196, 52, 38)
+FUEGO_D = (130, 25, 20)
+FUEGO_HI = (240, 112, 72)
+TAQ = (214, 150, 70)
+TAQ_D = (160, 100, 40)
+TAQ_HI = (245, 200, 120)
+MEAT = (120, 62, 40)
+PURPLE = (112, 48, 160)
+
+_TUBE = {}
+def tube_sp(L=900, th=None, base=FUEGO, dark=FUEGO_D, hi=FUEGO_HI, dust=True, filling=None, seed=3):
+    """Rolled tortilla chip / taquito, lying horizontally, spiral end on the right."""
+    th = th or int(L * 0.26)
+    key = (L, th, base, dust, filling, seed)
+    if key in _TUBE:
+        return _TUBE[key]
+    rng = np.random.RandomState(seed)
+    pad = int(th * 0.35)
+    w, h = L + pad * 2, th + pad * 2
+    s = SS
+    # body mask with rough edges
+    m = Image.new('L', (w * s, h * s), 0)
+    md = ImageDraw.Draw(m)
+    top, bot = [], []
+    n = 26
+    for k in range(n + 1):
+        x = pad + L * 0.04 + (L * 0.92) * k / n
+        top.append((x * s, (pad + rng.uniform(-0.03, 0.03) * th) * s))
+        bot.append((x * s, (pad + th + rng.uniform(-0.03, 0.03) * th) * s))
+    lx = pad + L * 0.04
+    rx = pad + L * 0.96
+    left = [((lx - th * 0.22 * math.sin(math.pi * j / 10)) * s, (pad + th * j / 10) * s) for j in range(11)]
+    pts = top + [((rx) * s, (pad + th) * s)] + bot[::-1] + left[::-1]
+    md.polygon(top + [(rx * s, (pad + th * 0.5) * s)] + bot[::-1] + left[::-1], fill=255)
+    md.ellipse([(rx - th * 0.26) * s, pad * s, (rx + th * 0.26) * s, (pad + th) * s], fill=255)
+    # shading gradient across thickness
+    yy = (np.arange(h * s) / s - pad) / th
+    shade = np.clip(1.05 - 0.55 * (yy - 0.28) ** 2 * 3.2, 0.45, 1.15)
+    rgb = np.zeros((h * s, w * s, 3), np.float32)
+    for c in range(3):
+        rgb[..., c] = (base[c] * shade)[:, None]
+    hib = np.exp(-((yy - 0.22) / 0.07) ** 2)[:, None]
+    for c in range(3):
+        rgb[..., c] = rgb[..., c] * (1 - 0.45 * hib) + hi[c] * 0.45 * hib
+    rgb = np.clip(rgb, 0, 255)
+    im = Image.fromarray(np.dstack([rgb, np.array(m)]).astype(np.uint8), 'RGBA')
+    d = ImageDraw.Draw(im)
+    # tortilla bumps / seasoning dust
+    for k in range(int(L * 0.18)):
+        x = rng.uniform(lx + 10, rx - 20)
+        y = pad + rng.uniform(0.1, 0.9) * th
+        r = rng.uniform(2, 6 if dust else 7)
+        col = (dark if rng.rand() < 0.6 else (250, 190, 90)) if dust else (lt(base, 0.25) if rng.rand() < 0.5 else dk(base, 0.85))
+        d.ellipse([(x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s], fill=col)
+    # roll seam running along the length
+    seam = [((lx + (rx - lx) * k / 20) * s, (pad + th * (0.70 + 0.02 * math.sin(k))) * s) for k in range(21)]
+    d.line(seam, fill=dk(base, 0.62), width=int(5 * s))
+    d.line([(x, y - 3 * s) for x, y in seam], fill=lt(base, 0.25), width=int(2 * s))
+    # spiral end cap
+    ex, ey, erx, ery = rx * s, (pad + th / 2) * s, th * 0.26 * s, th * 0.5 * s
+    d.ellipse([ex - erx, ey - ery, ex + erx, ey + ery], fill=dk(base, 0.55), outline=dk(base, 0.45), width=int(4 * s))
+    if filling:
+        d.ellipse([ex - erx * 0.62, ey - ery * 0.62, ex + erx * 0.62, ey + ery * 0.62], fill=filling)
+        for k in range(9):
+            a = rng.uniform(0, 2 * math.pi)
+            rr = rng.uniform(0.1, 0.55)
+            px, py = ex + math.cos(a) * erx * rr, ey + math.sin(a) * ery * rr
+            d.ellipse([px - 7 * s, py - 6 * s, px + 7 * s, py + 6 * s], fill=lt(filling, 0.25) if k % 2 else dk(filling, 0.7))
+    else:
+        d.ellipse([ex - erx * 0.25, ey - ery * 0.25, ex + erx * 0.25, ey + ery * 0.25], fill=(45, 15, 10) if dust else (90, 55, 25))
+    spts = []
+    for k in range(120):
+        a = k / 119 * 2.6 * 2 * math.pi
+        r = 0.25 + 0.75 * k / 119
+        spts.append((ex + math.cos(a) * erx * r * 0.92, ey + math.sin(a) * ery * r * 0.92))
+    d.line(spts, fill=lt(base, 0.15), width=int(9 * s), joint='curve')
+    d.line(spts, fill=hi, width=int(3 * s), joint='curve')
+    out = _down(im)
+    # soft drop shadow
+    sh = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    sh.putalpha(out.getchannel('A').point(lambda v: int(v * 0.35)))
+    sh = sh.filter(ImageFilter.GaussianBlur(10))
+    res = Image.new('RGBA', (out.width + 20, out.height + 30), (0, 0, 0, 0))
+    res.alpha_composite(sh, (14, 24))
+    res.alpha_composite(out, (0, 0))
+    _TUBE[key] = res
+    return res
+
+def taki(L=900, seed=3):
+    return tube_sp(L, seed=seed)
+
+def taquito(L=900, seed=5):
+    return tube_sp(L, base=TAQ, dark=TAQ_D, hi=TAQ_HI, dust=False, filling=MEAT, seed=seed)
+
+def tube_end(cx, cy, L, ang):
+    """position of the spiral end of a tube put() at (cx,cy) rotated ang degrees (PIL ccw)."""
+    a = math.radians(ang)
+    r = L * 0.46
+    return cx + math.cos(a) * r, cy - math.sin(a) * r
+
+_XS = {}
+def xsec(r=200, base=FUEGO, filling=None, fill_k=1.0):
+    key = (r, base, filling, round(fill_k, 2))
+    if key in _XS:
+        return _XS[key]
+    w = int(r * 2.3)
+    im, d = _ss(w, w)
+    s = SS
+    c = w * s / 2
+    if filling and fill_k > 0:
+        fr = r * 0.62 * fill_k * s
+        d.ellipse([c - fr, c - fr, c + fr, c + fr], fill=filling)
+        rng = np.random.RandomState(4)
+        for k in range(int(26 * fill_k)):
+            a, rr = rng.uniform(0, 6.28), rng.uniform(0, 0.85) * fr
+            px, py = c + math.cos(a) * rr, c + math.sin(a) * rr
+            d.ellipse([px - 9 * s, py - 7 * s, px + 9 * s, py + 7 * s], fill=lt(filling, 0.3) if k % 2 else dk(filling, 0.7))
+    pts = []
+    for k in range(240):
+        a = k / 239 * 2.4 * 2 * math.pi
+        rr = (0.45 + 0.55 * k / 239) * r * s
+        if not filling:
+            rr = (0.18 + 0.82 * k / 239) * r * s
+        pts.append((c + math.cos(a) * rr, c + math.sin(a) * rr))
+    d.line(pts, fill=dk(base, 0.5), width=int(r * 0.2 * s), joint='curve')
+    d.line(pts, fill=base, width=int(r * 0.14 * s), joint='curve')
+    d.line(pts, fill=lt(base, 0.35), width=int(r * 0.03 * s), joint='curve')
+    _XS[key] = _down(im)
+    return _XS[key]
+
+_BAG = {}
+def bag_sp(w=300, col=(220, 50, 50), label=None, chips=True, seed=1, label_col=(255, 255, 255)):
+    """Generic chip bag (no logo): crimped pillow bag with a chip picture."""
+    key = (w, col, label, chips, seed)
+    if key in _BAG:
+        return _BAG[key]
+    h = int(w * 1.45)
+    im, d = _ss(w, h)
+    s = SS
+    W_, H_ = w * s, h * s
+    # crimp strips
+    for yc in (0.02, 0.92):
+        y0 = H_ * yc
+        d.rectangle([W_ * 0.06, y0, W_ * 0.94, y0 + H_ * 0.06], fill=dk(col, 0.8))
+        for k in range(18):
+            x = W_ * 0.06 + (W_ * 0.88) * k / 18
+            d.line([(x, y0), (x, y0 + H_ * 0.06)], fill=dk(col, 0.6), width=int(2 * s))
+    body = [(W_ * 0.06, H_ * 0.08), (W_ * 0.94, H_ * 0.08), (W_ * 0.99, H_ * 0.5), (W_ * 0.94, H_ * 0.92), (W_ * 0.06, H_ * 0.92), (W_ * 0.01, H_ * 0.5)]
+    d.polygon(body, fill=col)
+    d.polygon([(W_ * 0.12, H_ * 0.1), (W_ * 0.3, H_ * 0.1), (W_ * 0.22, H_ * 0.9), (W_ * 0.1, H_ * 0.9)], fill=lt(col, 0.18))
+    d.polygon([(W_ * 0.8, H_ * 0.1), (W_ * 0.94, H_ * 0.1), (W_ * 0.98, H_ * 0.5), (W_ * 0.94, H_ * 0.9), (W_ * 0.84, H_ * 0.9)], fill=dk(col, 0.85))
+    # flame band
+    d.polygon([(W_ * 0.04, H_ * 0.7), (W_ * 0.25, H_ * 0.6), (W_ * 0.45, H_ * 0.68), (W_ * 0.7, H_ * 0.58), (W_ * 0.96, H_ * 0.66),
+               (W_ * 0.97, H_ * 0.9), (W_ * 0.06, H_ * 0.9)], fill=(250, 150, 40))
+    d.polygon([(W_ * 0.05, H_ * 0.78), (W_ * 0.3, H_ * 0.7), (W_ * 0.5, H_ * 0.77), (W_ * 0.75, H_ * 0.68), (W_ * 0.96, H_ * 0.76),
+               (W_ * 0.96, H_ * 0.9), (W_ * 0.06, H_ * 0.9)], fill=(250, 210, 60))
+    if label:
+        f = font(int(w * 0.2 * s))
+        tw = f.getlength(label)
+        if tw > W_ * 0.84:
+            f = font(int(w * 0.2 * s * W_ * 0.84 / tw))
+            tw = f.getlength(label)
+        d.text((W_ / 2 - tw / 2, H_ * 0.16), label, font=f, fill=label_col, stroke_width=int(4 * s), stroke_fill=dk(col, 0.5))
+    out = _down(im)
+    if chips:
+        ch = tube_sp(int(w * 0.62), seed=seed)
+        for k in range(2):
+            put(out, ch, w * (0.45 + 0.1 * k), h * (0.46 + 0.1 * k), 1.0, 25 - 12 * k)
+    _BAG[key] = out
+    return out
+
+def chili_sp(L=300, col=(220, 30, 30)):
+    im, d = _ss(L, L * 0.5)
+    s = SS
+    pts = []
+    for k in range(21):
+        u = k / 20
+        x = L * (0.12 + 0.85 * u) * s
+        y = L * (0.2 + 0.18 * u * u) * s
+        pts.append((x, y - L * 0.11 * (1 - u) ** 0.8 * s))
+    for k in range(20, -1, -1):
+        u = k / 20
+        x = L * (0.12 + 0.85 * u) * s
+        y = L * (0.2 + 0.18 * u * u) * s
+        pts.append((x, y + L * 0.11 * (1 - u) ** 0.8 * s))
+    d.polygon(pts, fill=col, outline=dk(col, 0.6))
+    d.line([(L * 0.2 * s, L * 0.14 * s), (L * 0.6 * s, L * 0.2 * s)], fill=lt(col, 0.5), width=int(L * 0.03 * s))
+    d.polygon([(L * 0.02 * s, L * 0.12 * s), (L * 0.15 * s, L * 0.06 * s), (L * 0.16 * s, L * 0.32 * s), (L * 0.04 * s, L * 0.26 * s)], fill=(60, 150, 60))
+    return _down(im)
+
+def lime_sp(r=120):
+    im, d = _ss(r * 2.2, r * 2.2)
+    s = SS
+    c = r * 1.1 * s
+    R = r * s
+    d.ellipse([c - R, c - R, c + R, c + R], fill=(70, 160, 50))
+    d.ellipse([c - R * 0.88, c - R * 0.88, c + R * 0.88, c + R * 0.88], fill=(235, 245, 190))
+    d.ellipse([c - R * 0.8, c - R * 0.8, c + R * 0.8, c + R * 0.8], fill=(170, 220, 90))
+    for k in range(8):
+        a = k * math.pi / 4
+        d.line([(c, c), (c + math.cos(a) * R * 0.8, c + math.sin(a) * R * 0.8)], fill=(235, 245, 190), width=int(r * 0.07 * s))
+    d.ellipse([c - R * 0.1, c - R * 0.1, c + R * 0.1, c + R * 0.1], fill=(235, 245, 190))
+    return _down(im)
+
+def flames(img, cx, cy, t, w=300, n=7):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = (t * 1.7 + k / n) % 1
+        x = cx + (k - n / 2) * w / n + 20 * math.sin(t * 6 + k)
+        y = cy - ph * 260
+        r = 40 * (1 - ph) + 8
+        col = [(250, 90, 30), (255, 170, 40), (255, 220, 80)][k % 3]
+        d.polygon([(x, y - r * 1.8), (x + r * 0.8, y), (x, y + r * 0.7), (x - r * 0.8, y)], fill=col)
+
+def shelf_row(im, y, x0, x1, seed=0, w=150, cols=None):
+    """a store shelf (board + price strip) with bags standing on it."""
+    d = ImageDraw.Draw(im)
+    rng = np.random.RandomState(seed)
+    cols = cols or [(220, 50, 50), (60, 130, 220), (250, 190, 40), (60, 170, 90), (112, 48, 160), (240, 120, 40), (40, 180, 190)]
+    x = x0
+    while x < x1 - w * 0.6:
+        c = cols[rng.randint(len(cols))]
+        sp = bag_sp(w, c, None, True, seed=rng.randint(9))
+        paste_at(im, sp, int(x), int(y - sp.height + 6))
+        x += w * 0.92
+    d = ImageDraw.Draw(im)
+    d.rectangle([x0 - 20, y, x1 + 20, y + 26], fill=(235, 235, 240))
+    d.rectangle([x0 - 20, y + 26, x1 + 20, y + 62], fill=(250, 215, 70))
+    for k in range(int((x1 - x0) / 150)):
+        xx = x0 + 30 + k * 150
+        d.rectangle([xx, y + 32, xx + 80, y + 56], fill=(255, 255, 255))
+        d.line([(xx + 10, y + 44), (xx + 60, y + 44)], fill=(60, 60, 70), width=6)
+
+@cached
+def aisle_plate():
+    """convenience-store snack aisle: ceiling lights, shelves of chip bags, tiled floor."""
+    im = Image.new('RGBA', (PW, PH), (235, 238, 242))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 160], fill=(215, 220, 228))
+    for x in (120, 520, 920):
+        d.rounded_rectangle([x, 50, x + 260, 100], 10, fill=(255, 255, 245), outline=(200, 205, 210), width=4)
+    # aisle sign bar
+    d.rectangle([0, 160, PW, 200], fill=(60, 130, 220))
+    # shelving unit back panel
+    d.rectangle([40, 230, PW - 40, 1700], fill=(205, 210, 218))
+    for x in range(40, PW - 40, 70):
+        for y in range(240, 1700, 70):
+            d.ellipse([x + 30, y + 30, x + 38, y + 38], fill=(185, 190, 200))
+    for k, y in enumerate((560, 860, 1160, 1460)):
+        shelf_row(im, y, 70, PW - 70, seed=11 + k, w=150)
+    d = ImageDraw.Draw(im)
+    d.rectangle([20, 230, 60, 1760], fill=(150, 155, 165))
+    d.rectangle([PW - 60, 230, PW - 20, 1760], fill=(150, 155, 165))
+    d.rectangle([40, 1700, PW - 40, 1760], fill=(120, 125, 135))
+    # floor tiles
+    d.rectangle([0, 1760, PW, PH], fill=(225, 222, 215))
+    for k in range(-8, 10):
+        xb = CX + k * 150
+        d.line([(CX + (xb - CX) * 0.6, 1760), (CX + (xb - CX) * 1.8, PH)], fill=(195, 190, 182), width=4)
+    y, gap = 1760, 45
+    while y < PH:
+        d.line([(0, y), (PW, y)], fill=(195, 190, 182), width=4)
+        gap *= 1.3
+        y += gap
+    return finish_plate(im, 0.33, 81)
+
+def papel_picado(d, y, x0=0, x1=PW, n=9, seed=0):
+    cols = [(240, 80, 120), (60, 170, 220), (250, 200, 50), (120, 200, 90), (170, 110, 220), (250, 130, 60)]
+    d.line([(x0, y), (x1, y)], fill=(90, 70, 60), width=4)
+    fw = (x1 - x0) / n
+    for k in range(n):
+        x = x0 + k * fw + 6
+        c = cols[(k + seed) % len(cols)]
+        d.polygon([(x, y), (x + fw - 12, y), (x + fw - 12, y + fw * 0.8), (x + (fw - 12) * 0.75, y + fw * 0.9),
+                   (x + (fw - 12) * 0.5, y + fw * 0.8), (x + (fw - 12) * 0.25, y + fw * 0.9), (x, y + fw * 0.8)], fill=c)
+        for j in range(3):
+            cx_ = x + (fw - 12) * (0.25 + 0.25 * j)
+            d.ellipse([cx_ - 9, y + fw * 0.3 - 9, cx_ + 9, y + fw * 0.3 + 9], fill=lt(c, 0.6))
+        d.rectangle([x + (fw - 12) * 0.4, y + fw * 0.5, x + (fw - 12) * 0.6, y + fw * 0.6], fill=lt(c, 0.6))
+
+@cached
+def taqueria_plate():
+    """small taqueria kitchen: warm wall, papel picado, chalk menu, clay pots, talavera counter, terracotta floor."""
+    im = Image.new('RGBA', (PW, PH), (240, 170, 100))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 1500], fill=(238, 168, 96))
+    rng = np.random.RandomState(7)
+    for k in range(60):   # plaster texture
+        x, y = rng.uniform(0, PW), rng.uniform(0, 1500)
+        r = rng.uniform(20, 60)
+        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(232, 160, 90))
+    papel_picado(d, 120, n=8, seed=0)
+    papel_picado(d, 360, n=8, seed=3)
+    # chalk menu board
+    d.rounded_rectangle([90, 600, 620, 1060], 14, fill=(50, 60, 55), outline=(120, 80, 50), width=16)
+    for k in range(6):
+        y = 660 + k * 64
+        d.line([(130, y), (330 + (k * 37) % 120, y)], fill=(235, 235, 225), width=8)
+        d.line([(480, y), (570, y)], fill=(250, 210, 90), width=8)
+    # shelf with clay pots + plant
+    d.rectangle([720, 900, 1240, 925], fill=(120, 80, 50))
+    for k, (x, wv) in enumerate([(760, 120), (900, 150), (1070, 110)]):
+        d.ellipse([x, 900 - wv * 0.9, x + wv, 905], fill=(190, 95, 55), outline=(140, 65, 35), width=5)
+        d.rectangle([x + wv * 0.25, 900 - wv * 1.0, x + wv * 0.75, 900 - wv * 0.85], fill=(170, 85, 50))
+    d.rectangle([1150, 760, 1210, 900], fill=(170, 85, 50))
+    for k in range(6):
+        a = math.radians(200 + k * 28)
+        d.ellipse([1180 + math.cos(a) * 70 - 30, 740 + math.sin(a) * 60 - 18, 1180 + math.cos(a) * 70 + 30, 740 + math.sin(a) * 60 + 18], fill=(70, 150, 70))
+    # window with cactus view
+    d.rectangle([720, 560, 1200, 840], fill=(150, 210, 240), outline=(250, 245, 230), width=18)
+    d.rectangle([729, 760, 1191, 831], fill=(230, 200, 140))
+    for x in (820, 1060):
+        d.rounded_rectangle([x, 640, x + 40, 790], 20, fill=(70, 150, 80))
+        d.rounded_rectangle([x - 40, 690, x - 10, 740], 14, fill=(70, 150, 80))
+        d.rounded_rectangle([x + 50, 670, x + 80, 720], 14, fill=(70, 150, 80))
+    # talavera tile counter
+    d.rectangle([0, 1440, PW, 1500], fill=(245, 240, 230))
+    for x in range(0, PW, 90):
+        for y in range(1500, 1800, 90):
+            d.rectangle([x + 2, y + 2, x + 88, y + 88], fill=(250, 248, 240))
+            d.ellipse([x + 25, y + 25, x + 65, y + 65], outline=(40, 80, 170), width=6)
+            d.line([(x + 45, y + 8), (x + 45, y + 82)], fill=(40, 80, 170), width=3)
+            d.line([(x + 8, y + 45), (x + 82, y + 45)], fill=(40, 80, 170), width=3)
+    # terracotta floor
+    d.rectangle([0, 1800, PW, PH], fill=(190, 100, 65))
+    for k in range(-8, 10):
+        xb = CX + k * 160
+        d.line([(CX + (xb - CX) * 0.6, 1800), (CX + (xb - CX) * 1.8, PH)], fill=(160, 80, 50), width=5)
+    y, gap = 1800, 50
+    while y < PH:
+        d.line([(0, y), (PW, y)], fill=(160, 80, 50), width=5)
+        gap *= 1.3
+        y += gap
+    return finish_plate(im, 0.33, 83)
+
+def cutting_board(img, cx, cy, w=900, h=360):
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx - w / 2 + 10, cy - h / 2 + 24, cx + w / 2 + 10, cy + h / 2 + 24], 40, fill=(90, 60, 35))
+    d.rounded_rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], 40, fill=(205, 160, 105), outline=(150, 105, 60), width=8)
+    for k in range(5):
+        y = cy - h / 2 + 50 + k * (h - 100) / 4
+        d.line([(cx - w / 2 + 40, y), (cx + w / 2 - 40, y + 6)], fill=(190, 145, 92), width=4)
+
+def plate_dish(img, cx, cy, w=520):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - w / 2 + 8, cy - w * 0.2 + 18, cx + w / 2 + 8, cy + w * 0.2 + 18], fill=(0, 0, 0, 60))
+    d.ellipse([cx - w / 2, cy - w * 0.2, cx + w / 2, cy + w * 0.2], fill=(250, 250, 245), outline=(200, 200, 195), width=6)
+    d.ellipse([cx - w * 0.36, cy - w * 0.13, cx + w * 0.36, cy + w * 0.13], outline=(60, 110, 190), width=6)
+
+def roll_tortilla(img, cx, cy, W, u, fry=0.0):
+    """tortilla seen from above at an angle, with a filling stripe, rolling from the near edge (u 0..1)."""
+    H = W * 0.42
+    th_full = W * 0.2
+    col = tuple(int(a + (b - a) * fry) for a, b in zip((240, 215, 160), TAQ))
+    roll_y = cy + H / 2 - (H * 0.95) * ease_in_out(u)
+    # flat part (clipped above the roll)
+    flat = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    fd = ImageDraw.Draw(flat)
+    fd.ellipse([cx - W / 2, cy - H / 2, cx + W / 2, cy + H / 2], fill=(240, 215, 160), outline=(200, 170, 110), width=6)
+    rng = np.random.RandomState(2)
+    for k in range(40):
+        a, rr = rng.uniform(0, 6.28), math.sqrt(rng.uniform(0, 1))
+        px, py = cx + math.cos(a) * W / 2 * rr * 0.9, cy + math.sin(a) * H / 2 * rr * 0.9
+        fd.ellipse([px - 9, py - 6, px + 9, py + 6], fill=(215, 175, 110))
+    # filling stripe near the near edge
+    fy = cy + H * 0.18
+    fd.rounded_rectangle([cx - W * 0.38, fy - 30, cx + W * 0.38, fy + 30], 28, fill=MEAT)
+    for k in range(16):
+        px = cx - W * 0.35 + k * W * 0.7 / 15
+        fd.ellipse([px - 14, fy - 18 + (k % 3) * 10, px + 14, fy + 2 + (k % 3) * 10], fill=lt(MEAT, 0.25))
+    mask = Image.new('L', img.size, 0)
+    ImageDraw.Draw(mask).rectangle([0, 0, img.size[0], int(roll_y)], fill=255)
+    flat.putalpha(Image.fromarray(np.minimum(np.array(flat.getchannel('A')), np.array(mask))))
+    img.alpha_composite(flat)
+    if u > 0.02:
+        th = th_full * (0.35 + 0.65 * ease_out(u))
+        L = W * (0.95 - 0.05 * u)
+        sp = tube_sp(int(L), int(th), base=col, dark=dk(col, 0.7), hi=lt(col, 0.4), dust=False, filling=MEAT, seed=6)
+        put(img, sp, cx, roll_y - th * 0.3, 1.0, 0)
+
+def frying_pan(img, cx, cy, w=700, t=0.0, on=True):
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx + w * 0.42, cy - 26, cx + w * 1.0, cy + 26], 20, fill=(40, 40, 45))
+    d.ellipse([cx - w / 2, cy - w * 0.22, cx + w / 2, cy + w * 0.22], fill=(55, 55, 60), outline=(30, 30, 35), width=12)
+    d.ellipse([cx - w * 0.44, cy - w * 0.18, cx + w * 0.44, cy + w * 0.18], fill=(220, 170, 60))
+    if on:
+        for k in range(18):
+            ph = (t * 2 + k * 0.37) % 1
+            a = k * 2.4
+            px = cx + math.cos(a) * w * 0.38 * ((k * 7) % 10) / 10
+            py = cy + math.sin(a) * w * 0.15 * ((k * 3) % 10) / 10
+            r = 6 + 10 * ph
+            d.ellipse([px - r, py - r, px + r, py + r], outline=(255, 240, 180), width=4)
+
+def steam(img, cx, cy, t, n=3, h=260):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = (t * 0.9 + k / n) % 1
+        x0 = cx + (k - (n - 1) / 2) * 110
+        pts = [(x0 + 30 * math.sin(j * 0.6 + t * 4 + k), cy - ph * 120 - j * h / 12) for j in range(12)]
+        d.line(pts, fill=(255, 255, 255, int(200 * (1 - ph))), width=12, joint='curve')
+
+def sunglasses(img, hx, hy, w=170):
+    d = ImageDraw.Draw(img)
+    d.line([(hx - w / 2, hy), (hx + w / 2, hy)], fill=(20, 20, 25), width=10)
+    for sx in (-1, 1):
+        c = hx + sx * w * 0.27
+        d.rounded_rectangle([c - w * 0.24, hy - 6, c + w * 0.24, hy + w * 0.24], 18, fill=(25, 25, 35))
+        d.line([(c - w * 0.15, hy + 6), (c - w * 0.04, hy + 6)], fill=(150, 160, 200), width=5)
+
+def pedestal(img, cx, top, w=420, h=520):
+    d = ImageDraw.Draw(img)
+    d.rectangle([cx - w / 2 + 14, top + 20, cx + w / 2 + 14, top + h + 20], fill=(0, 0, 0, 60))
+    d.rectangle([cx - w / 2, top, cx + w / 2, top + h], fill=(250, 250, 248), outline=(205, 200, 195), width=6)
+    d.rectangle([cx - w / 2 - 20, top - 30, cx + w / 2 + 20, top], fill=(235, 232, 228), outline=(205, 200, 195), width=6)
+
+def letter_row(img, txt, cx, cy, size, hl=None, t=0.0, t_hl=99, col=(40, 40, 50), hl_col=(230, 50, 60), reveal=1.0):
+    """draw marker-style word on a whiteboard; hl = (start, end) letters to highlight after t_hl."""
+    f = font(size)
+    tw = f.getlength(txt)
+    d = ImageDraw.Draw(img)
+    x = cx - tw / 2
+    n = max(1, int(round(len(txt) * reveal)))
+    for i, ch in enumerate(txt[:n]):
+        c = hl_col if (hl and hl[0] <= i < hl[1] and t >= t_hl) else col
+        d.text((x, cy - size * 0.6), ch, font=f, fill=c)
+        x += f.getlength(ch)
+    if hl:
+        x0 = cx - tw / 2 + f.getlength(txt[:hl[0]])
+        x1 = cx - tw / 2 + f.getlength(txt[:hl[1]])
+        return x0, x1
+    return None
+
+TEENG = dict(PRESETS['girl'], top=(112, 48, 160))
+CHEFM = dict(PRESETS['chef'], skin='tan', hair_color=(40, 30, 25), mustache=True)
+ABUELA = dict(PRESETS['grandma'], skin='tan', hair_color=(200, 200, 205), top=(60, 140, 120), apron=(245, 240, 230))
+COOLKID = dict(PRESETS['boy'], skin='medium', hair='messy', hair_color=(30, 25, 20), top=(240, 140, 40), hat=None)
+FACT = dict(PRESETS['worker'], skin='tan', top=(245, 245, 245), hat='cap', hat_color=(220, 50, 50), apron=(90, 140, 200))
+PROF = dict(PRESETS['scientist'], skin='light')
+
+
+# ================================================================ TAKIS scenes
+def hero_taki(img, t, cx=400, cy=1290, L=1500, ang=22):
+    a = ang + 2.0 * math.sin(t * 1.8)
+    sp = taki(L)
+    put(img, sp, cx, cy + 8 * math.sin(t * 2.4), 1.0, a)
+    return tube_end(cx, cy + 8 * math.sin(t * 2.4), L, a)
+
+# 0  Why are Takis rolled up?
+class T0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'rolled') - 0.05, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 640, 1200)]
+    def plate(self):
+        return aisle_plate()
+    def dyn(self, img, t):
+        ro = wx(self, 'rolled') - 0.05
+        ex, ey = hero_taki(img, t)
+        ring(img, ex, ey, 170, t, -0.4)
+        arrow(img, ex - 330, ey - 150, ex - 170, ey - 40, t, -0.2)
+        P(img, TEENG, 1080, 2150, t, 'think' if t < ro else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=25 if t < ro else 150,
+          scale=1.0, look_dir=-1)
+
+# 1  It's not just to look cool.
+class T1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'just') - 0.05, 'chime', 0.3), (wx(self, 'look') - 0.05, 'buzzer', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, 640, 1250), (wx(self, 'look') - 0.05, 1.2, 1.25, 640, 1150)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        co = wx(self, 'look') - 0.05
+        a = P(img, COOLKID, 640, 2160, t, 'happy' if t < co else 'nervous', arm_l=20, arm_r=95, scale=1.05, bob=0.6)
+        hx, hy = a['head']
+        sunglasses(img, hx, hy - 10, 190)
+        rx, ry = a['hand_r']
+        put(img, taki(420), rx + 60, ry - 60, 1.0, 40 + 8 * math.sin(t * 6))
+        if t < co:
+            for k in range(3):
+                sparkle(img, hx + 170 + k * 40, hy - 120 + k * 90, 34, t + k)
+        red_x(img, hx, hy + 10, t, co, 200)
+
+# 2  They're copying a famous Mexican food called a taquito.
+class T2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Mexican') - 0.05, 'chime', 0.35), (wx(self, 'called') - 0.06, 'pop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1250), (wx(self, 'called') - 0.05, 1.12, 1.18, 700, 1250)]
+    def plate(self):
+        return taqueria_plate()
+    def dyn(self, img, t):
+        tq = wx(self, 'taquito') - 0.06
+        mx = wx(self, 'Mexican') - 0.05
+        a = P(img, CHEFM, 280, 2100, t, 'happy', talk=talk_frame(t) and t < tq, arm_l=20, arm_r=120 if t >= mx else 60, scale=1.0, look_dir=1)
+        # plate of taquitos on the counter
+        plate_dish(img, 800, 1420, 620)
+        for k in range(3):
+            put(img, taquito(440, seed=5 + k), 790 + (k - 1) * 40, 1340 + k * 45, 1.0, 8 - k * 6)
+        d = ImageDraw.Draw(img)
+        for k in range(4):
+            px = 620 + k * 120
+            d.ellipse([px - 26, 1470, px + 26, 1500], fill=[(250, 250, 240), (90, 170, 80), (220, 60, 50), (250, 250, 240)][k])
+        steam(img, 800, 1260, t)
+        if t >= tq:
+            ring(img, 800, 1380, 260, t, tq, col=(250, 200, 40))
+            sparkle(img, 1080, 1150, 46, t)
+        if t >= mx:
+            # small Taki pops next to it to compare
+            u = ease_back(clamp01((t - mx) / 0.35), 2)
+            put(img, taki(300), 1040, 1050, 0.4 + 0.6 * u, 20)
+        # counter front
+        d = ImageDraw.Draw(img)
+
+# 3  A taquito is a small tortilla, rolled tight around a filling, and fried crispy.
+class T3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'tortilla') - 0.05, 'pop', 0.35), (wx(self, 'rolled') - 0.05, 'rustle', 0.4),
+                (wx(self, 'filling') - 0.05, 'splat', 0.3), (wx(self, 'fried') - 0.05, 'sizzle', 0.55)]
+    def shots(self):
+        fr = wx(self, 'fried') - 0.05
+        return [(0.0, 1.05, 1.1, 640, 1250), (wx(self, 'rolled') - 0.05, 1.15, 1.2, 640, 1200), (fr, 1.1, 1.18, 640, 1250)]
+    def plate(self):
+        return counter_plate(0)
+    def dyn(self, img, t):
+        ro = wx(self, 'rolled') - 0.05
+        fi = wx(self, 'filling') - 0.05
+        fr = wx(self, 'fried') - 0.05
+        if t < fr:
+            cutting_board(img, 640, 1200, 1000, 520)
+            u = clamp01((t - ro) / max(0.4, fi - ro + 0.5))
+            roll_tortilla(img, 640, 1200, 820, u)
+            a = P(img, ABUELA, 1120, 2120, t, 'happy', talk=False, arm_l=130 + 15 * math.sin(t * 6), arm_r=20, scale=0.95, look_dir=-1)
+        else:
+            u = clamp01((t - fr) / 1.2)
+            frying_pan(img, 600, 1250, 860, t)
+            col = tuple(int(a + (b - a) * u) for a, b in zip(TAQ_HI, (190, 120, 50)))
+            for k in range(2):
+                sp = tube_sp(560, 120, base=col, dark=dk(col, 0.7), hi=lt(col, 0.4), dust=False, filling=MEAT, seed=6 + k)
+                put(img, sp, 600 + (k - 0.5) * 30, 1200 + k * 90, 1.0, 4 - 6 * k + 3 * math.sin(t * 8 + k))
+            steam(img, 600, 1060, t, 4)
+            a = P(img, ABUELA, 1120, 2120, t, 'proud', arm_l=150, arm_r=20, scale=0.95, look_dir=-1)
+            if u > 0.6:
+                sparkle(img, 900, 1100, 40, t)
+
+# 4  In 1999, the Mexican snack company Barcel made a chip shaped just like one.
+class T4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '1999') - 0.05, 'pop', 0.4), (wx(self, 'snack') - 0.05, 'rattle', 0.35),
+                (wx(self, 'chip') - 0.05, 'crack', 0.4), (wx(self, 'just') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (wx(self, 'made') - 0.05, 1.15, 1.2, 700, 1150)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        yo = wx(self, '1999') - 0.05
+        jo = wx(self, 'just') - 0.05
+        d = ImageDraw.Draw(img)
+        # conveyor belt
+        by = 1120
+        d.rectangle([0, by, PW, by + 70], fill=(60, 62, 70))
+        d.rectangle([0, by + 70, PW, by + 110], fill=(120, 125, 135))
+        for k in range(14):
+            x = (k * 110 + t * 220) % (PW + 110) - 55
+            d.line([(x, by + 8), (x, by + 62)], fill=(85, 88, 98), width=6)
+        for x in (100, 500, 900, 1250):
+            d.rectangle([x - 18, by + 110, x + 18, 1560], fill=(110, 115, 125))
+        d = ImageDraw.Draw(img)
+        for k in range(7):
+            x = (k * 200 + t * 220) % (PW + 200) - 100
+            put(img, taki(220, seed=k), x, by - 20, 1.0, 6 * math.sin(k))
+        a = P(img, FACT, 300, 2120, t, 'happy' if t < jo else 'proud', talk=talk_frame(t) and t < yo + 1.0, arm_l=20, arm_r=110, scale=1.0, look_dir=1)
+        if t >= yo:
+            u = ease_back(clamp01((t - yo) / 0.3), 2)
+            if t < jo:
+                put(img, calendar(300, 'YEAR', '1999'), 880, 700, 0.5 + 0.5 * u, -5)
+        if t >= jo:
+            u = ease_back(clamp01((t - jo) / 0.35), 1.8)
+            panel(img, 560, 560, 1220, 900, (255, 252, 240))
+            put(img, taquito(260), 720, 730, 0.5 + 0.5 * u, 15)
+            put(img, taki(260), 1060, 730, 0.5 + 0.5 * u, 15)
+            d = ImageDraw.Draw(img)
+            d.rectangle([865, 700, 915, 715], fill=(60, 190, 90))
+            d.rectangle([865, 745, 915, 760], fill=(60, 190, 90))
+
+# 5  Basically a tiny taquito, just without the filling inside.
+class T5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'tiny') - 0.05, 'pop', 0.4), (wx(self, 'without') - 0.05, 'bloop', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150), (wx(self, 'without') - 0.05, 1.1, 1.16, CX, 1100)]
+    def plate(self):
+        return counter_plate(1)
+    def dyn(self, img, t):
+        ti = 0.0
+        wo = wx(self, 'without') - 0.05
+        cutting_board(img, 640, 1300, 1100, 380)
+        # left: taquito, right: taki (smaller)
+        put(img, taquito(520), 360, 1290, 1.0, 8)
+        u = ease_back(clamp01((t - ti) / 0.35), 2) if t >= ti else 0.0
+        if t >= ti:
+            put(img, taki(300), 930, 1300, 0.4 + 0.6 * u, 8)
+        # magnified cross-sections
+        panel(img, 90, 560, 610, 1080, (255, 252, 242))
+        panel(img, 690, 560, 1210, 1080, (255, 252, 242))
+        put(img, xsec(200, TAQ, MEAT, 1.0), 350, 820)
+        k = 1.0 - ease_in_out(clamp01((t - wo) / 0.6)) if t >= wo else 1.0
+        if t >= ti:
+            put(img, xsec(200, FUEGO, MEAT, k), 950, 820, 0.5 + 0.5 * u)
+        if t >= wo + 0.6:
+            ring(img, 950, 820, 120, t, wo + 0.6, col=(60, 190, 90))
+        d = ImageDraw.Draw(img)
+        d.line([(360, 1190), (350, 1090)], fill=(150, 150, 160), width=6)
+        d.line([(930, 1220), (950, 1090)], fill=(150, 150, 160), width=6)
+        P(img, BFF, 640, 2180, t, 'think' if t < wo else 'shocked', arm_l=60, arm_r=60, scale=0.9, bob=0.5)
+
+# 6  Here's the twist: early bags weren't even spelled Takis.
+class T6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.35), (wx(self, 'twist') - 0.05, 'riser', 0.35), (wx(self, 'bags') - 0.05, 'pop', 0.4),
+                (wx(self, 'weren\'t') - 0.05, 'scratch', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150), (wx(self, 'bags') - 0.05, 1.12, 1.18, CX, 1050)]
+    def plate(self):
+        return museum_plate()
+    def dyn(self, img, t):
+        bo = wx(self, 'bags') - 0.05
+        we = wx(self, "weren't") - 0.05
+        pedestal(img, CX, 1260, 460, 560)
+        bo = 0.1
+        u = ease_back(clamp01((t - bo) / 0.4), 1.8) if t >= bo else 0.0
+        if t >= bo:
+            bag = bag_sp(380, (200, 60, 50), '?????', True, seed=2)
+            put(img, bag, CX, 980 + 30 * (1 - u), 0.5 + 0.5 * u, 3 * math.sin(t * 2))
+            for k in range(3):
+                sparkle(img, CX - 230 + k * 230, 700 + (k % 2) * 80, 34, t + k)
+        museum_front(img, 1700)
+        P(img, TEENG, 270, 2160, t, 'think' if t < we else 'shocked', arm_l=20, arm_r=150 if t >= we else 40, scale=0.95, look_dir=1)
+        P(img, BFF, 1030, 2160, t, 'smile' if t < we else 'shocked', arm_l=40, arm_r=20, scale=0.95, look_dir=-1, phase=1.3)
+
+# 7  They said Taquis, with a Q-U, just like taquito.
+class T7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Taquis') - 0.05, 'tick', 0.35), (wx(self, 'Q-U') - 0.05, 'pop', 0.45),
+                (wx(self, 'like') - 0.06, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1000), (wx(self, 'Q-U') - 0.05, 1.15, 1.2, 650, 800)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        tq = wx(self, 'Taquis') - 0.05
+        qu = wx(self, 'Q-U') - 0.05
+        tt = wx(self, 'taquito') - 0.06
+        r1 = clamp01((t + 0.1) / max(0.3, tq + 0.3))
+        x01 = letter_row(img, 'TAQUIS', 650, 620, 190, hl=(2, 4), t=t, t_hl=qu, reveal=max(0.01, r1))
+        if t >= qu:
+            ring(img, (x01[0] + x01[1]) / 2, 630, 165, t, qu, width=12)
+            letter_row(img, 'TAQUIS', 650, 620, 190, hl=(2, 4), t=t, t_hl=qu, reveal=1.0)
+        if t >= tt:
+            r2 = clamp01((t - tt) / 0.35)
+            x02 = letter_row(img, 'TAQUITO', 650, 920, 170, hl=(2, 4), t=t, t_hl=tt, reveal=max(0.01, r2))
+            ring(img, (x02[0] + x02[1]) / 2, 930, 150, t, tt + 0.1, col=(60, 190, 90), width=12)
+            letter_row(img, 'TAQUITO', 650, 920, 170, hl=(2, 4), t=t, t_hl=tt, reveal=r2)
+        a = P(img, PROF, 170, 2150, t, 'happy' if t < qu else 'proud', talk=talk_frame(t), arm_l=20, arm_r=150, scale=1.0, look_dir=1)
+        school_desk(img, 900, 1900, 560)
+        P(img, GIRL, 950, 2200, t, 'think' if t < tt else 'shocked', arm_l=30, arm_r=30, scale=0.85, look_dir=-1, bob=0.4)
+
+# 8  Then in 2006 came Fuego, the chili and lime one in the purple bag, and it became the top seller.
+class T8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '2006') - 0.05, 'pop', 0.4), (wx(self, 'Fuego') - 0.05, 'boom', 0.4),
+                (wx(self, 'chili') - 0.05, 'pop', 0.35), (wx(self, 'lime') - 0.05, 'pop', 0.35), (wx(self, 'purple') - 0.05, 'bloop', 0.4),
+                (wx(self, 'became') - 0.05, 'riser', 0.3), (wx(self, 'top') - 0.05, 'party', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (wx(self, 'Fuego') - 0.05, 1.12, 1.18, 640, 1100),
+                (wx(self, 'purple') - 0.05, 1.05, 1.1, 640, 1150), (wx(self, 'became') - 0.05, 1.0, 1.05, CX, 1200)]
+    def plate(self):
+        return aisle_plate()
+    def dyn(self, img, t):
+        yo = wx(self, '2006') - 0.05
+        fo = wx(self, 'Fuego') - 0.05
+        ch = wx(self, 'chili') - 0.05
+        li = wx(self, 'lime') - 0.05
+        pu = wx(self, 'purple') - 0.05
+        be = wx(self, 'became') - 0.05
+        to = wx(self, 'top') - 0.05
+        if t >= yo:
+            u = ease_back(clamp01((t - yo) / 0.3), 2)
+            s_ = 0.5 + 0.5 * u if t < fo else max(0.0, 1 - (t - fo) / 0.3)
+            if s_ > 0.02:
+                put(img, calendar(320, 'YEAR', '2006'), CX, 950, s_, -4)
+        if t >= fo:
+            u = ease_back(clamp01((t - fo) / 0.4), 1.6)
+            bx, by = 640, 1000 + 40 * math.sin(t * 2.2)
+            flames(img, bx, by + 260, t, 420)
+            put(img, bag_sp(460, PURPLE, None, True, seed=4), bx, by, 0.4 + 0.6 * u, 4 * math.sin(t * 2))
+            if t >= pu:
+                ring(img, bx, by, 330, t, pu, col=(250, 200, 40))
+        if t >= ch:
+            u = ease_back(clamp01((t - ch) / 0.3), 2)
+            put(img, chili_sp(320), 260, 760 + 20 * math.sin(t * 3), 0.4 + 0.6 * u, 20)
+        if t >= li:
+            u = ease_back(clamp01((t - li) / 0.3), 2)
+            put(img, lime_sp(110), 1050, 760 + 20 * math.sin(t * 3 + 1), 0.4 + 0.6 * u)
+        if t >= to:
+            u = ease_back(clamp01((t - to) / 0.35), 2)
+            put(img, trophy(240), 1080, 1180, 0.4 + 0.6 * u, -6)
+            hearts_burst(img, 640, 1000, t, to, n=9, spread=460, r=36)
+        P(img, TEENG, 230, 2160, t, 'think' if t < fo else ('shocked' if t < be else 'happy'), arm_l=20, arm_r=150 if t >= fo else 40,
+          scale=0.95, look_dir=1)
+        P(img, COOLKID, 1060, 2160, t, 'smile' if t < be else 'proud', arm_l=150 if t >= to else 40, arm_r=20, scale=0.95, look_dir=-1, phase=1.1)
+
+# 9  So every Taki is a mini taquito, and that's why Takis are rolled up.
+class T9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Taki') - 0.05, 'pop', 0.4), (wx(self, 'taquito') - 0.06, 'ding', 0.4),
+                (wx(self, 'that\'s') - 0.05, 'swipe', 0.35), (wx(self, 'rolled') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        th = wx(self, "that's") - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1150), (th, 1.0, 1.1, 640, 1200)]
+    def plate(self):
+        return aisle_plate()
+    def dyn(self, img, t):
+        ta = wx(self, 'Taki') - 0.05
+        tq = wx(self, 'taquito') - 0.06
+        th = wx(self, "that's") - 0.05
+        ro = wx(self, 'rolled') - 0.05
+        if t < th:
+            panel(img, 120, 700, 1180, 1400, (255, 252, 242))
+            u = ease_back(clamp01((t - ta) / 0.3), 2) if t >= ta else 0.0
+            put(img, taki(700), 650, 900, 1.0 + 0.12 * u * (1 - clamp01((t - ta) / 0.6)), 12)
+            if t >= tq:
+                v = ease_back(clamp01((t - tq) / 0.3), 2)
+                put(img, taquito(700), 650, 1200, 0.4 + 0.6 * v, 12)
+                d = ImageDraw.Draw(img)
+                d.rectangle([600, 1030, 700, 1046], fill=(60, 190, 90))
+                d.rectangle([600, 1066, 700, 1082], fill=(60, 190, 90))
+            P(img, TEENG, 1100, 2160, t, 'happy', talk=talk_frame(t), arm_l=150, arm_r=20, scale=0.95, look_dir=-1)
+        else:
+            ex, ey = hero_taki(img, t)
+            ring(img, ex, ey, 170, t, ro)
+            P(img, TEENG, 1080, 2150, t, 'proud' if t < ro else 'shocked', arm_l=150, arm_r=25, scale=1.0, look_dir=-1)
+
+SCENES = [T0, T1, T2, T3, T4, T5, T6, T7, T8, T9]
