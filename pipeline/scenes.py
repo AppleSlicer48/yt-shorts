@@ -1,4 +1,4 @@
-"""Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -4859,4 +4859,744 @@ class T9(Sc):
             ring(img, ex, ey, 170, t, ro)
             P(img, TEENG, 1080, 2150, t, 'proud' if t < ro else 'shocked', arm_l=150, arm_r=25, scale=1.0, look_dir=-1)
 
-SCENES = [T0, T1, T2, T3, T4, T5, T6, T7, T8, T9]
+TAKIS_SCENES = [T0, T1, T2, T3, T4, T5, T6, T7, T8, T9]
+
+
+# ================================================================ PRINGLES video (2026-12-03): saddle-chip props (generic, no logos)
+from PIL import Image, ImageDraw, ImageFilter
+
+CRISP = (240, 192, 96)
+CRISP_D = (196, 132, 52)
+CRISP_RIM = (170, 108, 40)
+
+def _rot(yaw, pitch, roll=0.0):
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    Rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
+    Rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
+    Ry = np.array([[cr, 0, sr], [0, 1, 0], [-sr, 0, cr]])
+    return Ry @ Rx @ Rz
+
+_CR = {}
+def crisp_sp(w=600, yaw=0.0, pitch=55.0, roll=0.0, curve=0.30, seed=0, wedge=None, col=CRISP, rim=True):
+    """Saddle-shaped (hyperbolic paraboloid) chip, rendered as a shaded 3D surface.
+    yaw spins the chip about its normal, pitch tilts it toward the viewer (0 = top view, 90 = edge-on).
+    wedge=(a0, a1) degrees keeps only that angular piece (a broken shard)."""
+    key = (w, round(yaw), round(pitch), round(roll), round(curve, 2), seed, wedge, col, rim)
+    if key in _CR:
+        return _CR[key]
+    ss = 2
+    R = w * ss / 2.0
+    n = int(w * ss * 0.85)
+    u = np.linspace(-1, 1, n)
+    U, V = np.meshgrid(u, u * 0.72)
+    r2 = U ** 2 + (V / 0.72) ** 2
+    m = r2 <= 1.0
+    if wedge is not None:
+        ang = np.degrees(np.arctan2(V / 0.72, U)) % 360
+        a0, a1 = wedge
+        rr = np.sqrt(r2)
+        jag = 8 * np.sin(rr * 23 + seed)
+        m &= ((ang - a0 + jag) % 360) < ((a1 - a0) % 360)
+    x, y = U[m], V[m]
+    z = curve * (x ** 2 - (y / 0.72) ** 2 * 0.72)
+    nx, ny = -2 * curve * x, 2 * curve * y / 0.72
+    nrm = np.stack([nx, ny, np.ones_like(x)], 1)
+    nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+    M = _rot(yaw, pitch, roll)
+    P = np.stack([x, y, z], 1) @ M.T
+    N = nrm @ M.T
+    # light from upper-left-front; both sides shaded (|n|)
+    L = np.array([-0.45, -0.55, 0.70]); L /= np.linalg.norm(L)
+    dif = np.abs(N @ L)
+    flip = N[:, 2] < 0
+    rng = np.random.RandomState(seed)
+    # texture in surface coords: bubbles + seasoning specks
+    tex = (np.sin(x * 23 + 1.3 + seed) * np.sin(y * 29 + 0.7) + 0.6 * np.sin((x - y) * 47 + seed)) * 0.035
+    base = np.array(col, float)
+    shade = 0.42 + 0.72 * dif + tex
+    shade[flip] *= 0.9
+    C = base[None, :] * shade[:, None]
+    rr = np.sqrt(x ** 2 + (y / 0.72) ** 2)
+    edge = np.clip((rr - 0.80) / 0.2, 0, 1)
+    C = C * (1 - 0.35 * edge[:, None]) + np.array(CRISP_D, float)[None, :] * 0.35 * edge[:, None]
+    # specks (deterministic in surface coords)
+    hh = np.sin(np.floor(x * 70) * 12.9898 + np.floor(y * 70) * 78.233 + seed) * 43758.5453
+    hh = hh - np.floor(hh)
+    C[hh < 0.025] = np.minimum(255, np.array(col, float) * 1.15)
+    C[(hh > 0.97)] = np.array(CRISP_D, float) * 0.9
+    if rim:
+        C[rr > 0.965] = np.array(CRISP_RIM, float)
+    C = np.clip(C, 0, 255)
+    X = P[:, 0] * R
+    Y = P[:, 1] * R
+    Zd = P[:, 2]
+    sz = int(w * ss * 1.15)
+    xi = np.round(X + sz / 2).astype(int)
+    yi = np.round(Y + sz / 2).astype(int)
+    order = np.argsort(-Zd)  # far (larger z away?) -> near last
+    # camera looks along +z after rotation? viewer at -z: nearer = smaller z
+    xi, yi, C2 = xi[order], yi[order], C[order]
+    img = np.zeros((sz, sz, 4), np.uint8)
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        xx = np.clip(xi + dx, 0, sz - 1); yy = np.clip(yi + dy, 0, sz - 1)
+        img[yy, xx, :3] = C2
+        img[yy, xx, 3] = 255
+    im = Image.fromarray(img, 'RGBA')
+    bb = im.getbbox()
+    im = im.crop(bb) if bb else im
+    im = im.resize((max(1, im.width // ss), max(1, im.height // ss)), Image.LANCZOS)
+    _CR[key] = im
+    return im
+
+
+CAN_RED = (200, 38, 44)
+
+_CAN = {}
+def can_sp(w=220, h=560, col=CAN_RED, label=None, lid=True, badge=True, label_col=(255, 255, 255)):
+    """Generic tall snack tube (no logo): paperboard cylinder, foil lip, clear lid, chip badge."""
+    key = (w, h, col, label, lid, badge)
+    if key in _CAN:
+        return _CAN[key]
+    s = SS
+    eh = w * 0.22
+    im, d = _ss(w, h + eh)
+    W_, H_ = w * s, (h + eh) * s
+    e = eh * s
+    # body with cylinder shading (vertical strips)
+    for k in range(60):
+        x0 = W_ * k / 60
+        u = (k + 0.5) / 60
+        f = 0.62 + 0.5 * math.sin(math.pi * u) ** 0.7 + (0.18 if 0.22 < u < 0.3 else 0)
+        c = tuple(min(255, int(v * f)) for v in col)
+        d.rectangle([x0, e / 2, x0 + W_ / 60 + 1, H_ - e / 2], fill=c)
+    d.ellipse([0, H_ - e, W_ - 1, H_ - 1], fill=dk(col, 0.6))
+    for k in range(60):
+        x0 = W_ * k / 60
+        u = (k + 0.5) / 60
+        f = 0.62 + 0.5 * math.sin(math.pi * u) ** 0.7 + (0.18 if 0.22 < u < 0.3 else 0)
+        c = tuple(min(255, int(v * f)) for v in col)
+        yb = H_ - e / 2 + (e / 2) * math.sqrt(max(0, 1 - (2 * u - 1) ** 2))
+        d.rectangle([x0, H_ * 0.5, x0 + W_ / 60 + 1, yb], fill=c)
+    # foil lip + lid
+    d.ellipse([0, 0, W_ - 1, e], fill=(205, 210, 218), outline=(150, 155, 165), width=int(3 * s))
+    if lid:
+        d.ellipse([W_ * 0.04, e * 0.08, W_ * 0.96, e * 0.92], fill=(235, 238, 242), outline=(190, 195, 205), width=int(3 * s))
+        d.ellipse([W_ * 0.2, e * 0.25, W_ * 0.6, e * 0.55], fill=(255, 255, 255))
+    else:
+        d.ellipse([W_ * 0.06, e * 0.12, W_ * 0.94, e * 0.88], fill=dk(col, 0.35))
+    # white stripe band
+    d.rectangle([0, H_ * 0.13, W_, H_ * 0.16], fill=(255, 255, 255))
+    out = _down(im)
+    if badge:
+        bd = ImageDraw.Draw(out)
+        bx, by, br = w / 2, (h + eh) * 0.42, w * 0.36
+        bd.ellipse([bx - br, by - br * 0.8, bx + br, by + br * 0.8], fill=(255, 250, 235), outline=(250, 200, 60), width=max(3, int(w * 0.025)))
+        put(out, crisp_sp(int(w * 0.52), 10, 50, seed=2), bx, by)
+    if label:
+        f = font(int(w * 0.13))
+        lines = label.split('\n')
+        y = (h + eh) * 0.62
+        bd = ImageDraw.Draw(out)
+        for ln in lines:
+            sz = int(w * 0.13)
+            f = font(sz)
+            while f.getlength(ln) > w * 0.86 and sz > 8:
+                sz -= 2
+                f = font(sz)
+            bd.text((w / 2 - f.getlength(ln) / 2, y), ln, font=f, fill=label_col, stroke_width=max(2, sz // 10), stroke_fill=dk(col, 0.5))
+            y += sz * 1.15
+    _CAN[key] = out
+    return out
+
+def can_cut(img, cx, top, w=420, h=1000, n=14, t=0.0, drop_t0=None, per=0.12, col=CAN_RED):
+    """Cutaway tube showing chips stacked inside (edge-on saddles nest like spoons)."""
+    d = ImageDraw.Draw(img)
+    eh = w * 0.22
+    # back wall interior
+    d.rectangle([cx - w / 2, top + eh / 2, cx + w / 2, top + h], fill=dk(col, 0.45))
+    d.ellipse([cx - w / 2, top, cx + w / 2, top + eh], fill=(205, 210, 218))
+    d.ellipse([cx - w / 2 + 14, top + 8, cx + w / 2 - 14, top + eh - 8], fill=dk(col, 0.3))
+    chip = crisp_sp(int(w * 0.86), 0, 76, seed=1)
+    gap = w * 0.075
+    base = top + h - chip.height / 2 - 8
+    shown = n
+    for k in range(n):
+        y = base - k * gap
+        if drop_t0 is not None:
+            tk = drop_t0 + k * per
+            if t < tk:
+                break
+            u = clamp01((t - tk) / 0.18)
+            y = y - (1 - ease_out(u)) * 500
+        put(img, chip, cx, y)
+    d = ImageDraw.Draw(img)
+    # front cut edges (walls) + bottom lip
+    d.rectangle([cx - w / 2 - 6, top + eh / 2, cx - w / 2 + 18, top + h], fill=dk(col, 0.8))
+    d.rectangle([cx + w / 2 - 18, top + eh / 2, cx + w / 2 + 6, top + h], fill=dk(col, 0.7))
+    d.chord([cx - w / 2 - 6, top + h - eh / 2, cx + w / 2 + 6, top + h + eh / 2], 0, 180, fill=col)
+    d.line([(cx - w / 2 - 6, top + h), (cx + w / 2 + 6, top + h)], fill=dk(col, 0.6), width=6)
+
+def horse_saddle(w=360):
+    im, d = _ss(w, w * 0.75)
+    s = SS
+    W_, H_ = w * s, w * 0.75 * s
+    br, bd_ = (150, 90, 45), (105, 60, 30)
+    d.polygon([(W_ * 0.02, H_ * 0.18), (W_ * 0.22, H_ * 0.32), (W_ * 0.5, H_ * 0.38), (W_ * 0.78, H_ * 0.3), (W_ * 0.98, H_ * 0.08),
+               (W_ * 0.92, H_ * 0.48), (W_ * 0.5, H_ * 0.6), (W_ * 0.08, H_ * 0.52)], fill=br, outline=bd_)
+    d.rounded_rectangle([W_ * 0.03, H_ * 0.08, W_ * 0.12, H_ * 0.3], int(8 * s), fill=bd_)
+    d.polygon([(W_ * 0.3, H_ * 0.55), (W_ * 0.7, H_ * 0.55), (W_ * 0.66, H_ * 0.8), (W_ * 0.34, H_ * 0.8)], fill=bd_)
+    d.line([(W_ * 0.5, H_ * 0.6), (W_ * 0.5, H_ * 0.88)], fill=(90, 90, 95), width=int(6 * s))
+    d.rounded_rectangle([W_ * 0.42, H_ * 0.86, W_ * 0.58, H_ * 0.98], int(6 * s), outline=(190, 190, 200), width=int(6 * s))
+    d.line([(W_ * 0.15, H_ * 0.34), (W_ * 0.5, H_ * 0.44), (W_ * 0.85, H_ * 0.3)], fill=(200, 140, 80), width=int(5 * s))
+    return _down(im)
+
+def mesh_saddle(img, cx, cy, R, yaw, pitch=58, curve=0.42, hl=0.0, col_x=(50, 170, 80), col_y=(50, 120, 220), n=9):
+    """Wireframe hyperbolic paraboloid z = c(x^2 - y^2). hl 0..1 brightens the coloured curves."""
+    M = _rot(yaw, pitch)
+    d = ImageDraw.Draw(img)
+    us = np.linspace(-1, 1, 24)
+    def proj(x, y):
+        P = np.stack([x, y, curve * (x ** 2 - y ** 2)], 1) @ M.T
+        return [(cx + p[0] * R, cy + p[1] * R) for p in P]
+    for k, v in enumerate(np.linspace(-1, 1, n)):
+        mid = k == n // 2
+        pts = proj(us, np.full_like(us, v))
+        c = col_x if (mid and hl > 0) else (70, 70, 80)
+        d.line(pts, fill=c, width=14 if (mid and hl > 0) else 5, joint='curve')
+        pts = proj(np.full_like(us, v), us)
+        c = col_y if (mid and hl > 0) else (70, 70, 80)
+        d.line(pts, fill=c, width=14 if (mid and hl > 0) else 5, joint='curve')
+
+def bulb(img, cx, cy, t, t0, r=70):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2.2)
+    rr = r * u
+    d = ImageDraw.Draw(img)
+    for k in range(8):
+        a = k * math.pi / 4 + 0.2
+        L0, L1 = rr * 1.3, rr * (1.75 + 0.1 * math.sin(t * 10 + k))
+        d.line([(cx + math.cos(a) * L0, cy + math.sin(a) * L0), (cx + math.cos(a) * L1, cy + math.sin(a) * L1)], fill=(255, 210, 40), width=10)
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(255, 235, 90), outline=(220, 170, 30), width=6)
+    d.rounded_rectangle([cx - rr * 0.45, cy + rr * 0.8, cx + rr * 0.45, cy + rr * 1.35], 8, fill=(150, 155, 165))
+
+def stink(img, cx, cy, t, t0, n=3, col=(120, 170, 60)):
+    if t < t0:
+        return
+    u = clamp01((t - t0) / 0.4)
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        x0 = cx + (k - (n - 1) / 2) * 90
+        pts = [(x0 + 22 * math.sin(j * 0.9 + t * 6 + k), cy - j * 22 * u) for j in range(10)]
+        d.line(pts, fill=col, width=12, joint='curve')
+
+def potato_sp(w=420):
+    im, d = _ss(w, w * 0.7)
+    s = SS
+    W_, H_ = w * s, w * 0.7 * s
+    d.ellipse([W_ * 0.02, H_ * 0.05, W_ * 0.98, H_ * 0.95], fill=(196, 150, 95), outline=(150, 105, 60), width=int(5 * s))
+    d.ellipse([W_ * 0.15, H_ * 0.15, W_ * 0.55, H_ * 0.45], fill=(215, 172, 115))
+    for (x, y) in ((0.3, 0.6), (0.6, 0.35), (0.75, 0.65), (0.45, 0.3)):
+        d.ellipse([W_ * x - 6 * s, H_ * y - 4 * s, W_ * x + 6 * s, H_ * y + 4 * s], fill=(130, 90, 50))
+    return _down(im)
+
+def slice_sp(w=200, seed=0):
+    im, d = _ss(w, w * 0.8)
+    s = SS
+    W_, H_ = w * s, w * 0.8 * s
+    d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(160, 115, 65))
+    d.ellipse([W_ * 0.05, H_ * 0.06, W_ * 0.95, H_ * 0.94], fill=(250, 235, 185))
+    return _down(im)
+
+def dumbbell(w=300):
+    im, d = _ss(w, w * 0.45)
+    s = SS
+    W_, H_ = w * s, w * 0.45 * s
+    d.rounded_rectangle([W_ * 0.2, H_ * 0.4, W_ * 0.8, H_ * 0.6], int(6 * s), fill=(150, 155, 165))
+    for x in (0.02, 0.8):
+        d.rounded_rectangle([W_ * x, 0, W_ * (x + 0.18), H_ - 1], int(14 * s), fill=(55, 60, 70), outline=(30, 30, 35), width=int(4 * s))
+        d.rectangle([W_ * (x + 0.03), H_ * 0.1, W_ * (x + 0.06), H_ * 0.9], fill=(90, 95, 105))
+    return _down(im)
+
+def stamp_sp(w=180):
+    im, d = _ss(w, w * 1.3)
+    s = SS
+    W_, H_ = w * s, w * 1.3 * s
+    d.ellipse([W_ * 0.3, 0, W_ * 0.7, H_ * 0.3], fill=(150, 90, 50))
+    d.rectangle([W_ * 0.42, H_ * 0.2, W_ * 0.58, H_ * 0.62], fill=(130, 80, 45))
+    d.rounded_rectangle([0, H_ * 0.6, W_ - 1, H_ * 0.85], int(8 * s), fill=(60, 60, 70))
+    d.rectangle([W_ * 0.05, H_ * 0.85, W_ * 0.95, H_ - 1], fill=(200, 40, 45))
+    return _down(im)
+
+def mold_sp(w=260):
+    return crisp_sp(w, 0, 62, seed=9, col=(180, 186, 196), rim=True)
+
+# ---------------------------------------------------------------- plates
+def can_row(im, y, x0, x1, seed=0, w=120):
+    d = ImageDraw.Draw(im)
+    rng = np.random.RandomState(seed)
+    cols = [CAN_RED, (40, 150, 70), (60, 120, 210), (120, 70, 170), (240, 140, 40), (230, 190, 40), (40, 170, 190), (230, 90, 140)]
+    x = x0
+    while x < x1 - w * 0.7:
+        c = cols[rng.randint(len(cols))]
+        sp = can_sp(w, int(w * 2.4), c)
+        paste_at(im, sp, int(x), int(y - sp.height + 4))
+        x += w * 1.08
+    d = ImageDraw.Draw(im)
+    d.rectangle([x0 - 20, y, x1 + 20, y + 26], fill=(235, 235, 240))
+    d.rectangle([x0 - 20, y + 26, x1 + 20, y + 62], fill=(250, 215, 70))
+    for k in range(int((x1 - x0) / 150)):
+        xx = x0 + 30 + k * 150
+        d.rectangle([xx, y + 32, xx + 80, y + 56], fill=(255, 255, 255))
+        d.line([(xx + 10, y + 44), (xx + 60, y + 44)], fill=(60, 60, 70), width=6)
+
+@cached
+def can_aisle_plate():
+    """snack aisle with shelves of tall chip tubes (generic colours, no logos)."""
+    im = Image.new('RGBA', (PW, PH), (235, 238, 242))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 160], fill=(215, 220, 228))
+    for x in (120, 520, 920):
+        d.rounded_rectangle([x, 50, x + 260, 100], 10, fill=(255, 255, 245), outline=(200, 205, 210), width=4)
+    d.rectangle([0, 160, PW, 200], fill=(230, 70, 70))
+    d.rectangle([40, 230, PW - 40, 1700], fill=(205, 210, 218))
+    for x in range(40, PW - 40, 70):
+        for y in range(240, 1700, 70):
+            d.ellipse([x + 30, y + 30, x + 38, y + 38], fill=(185, 190, 200))
+    for k, y in enumerate((620, 980, 1340, 1680)):
+        can_row(im, y, 70, PW - 70, seed=21 + k, w=118)
+    d = ImageDraw.Draw(im)
+    d.rectangle([20, 230, 60, 1760], fill=(150, 155, 165))
+    d.rectangle([PW - 60, 230, PW - 20, 1760], fill=(150, 155, 165))
+    d.rectangle([0, 1760, PW, PH], fill=(225, 222, 215))
+    for k in range(-8, 10):
+        xb = CX + k * 150
+        d.line([(CX + (xb - CX) * 0.6, 1760), (CX + (xb - CX) * 1.8, PH)], fill=(195, 190, 182), width=4)
+    y, gap = 1760, 45
+    while y < PH:
+        d.line([(0, y), (PW, y)], fill=(195, 190, 182), width=4)
+        gap *= 1.3
+        y += gap
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    return finish_plate(im, 0.33, 91)
+
+@cached
+def lab_plate():
+    """1950s food lab: mint tile wall, window, shelves of flasks, chart, bench, checker floor."""
+    im = Image.new('RGBA', (PW, PH), (205, 232, 218))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1700, 64):
+        for x in range((y // 64) % 2 * -32, PW, 64):
+            d.rectangle([x + 2, y + 2, x + 62, y + 62], outline=(185, 214, 200), width=3)
+    # window
+    d.rectangle([80, 300, 520, 820], fill=(250, 250, 245))
+    d.rectangle([100, 320, 500, 800], fill=(150, 205, 240))
+    d.ellipse([340, 360, 440, 460], fill=(255, 240, 160))
+    d.polygon([(100, 800), (220, 620), (330, 760), (420, 660), (500, 800)], fill=(110, 170, 110))
+    d.line([(300, 320), (300, 800)], fill=(250, 250, 245), width=14)
+    d.line([(100, 560), (500, 560)], fill=(250, 250, 245), width=14)
+    # shelves with flasks
+    cols = [(240, 90, 120), (80, 170, 240), (250, 200, 60), (120, 200, 100), (180, 120, 230)]
+    for k, y in enumerate((420, 700)):
+        d.rectangle([680, y, 1220, y + 22], fill=(150, 105, 65))
+        for j in range(6):
+            x = 710 + j * 85
+            c = cols[(j + k * 2) % 5]
+            if (j + k) % 2:
+                d.polygon([(x + 20, y - 110), (x + 40, y - 110), (x + 40, y - 70), (x + 62, y), (x - 2, y), (x + 20, y - 70)], fill=(235, 245, 250), outline=(150, 170, 180))
+                d.polygon([(x + 8, y - 30), (x + 52, y - 30), (x + 62, y), (x - 2, y)], fill=c)
+            else:
+                d.rounded_rectangle([x, y - 120, x + 50, y], 10, fill=(235, 245, 250), outline=(150, 170, 180), width=3)
+                d.rectangle([x + 4, y - 60, x + 46, y - 4], fill=c)
+    # chart of chip shapes on the wall
+    d.rectangle([720, 860, 1180, 1160], fill=(255, 252, 240), outline=(170, 160, 140), width=6)
+    for j in range(3):
+        for i in range(4):
+            sp = crisp_sp(80, 30 * i, 20 + 20 * j, seed=i + j)
+            paste_at(im, sp, 750 + i * 105, 885 + j * 90)
+    d = ImageDraw.Draw(im)
+    # bench (back counter)
+    d.rectangle([0, 1180, PW, 1230], fill=(60, 70, 80))
+    d.rectangle([0, 1230, PW, 1700], fill=(225, 230, 228))
+    for x in range(0, PW, 216):
+        d.rectangle([x + 10, 1250, x + 206, 1680], outline=(190, 196, 194), width=5)
+        d.rounded_rectangle([x + 90, 1440, x + 126, 1460], 6, fill=(150, 155, 160))
+    for j, x in enumerate((140, 330, 1000)):
+        d.rounded_rectangle([x, 1060, x + 70, 1180], 12, fill=(235, 245, 250), outline=(150, 170, 180), width=3)
+        d.rectangle([x + 5, 1120, x + 65, 1175], fill=cols[j])
+    # checker floor
+    d.rectangle([0, 1700, PW, PH], fill=(240, 240, 235))
+    sz = 110
+    for r in range(0, 8):
+        for c in range(-6, 18):
+            if (r + c) % 2:
+                y0 = 1700 + r * sz * (0.6 + r * 0.12)
+                y1 = 1700 + (r + 1) * sz * (0.6 + (r + 1) * 0.12)
+                x0a = CX + (c * sz - CX) * (1 + r * 0.15)
+                x1a = CX + ((c + 1) * sz - CX) * (1 + r * 0.15)
+                x0b = CX + (c * sz - CX) * (1 + (r + 1) * 0.15)
+                x1b = CX + ((c + 1) * sz - CX) * (1 + (r + 1) * 0.15)
+                d.polygon([(x0a, y0), (x1a, y0), (x1b, y1), (x0b, y1)], fill=(60, 70, 90))
+    return finish_plate(im, 0.35, 92)
+
+# ---------------------------------------------------------------- people
+PGIRL = dict(PRESETS['girl'], top=(240, 70, 80))
+PCOOL = dict(PRESETS['boy'], skin='medium', hair='messy', hair_color=(30, 25, 20), top=(60, 170, 220), hat=None)
+MOM50 = dict(PRESETS['woman'], skin='light', hair='bun', hair_color=(150, 90, 50), top=(90, 170, 190), apron=(250, 240, 230), dress=True)
+CHEMIST = dict(PRESETS['scientist'], skin='tan', hair='side', hair_color=(60, 45, 35))
+TEACHER = dict(PRESETS['woman'], skin='dark', hair='curly', hair_color=(30, 22, 18), top=(240, 170, 60), dress=False, bottom=(60, 60, 90), glasses=True)
+FWORKER = dict(PRESETS['worker'], skin='light', top=(245, 245, 245), hat='cap', hat_color=(200, 40, 45), apron=(90, 140, 200))
+REGUL = dict(PRESETS['boss'], skin='medium', hair='short', hair_color=(90, 90, 95), top=(85, 90, 100), tie=(40, 60, 120), glasses=True, mustache=True)
+
+# ================================================================ PRINGLES scenes
+def sprite_tip(sp):
+    A = np.asarray(sp.getchannel('A')) > 128
+    cols = np.where(A.any(0))[0]
+    x = cols[-1] - 3
+    ys = np.where(A[:, x])[0]
+    return x - sp.width / 2, ys.mean() - sp.height / 2
+
+def hero_chip(img, t, cx=640, cy=1110, w=1180, rot=12, spin=0.0):
+    """big hero chip; returns the screen position of its raised right tip (the saddle curve)."""
+    yaw = 8 + 6 * math.sin(t * 1.3) + spin
+    sp = crisp_sp(w, round(yaw), 52, seed=4)
+    r = rot + 2 * math.sin(t * 1.7)
+    y = cy + 10 * math.sin(t * 2.2)
+    put(img, sp, cx, y, 1.0, r)
+    dx, dy = sprite_tip(sp)
+    a = math.radians(r)
+    return cx + dx * math.cos(a) + dy * math.sin(a), y - dx * math.sin(a) + dy * math.cos(a)
+
+# 0  Why are Pringles shaped like a saddle?
+class Q0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'shaped') - 0.05, 'pop', 0.4), (wx(self, 'like') - 0.06, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, 640, 1180)]
+    def plate(self):
+        return can_aisle_plate()
+    def dyn(self, img, t):
+        sa = wx(self, 'like') - 0.06
+        tx, ty = hero_chip(img, t)
+        # ring on the raised tip (the curve)
+        ring(img, tx - 90, ty + 20, 170, t, -0.4)
+        arrow(img, tx - 380, ty + 330, tx - 200, ty + 140, t, -0.3)
+        P(img, PGIRL, 1050, 2260, t, 'think' if t < sa else 'shocked', arm_l=140 + 6 * math.sin(t * 7), arm_r=25 if t < sa else 160,
+          scale=1.0, look_dir=-1)
+        if t >= sa:
+            u = ease_back(clamp01((t - sa) / 0.3), 2.2)
+            put(img, horse_saddle(460), 270, 1720, 0.4 + 0.6 * u, -6)
+
+# 1  Nope, it's not just to look cool.
+class Q1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'just') - 0.05, 'chime', 0.3), (wx(self, 'look') - 0.05, 'buzzer', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, 640, 1250), (wx(self, 'look') - 0.05, 1.2, 1.25, 640, 1180)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        co = wx(self, 'look') - 0.05
+        a = P(img, PCOOL, 700, 2160, t, 'happy' if t < co else 'nervous', arm_l=120, arm_r=20, scale=1.05, bob=0.6)
+        hx, hy = a['head']
+        sunglasses(img, hx, hy - 10, 190)
+        rx, ry = a['hand_l']
+        put(img, crisp_sp(360, round(20 + 15 * math.sin(t * 3)), 50, seed=3), rx - 40, ry - 110, 1.0, -15)
+        if t < co:
+            for k in range(3):
+                sparkle(img, rx - 160 + k * 60, ry - 300 + k * 60, 34, t + k)
+        red_x(img, hx, hy + 10, t, co, 200)
+
+# 2  In the 1950s, people complained their bagged chips showed up broken and stale.
+class Q2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'complained') - 0.05, 'buzzer', 0.25), (wx(self, 'bagged') - 0.05, 'rustle', 0.45),
+                (wx(self, 'broken') - 0.05, 'crack', 0.5), (wx(self, 'and') - 0.1, 'bloop', 0.3)]
+    def shots(self):
+        br = wx(self, 'broken') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1200), (wx(self, 'bagged') - 0.05, 1.12, 1.16, 760, 1300), (br, 1.2, 1.24, 820, 1300)]
+    def plate(self):
+        return kitchen_plate()
+    def dyn(self, img, t):
+        cp = wx(self, 'complained') - 0.05
+        bg = wx(self, 'bagged') - 0.05
+        br = wx(self, 'broken') - 0.05
+        st = wx(self, 'and') - 0.1
+        expr = 'happy' if t < cp else ('angry' if t < br else ('shocked' if t < st else 'sad'))
+        a = P(img, MOM50, 400, 2200, t, expr, talk=talk_frame(t) and cp <= t < bg + 0.6, arm_l=20, arm_r=150, scale=1.0, look_dir=1)
+        # small table with a bowl on the right
+        d = ImageDraw.Draw(img)
+        d.rectangle([760, 1720, 1240, 1760], fill=(205, 160, 110))
+        d.rectangle([760, 1760, 1240, 1800], fill=(160, 110, 70))
+        for x in (790, 1190):
+            d.rectangle([x, 1800, x + 24, 2120], fill=(140, 95, 60))
+        d.chord([840, 1600, 1160, 1730], 0, 180, fill=(250, 250, 245), outline=(190, 190, 200), width=6)
+        # she holds the bag up and tips it: broken pieces pour into the bowl
+        hx, hy = a['hand_r']
+        tip = ease_in_out(clamp01((t - bg) / 0.5)) if t >= bg else 0.0
+        put(img, bag_sp(340, (60, 130, 210), None, False, seed=2), hx + 170 + 100 * tip, hy - 120 + 40 * tip, 1.0, -tip * 110)
+        if t >= bg + 0.3:
+            for k in range(10):
+                tk = bg + 0.35 + k * 0.12
+                if t < tk:
+                    continue
+                u = clamp01((t - tk) / 0.45)
+                x = hx + 330 + ((k * 53) % 160) + 120 * u
+                y = hy - 60 + (1680 - hy + 60) * u * u - (k % 3) * 18 * (u >= 1)
+                sp = crisp_sp(150, k * 37, 40, seed=k, wedge=((k * 71) % 360, (k * 71) % 360 + 100 + (k % 3) * 40))
+                put(img, sp, x, y, 1.0, k * 33 + 200 * (1 - u))
+        stink(img, hx + 300, hy - 160, t, st)
+
+# 3  So a chemist at Procter and Gamble tried a wild idea: chips stacked in a tube.
+class Q3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'chemist') - 0.05, 'pop', 0.35), (wx(self, 'idea') - 0.05, 'ding', 0.45),
+                (wx(self, 'stacked') - 0.05, 'rattle', 0.35), (wx(self, 'in') - 0.08, 'thud', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, 600, 1250), (wx(self, 'chips') - 0.05, 1.1, 1.16, 760, 1150)]
+    def plate(self):
+        return lab_plate()
+    def dyn(self, img, t):
+        idd = wx(self, 'idea') - 0.05
+        ch = wx(self, 'chips') - 0.05
+        tu = wx(self, 'in') - 0.08
+        a = P(img, CHEMIST, 380, 2170, t, 'think' if t < idd else ('happy' if t < tu else 'proud'), talk=talk_frame(t) and t < ch,
+              arm_l=20, arm_r=40 if t < idd else 150, scale=1.0, look_dir=1)
+        hx, hy = a['head']
+        bulb(img, hx + 40, hy - 260, t, idd)
+        if t < idd + 0.25:
+            # the old way: a bag full of broken bits on the bench
+            put(img, bag_sp(320, (60, 130, 210), None, False, seed=2), 930, 900, 1.0, -8)
+            for k in range(5):
+                put(img, crisp_sp(130, k * 50, 40, seed=k, wedge=(k * 60, k * 60 + 130)), 820 + k * 60, 1130 - (k % 2) * 20, 1.0, k * 40)
+            if t >= idd - 0.6:
+                red_x(img, 930, 950, t, idd - 0.6, 150)
+        else:
+            u = ease_back(clamp01((t - idd - 0.25) / 0.3), 2)
+            if u < 1:
+                put(img, can_sp(380, 900, lid=False, badge=False), 930, 1030, 0.3 + 0.7 * u)
+            else:
+                can_cut(img, 930, 560, 380, 900, n=11, t=t, drop_t0=ch, per=0.1)
+        if t >= tu:
+            ring(img, 930, 1010, 330, t, tu, col=(250, 200, 40))
+
+# 4  But to stack, every chip had to be the exact same shape.
+class Q4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'stack') - 0.05, 'crack', 0.4), (wx(self, 'every') + 0.3, 'buzzer', 0.3),
+                (wx(self, 'exact') - 0.05, 'rattle', 0.3), (wx(self, 'same') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1150), (wx(self, 'exact') - 0.05, 1.1, 1.14, CX, 1120)]
+    def plate(self):
+        return lab_plate()
+    def dyn(self, img, t):
+        sk = wx(self, 'stack') - 0.05
+        fl = wx(self, 'every') + 0.3
+        ex = wx(self, 'exact') - 0.05
+        sm = wx(self, 'same') - 0.05
+        panel(img, 70, 560, 1226, 1330, (255, 252, 242))
+        d = ImageDraw.Draw(img)
+        d.line([(110, 1240), (590, 1240)], fill=(120, 110, 100), width=10)
+        d.line([(706, 1240), (1186, 1240)], fill=(120, 110, 100), width=10)
+        # left: random shapes wobble, then topple
+        fall = ease_in_out(clamp01((t - fl) / 0.5)) if t >= fl else 0.0
+        for k in range(6):
+            y = 1190 - k * 80
+            wob = (6 + k * 3) * math.sin(t * 7 + k) * (1 - fall)
+            sp = crisp_sp(170 + (k * 37) % 90, (k * 67) % 180, 30 + (k * 23) % 50, seed=k, wedge=None if k % 2 else ((k * 50) % 360, (k * 50) % 360 + 250))
+            x = 340 + (k % 3 - 1) * 30 + fall * (60 + k * 45)
+            yy = y + fall * (k * 75)
+            put(img, sp, x, min(yy, 1200), 1.0, wob + fall * (40 + k * 25))
+        red_x(img, 340, 900, t, fl + 0.1, 140)
+        # right: identical saddles nest into a tidy stack
+        if t >= ex - 0.2:
+            chip = crisp_sp(300, 0, 74, seed=1)
+            for k in range(9):
+                tk = ex - 0.2 + k * 0.07
+                if t < tk:
+                    break
+                u = ease_out(clamp01((t - tk) / 0.15))
+                put(img, chip, 946, 1195 - k * 40 - (1 - u) * 300)
+        check_mark(img, 946, 700, t, sm, 90)
+        P(img, PGIRL, 648, 2260, t, 'think' if t < sm else 'happy', arm_l=30 if t < sm else 150, arm_r=30 if t < sm else 150, scale=0.85, bob=0.5)
+
+# 5  That curve is a hyperbolic paraboloid, and it makes a thin chip way stronger.
+class Q5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'curve') - 0.05, 'pop', 0.35), (wx(self, 'hyperbolic') - 0.05, 'riser', 0.3),
+                (wx(self, 'thin') - 0.05, 'swipe', 0.25), (wx(self, 'way') - 0.12, 'thud', 0.5)]
+    def shots(self):
+        th = wx(self, 'thin') - 0.05
+        return [(0.0, 1.0, 1.06, CX, 1100), (th, 1.08, 1.12, 700, 1150)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        hy_ = wx(self, 'hyperbolic') - 0.05
+        th = wx(self, 'thin') - 0.05
+        so = wx(self, 'way') - 0.12
+        hl = 1.0 if t >= hy_ else 0.0
+        if t < th:
+            mesh_saddle(img, 660, 760, 330, 20 + t * 14, 58, 0.42, hl)
+            if t >= hy_:
+                arrow(img, 1060, 780, 1060, 560, t, hy_ + 0.2, col=(50, 170, 80))
+                arrow(img, 660, 1000, 660, 1110, t, hy_ + 0.5, col=(50, 120, 220))
+        a = P(img, TEACHER, 300, 2240, t, 'happy' if t < so else 'proud', talk=talk_frame(t) and t < th, arm_l=20,
+              arm_r=135 if t < so else 170, scale=0.95, look_dir=1)
+        if t >= th:
+            # real thin chip on the desk; a weight lands on it and it holds
+            put(img, crisp_sp(640, 0, 74, seed=4), 680, 960)
+            if t >= so - 0.25:
+                u = ease_out(clamp01((t - so + 0.25) / 0.25))
+                sq = 1.0 if u < 1 else 1 + 0.04 * math.sin((t - so) * 30) * max(0, 1 - (t - so) * 3)
+                put(img, dumbbell(300), 680, 870 - (1 - u) * 450, sq)
+            check_mark(img, 1060, 640, t, so + 0.25, 85)
+
+# 6  Here's the twist: Pringles aren't sliced potatoes.
+class Q6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'twist') - 0.05, 'riser', 0.35), (wx(self, 'sliced') - 0.25, 'tick', 0.4),
+                (wx(self, "aren't") - 0.05, 'scratch', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, CX, 1200), (wx(self, "aren't") - 0.05, 1.15, 1.2, 600, 1200)]
+    def plate(self):
+        return counter_plate(0)
+    def dyn(self, img, t):
+        ar = wx(self, "aren't") - 0.05
+        cutting_board(img, 560, 1080, 900, 420)
+        put(img, potato_sp(380), 440, 1050)
+        # knife chops, slices pile up
+        n = int(clamp01(t / 1.6) * 6)
+        for k in range(n):
+            put(img, slice_sp(150), 700 + k * 34, 1110 - k * 8, 1.0, -10 + k * 4)
+        kx = 610 + 10 * math.sin(t * 14)
+        ky = 930 + 40 * abs(math.sin(t * 7))
+        put(img, knife(480), kx + 120, ky, 1.0, -60)
+        red_x(img, 680, 1070, t, ar, 220)
+        P(img, PGIRL, 990, 2230, t, 'think' if t < ar else 'shocked', arm_l=60 if t < ar else 160, arm_r=20 if t < ar else 160,
+          scale=0.95, look_dir=-1)
+
+# 7  They're dough made from dried potato flakes, pressed onto curved molds and fried.
+class Q7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'dough') - 0.05, 'bloop', 0.4), (wx(self, 'flakes') - 0.05, 'rustle', 0.4),
+                (wx(self, 'pressed') - 0.05, 'thud', 0.45), (wx(self, 'molds') - 0.05, 'pop', 0.35), (wx(self, 'and') - 0.08, 'sizzle', 0.55)]
+    def shots(self):
+        pr = wx(self, 'pressed') - 0.05
+        fr = wx(self, 'and') - 0.08
+        return [(0.0, 1.0, 1.05, CX, 1100), (pr, 1.08, 1.12, CX, 1050), (fr, 1.12, 1.18, 700, 1080)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        pr = wx(self, 'pressed') - 0.05
+        fr = wx(self, 'and') - 0.08
+        d = ImageDraw.Draw(img)
+        if t < pr:
+            # hopper drops flakes into a dough sheet that rolls along a belt
+            d.polygon([(760, 420), (1100, 420), (980, 640), (880, 640)], fill=(170, 176, 186), outline=(110, 115, 125))
+            d.rectangle([880, 640, 980, 680], fill=(140, 146, 156))
+            for k in range(22):
+                ph = (t * 1.6 + k / 22) % 1
+                x = 905 + ((k * 37) % 50) + 10 * math.sin(k)
+                y = 680 + ph * 300
+                d.ellipse([x - 9, y - 6, x + 9, y + 6], fill=(245, 225, 170))
+            conveyor(img, 1040, t, 200)
+            d = ImageDraw.Draw(img)
+            d.rectangle([0, 990, PW, 1042], fill=(238, 215, 160))
+            for k in range(8):
+                x = (k * 170 + t * 200) % (PW + 170) - 85
+                if x < 900:
+                    d.ellipse([x - 70, 998, x + 70, 1034], outline=(200, 160, 100), width=5)
+            rl = ImageDraw.Draw(img)
+            rl.ellipse([560, 880, 760, 990], fill=(200, 205, 212), outline=(120, 125, 135), width=6)
+        elif t < fr:
+            conveyor(img, 1040, t, 0)
+            for k in range(4):
+                x = 230 + k * 280
+                put(img, mold_sp(250), x, 990)
+                u = clamp01((t - pr - k * 0.12) / 0.25)
+                put(img, crisp_sp(250, 0, 62, seed=k), x, 960 - (1 - ease_out(u)) * 250)
+            # press plate comes down
+            u = abs(math.sin((t - pr) * 4))
+            d = ImageDraw.Draw(img)
+            d.rectangle([90, 700 + 140 * u, 1210, 750 + 140 * u], fill=(120, 125, 135))
+            d.rectangle([620, 440, 680, 700 + 140 * u], fill=(150, 155, 165))
+        else:
+            # fryer
+            d.rectangle([180, 880, 1120, 1180], fill=(170, 176, 186), outline=(110, 115, 125), width=8)
+            d.rectangle([210, 910, 1090, 1030], fill=(220, 160, 50))
+            for k in range(26):
+                ph = (t * 2.5 + k * 0.37) % 1
+                x = 230 + (k * 97) % 840
+                r = 6 + 12 * ph
+                d.ellipse([x - r, 940 - r + (k % 3) * 25, x + r, 940 + r + (k % 3) * 25], outline=(255, 240, 180), width=4)
+            for k in range(4):
+                put(img, crisp_sp(220, 0, 62, seed=k), 320 + k * 220, 930 + 6 * math.sin(t * 9 + k))
+            steam(img, 650, 840, t, 4)
+        P(img, FWORKER, 1030, 2200, t, 'happy' if t < fr else 'proud', talk=False, arm_l=110 + 10 * math.sin(t * 5), arm_r=20,
+          scale=0.9, look_dir=-1)
+
+# 8  So in 1975, regulators said they couldn't just be called potato chips.
+class Q8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '1975') - 0.05, 'pop', 0.4), (wx(self, 'regulators') - 0.05, 'riser', 0.3),
+                (wx(self, "couldn't") - 0.05, 'thud', 0.55), (wx(self, 'called') - 0.05, 'buzzer', 0.35)]
+    def shots(self):
+        cn = wx(self, "couldn't") - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1150), (wx(self, 'regulators') - 0.05, 1.08, 1.12, 620, 1100), (cn, 1.15, 1.2, 700, 1100)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        yr = wx(self, '1975') - 0.05
+        rg = wx(self, 'regulators') - 0.05
+        cn = wx(self, "couldn't") - 0.05
+        ca = wx(self, 'called') - 0.05
+        if t >= yr:
+            u = ease_back(clamp01((t - yr) / 0.3), 2)
+            put(img, calendar(260, 'YEAR', '1975'), 400, 720, 0.5 + 0.5 * u, -5)
+        a = P(img, REGUL, 400, 2220, t, 'smile' if t < rg else ('angry' if t < ca else 'proud'), talk=talk_frame(t) and rg <= t < ca,
+              arm_l=20, arm_r=120 if t >= rg else 40, scale=1.0, look_dir=1)
+        pedestal(img, 880, 1330, 360, 1000)
+        put(img, can_sp(200, 480, label='POTATO\nCHIPS'), 880, 1330 - 262)
+        # regulator's stamp hovers, then slams onto the can's label
+        if t >= rg:
+            yy = 920 if t >= cn else 660 - 50 * math.sin((t - rg) * 6)
+            if t < ca:
+                put(img, stamp_sp(170), 880, yy)
+        red_x(img, 880, 1080, t, ca, 150)
+
+# 9  They became potato crisps, and every single one is molded into a saddle.
+class Q9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'crisps') - 0.05, 'ding', 0.4), (wx(self, 'every') - 0.05, 'pop', 0.35),
+                (wx(self, 'molded') - 0.05, 'whoosh' if False else 'riser', 0.3), (wx(self, 'into') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        mo = wx(self, 'molded') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1150), (mo, 1.0, 1.08, 640, 1180)]
+    def plate(self):
+        return can_aisle_plate()
+    def dyn(self, img, t):
+        cr = wx(self, 'crisps') - 0.05
+        ev = wx(self, 'every') - 0.05
+        mo = wx(self, 'molded') - 0.05
+        if t < mo:
+            put(img, can_sp(280, 700, label='POTATO\nCRISPS' if t >= cr else None), 420, 1010)
+            if t >= cr:
+                sparkle(img, 600, 700, 50, t)
+            # chips pop out of the open tube
+            if t >= ev:
+                for k in range(4):
+                    tk = ev + k * 0.15
+                    if t < tk:
+                        continue
+                    u = clamp01((t - tk) / 0.5)
+                    put(img, crisp_sp(200, k * 30, 50, seed=k), 420 + (k - 1.5) * 130 * u, 640 - 260 * math.sin(u * math.pi * 0.8), 1.0, k * 20)
+            P(img, PGIRL, 980, 2230, t, 'happy', talk=False, arm_l=120, arm_r=30, scale=1.0, look_dir=-1)
+        else:
+            tx, ty = hero_chip(img, t)
+            ring(img, tx - 90, ty + 20, 170, t, mo + 0.45)
+            P(img, PGIRL, 1050, 2260, t, 'proud', arm_l=140, arm_r=160, scale=1.0, look_dir=-1)
+
+SCENES = [Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9]

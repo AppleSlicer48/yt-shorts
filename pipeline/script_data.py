@@ -1,30 +1,31 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why are Takis rolled? (2026-12-02)
-# Sources: Wikipedia "Takis": made by Barcel (Grupo Bimbo), Mexico; "The shape of Takis is fashioned after the taquito";
-#            first sold in Mexico in 1999 as "Taquis" (cites USPTO Taquis registration + bag specimen), renamed Takis;
-#            Fuego = hot chili pepper and lime, introduced 2006, purple packaging, most popular / best-selling flavor.
-#          Sporked "What Are Takis?" (2023): rolled tortilla chips "designed to imitate taquitos"; Fuego most popular, purple bag.
-#          Sporked "Who Invented Takis?" (2024): Barcel, Mexico, around 1999; look like mini taquitos.
-#          SnackHistory "Takis": 1999 Mexico, came out as Taquis; taquito-style small rolled tortilla; Fuego 2006 purple, best-selling.
-#          Wikipedia "Taquito" / Dictionary.com "taquito": small tortilla rolled around a filling and fried crisp.
-# Cut (unverified): who invented them, crunch/seasoning reasons for the roll, exact US launch year.
-TITLE = "Why Are Takis Rolled Up? 🌶️"
-HOOK_TEXT = "WHY ARE THEY\nROLLED?!"
+# Topic: Why are Pringles shaped like a saddle? (2026-12-03)
+# Sources: Wikipedia "Pringles": P&G assigned chemist Fredric Baur (1956) to make a new chip answering customer complaints
+#            about broken, greasy, stale chips and air in bags; Baur designed saddle-shaped fried-dough chips and a tubular can;
+#            shape is "mathematically known as a hyperbolic paraboloid"; made from dried potatoes, starches, flours;
+#            ~42% potato; 1975 FDA ruling: "chip" only in "potato chips made from dried potatoes" -> Pringles used "potato crisps".
+#          Mashed "The real reason Pringles aren't actually potato chips": designed to fix chips breaking at the bottom of the bag;
+#            potato flakes + rice/wheat/corn dough rolled thin, cut, formed on a mold, fried; 1975 FDA ruling -> "potato crisps".
+#          Interesting Engineering "Geometry of Pringles": hyperbolic paraboloid keeps the thin chip strong, stops bottom chips
+#            cracking under the stack, easy stacking; slurry of rice/wheat/corn/potato flakes pressed onto molds, fried seconds.
+# Cut (legend / disputed): name origin (Pringle Drive / phone book), Gene Wolfe machine credit, Baur's burial (dark).
+TITLE = "Why Pringles Are Shaped Like a Saddle 🥔"
+HOOK_TEXT = "WHY THE\nSADDLE SHAPE?!"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why are Takis rolled up?"),
-    ws("It's not just to look cool."),
-    ws("They're copying a famous Mexican food called a taquito."),
-    ws("A taquito is a small tortilla, rolled tight around a filling, and fried crispy."),
-    ws("In") + [W("1999,", "nineteen ninety-nine,")] + ws("the Mexican snack company Barcel made a chip shaped just like one."),
-    ws("Basically a tiny taquito, just without the filling inside."),
-    ws("Here's the twist: early bags weren't even spelled Takis."),
-    ws("They said Taquis, with a") + [W("Q-U,", "Q-U,")] + ws("just like taquito."),
-    ws("Then in") + [W("2006", "two thousand six")] + ws("came Fuego, the chili and lime one in the purple bag, and it became the top seller."),
-    ws("So every Taki is a mini taquito, and that's why Takis are rolled up."),
+    ws("Why are Pringles shaped like a saddle?"),
+    ws("Nope, it's not just to look cool."),
+    ws("In the") + [W("1950s,", "nineteen fifties,")] + ws("people complained their bagged chips showed up broken and stale."),
+    ws("So a chemist at Procter and Gamble tried a wild idea: chips stacked in a tube."),
+    ws("But to stack, every chip had to be the exact same shape."),
+    ws("That curve is a hyperbolic paraboloid, and it makes a thin chip way stronger."),
+    ws("Here's the twist: Pringles aren't sliced potatoes."),
+    ws("They're dough made from dried potato flakes, pressed onto curved molds and fried."),
+    ws("So in") + [W("1975,", "nineteen seventy-five,")] + ws("regulators said they couldn't just be called potato chips."),
+    ws("They became potato crisps, and every single one is molded into a saddle."),
 ]

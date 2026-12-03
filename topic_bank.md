@@ -20,7 +20,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why do plastic chairs have a hole in the middle (746K, 8.7x, Craze Capsule) - done 2026-11-30
 - [x] Why the McFlurry spoon is hollow / shaped weird (306K, 38x, Bugs Boom) - done 2026-12-01 (told in past tense: US retired the hollow spoon in Oct 2023)
 - [x] Why are Takis rolled (206K, 4x, BiteBattle) - done 2026-12-02
-- [ ] How Pringles were invented / why they're shaped like a saddle (3.9M, The Outliners)
+- [x] How Pringles were invented / why they're shaped like a saddle (3.9M, The Outliners) - done 2026-12-03 (name-origin legend and Baur burial left out)
 - [ ] Why pen caps have a tiny hole (122K, 12x, Told You So Toons)
 - [ ] Why school buses are yellow (2.5M, 81x, Pilotah: "Why is the school bus the perfect vehicle")
 - [ ] Why everything is a rectangle (1.7M, JuzKun)
