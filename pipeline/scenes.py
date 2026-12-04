@@ -1,4 +1,4 @@
-"""Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -5599,4 +5599,397 @@ class Q9(Sc):
             ring(img, tx - 90, ty + 20, 170, t, mo + 0.45)
             P(img, PGIRL, 1050, 2260, t, 'proud', arm_l=140, arm_r=160, scale=1.0, look_dir=-1)
 
-SCENES = [Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9]
+# ================================================================ PEN CAP props (generic stand-ins, no logos)
+CAPB = (40, 95, 205)
+INKB = (30, 60, 170)
+
+_CAPS = {}
+def cap_sp(w=300, h=900, col=CAPB, hole=True, clip=True, bite=0.0):
+    """generic ballpoint pen cap, 3/4 view from slightly above: top ellipse (with the tiny hole), tapered body, side clip."""
+    key = (w, h, col, hole, clip, round(bite, 2))
+    if key in _CAPS:
+        return _CAPS[key]
+    s = SS
+    eh = w * 0.34
+    pad = w * 0.3
+    im, d = _ss(w + pad * 2, h + eh)
+    W_, e = w * s, eh * s
+    x0 = pad * s
+    H_ = (h + eh) * s
+    n = 50
+    wt = 0.8
+    xl = x0 + W_ * (1 - wt) / 2
+    for k in range(n):
+        u = (k + 0.5) / n
+        f = 0.55 + 0.6 * math.sin(math.pi * u) ** 0.8 + (0.22 if 0.24 < u < 0.33 else 0)
+        c = tuple(min(255, int(v * f)) for v in col)
+        xt = xl + W_ * wt * k / n
+        xb = x0 + W_ * k / n
+        d.polygon([(xt, e * wt / 2), (xt + W_ * wt / n + 1, e * wt / 2), (xb + W_ / n + 1, H_ - e / 2), (xb, H_ - e / 2)], fill=c)
+    d.ellipse([x0, H_ - e, x0 + W_, H_ - 1], fill=dk(col, 0.5))
+    d.ellipse([x0 + W_ * 0.14, H_ - e * 0.78, x0 + W_ * 0.86, H_ - e * 0.22], fill=(20, 22, 30))
+    if bite > 0:
+        for k in range(4):
+            bx = x0 + W_ * (0.15 + k * 0.22)
+            d.ellipse([bx - W_ * 0.07, H_ - e * 0.9 - W_ * 0.05 * bite, bx + W_ * 0.07, H_ - e * 0.4], fill=dk(col, 0.4))
+    d.ellipse([xl, 0, xl + W_ * wt, e * wt], fill=lt(col, 0.25), outline=dk(col, 0.7), width=int(3 * s))
+    d.ellipse([xl + W_ * 0.08, e * 0.1, xl + W_ * 0.42, e * 0.4], fill=lt(col, 0.45))
+    if hole:
+        hw, hh = W_ * 0.27, e * 0.42
+        cx_, cy_ = x0 + W_ / 2, e * wt / 2
+        d.ellipse([cx_ - hw / 2, cy_ - hh / 2, cx_ + hw / 2, cy_ + hh / 2], fill=(12, 14, 22), outline=dk(col, 0.55), width=int(3 * s))
+    if clip:
+        cx0 = xl + W_ * wt * 0.84
+        d.rounded_rectangle([cx0, e * 0.25, cx0 + W_ * 0.2, e * 0.8], int(W_ * 0.05), fill=dk(col, 0.85))
+        d.rounded_rectangle([cx0 + W_ * 0.06, e * 0.5, cx0 + W_ * 0.22, H_ * 0.62], int(W_ * 0.08), fill=lt(col, 0.1), outline=dk(col, 0.6), width=int(3 * s))
+        d.ellipse([cx0 + W_ * 0.02, H_ * 0.58, cx0 + W_ * 0.27, H_ * 0.66], fill=lt(col, 0.15), outline=dk(col, 0.6), width=int(3 * s))
+        d.line([(cx0 + W_ * 0.11, e * 0.7), (cx0 + W_ * 0.11, H_ * 0.56)], fill=lt(col, 0.45), width=int(5 * s))
+    out = _down(im)
+    _CAPS[key] = out
+    return out
+
+def cap_hole_xy(cx, cy, w, h, scale=1.0):
+    """screen position of the cap's top hole when cap_sp(w, h) is put() centered at (cx, cy)"""
+    eh = w * 0.34
+    return cx, cy + (eh * 0.4 - (h + eh) / 2) * scale
+
+_PENS = {}
+def pen_sp(L=1000, th=110, side_hole=True, ink=0.8, capped=False, col=CAPB):
+    """generic clear stick pen, horizontal, writing tip on the LEFT; clear barrel shows the ink tube."""
+    key = (L, th, side_hole, round(ink, 2), capped, col)
+    if key in _PENS:
+        return _PENS[key]
+    s = SS
+    im, d = _ss(L, th * 1.6)
+    Ls, T = L * s, th * s
+    cy = T * 0.8
+    tipL = Ls * 0.13
+    bx0, bx1 = tipL, Ls - Ls * 0.04
+    # ink tube inside (behind the clear barrel)
+    d.rectangle([tipL * 0.6, cy - T * 0.09, bx1 - Ls * 0.02, cy + T * 0.09], fill=(235, 238, 245))
+    d.rectangle([tipL * 0.6, cy - T * 0.09, tipL * 0.6 + (bx1 - tipL * 0.6) * ink, cy + T * 0.09], fill=INKB)
+    # clear barrel: translucent with highlights
+    bar = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bar)
+    hx = [(bx0, cy - T * 0.5), (bx1, cy - T * 0.5), (bx1, cy + T * 0.5), (bx0, cy + T * 0.5)]
+    bd.polygon(hx, fill=(200, 225, 245, 95), outline=(150, 175, 200, 255))
+    bd.line([(bx0, cy - T * 0.22), (bx1, cy - T * 0.22)], fill=(255, 255, 255, 170), width=int(8 * s))
+    bd.line([(bx0, cy + T * 0.25), (bx1, cy + T * 0.25)], fill=(150, 180, 210, 120), width=int(3 * s))
+    bd.line([(bx0, cy - T * 0.38), (bx1, cy - T * 0.38)], fill=(255, 255, 255, 120), width=int(3 * s))
+    im.alpha_composite(bar)
+    d = ImageDraw.Draw(im)
+    # end plug (right)
+    d.rounded_rectangle([bx1 - Ls * 0.01, cy - T * 0.42, Ls - 1, cy + T * 0.42], int(T * 0.15), fill=col, outline=dk(col, 0.6), width=int(3 * s))
+    # tip cone (white plastic) + metal point (left)
+    d.polygon([(bx0, cy - T * 0.5), (bx0, cy + T * 0.5), (tipL * 0.35, cy + T * 0.13), (tipL * 0.35, cy - T * 0.13)], fill=(245, 245, 248), outline=(180, 180, 190))
+    d.polygon([(tipL * 0.35, cy - T * 0.12), (tipL * 0.35, cy + T * 0.12), (2, cy)], fill=(190, 195, 205), outline=(120, 125, 135))
+    if side_hole:
+        hxp = bx0 + (bx1 - bx0) * 0.55
+        r = T * 0.11
+        d.ellipse([hxp - r, cy - T * 0.36 - r, hxp + r, cy - T * 0.36 + r], fill=(20, 25, 35), outline=(120, 140, 160), width=int(2 * s))
+    if capped:
+        cl = Ls * 0.24
+        d.rounded_rectangle([0, cy - T * 0.58, cl, cy + T * 0.58], int(T * 0.25), fill=col, outline=dk(col, 0.6), width=int(3 * s))
+        d.rounded_rectangle([cl * 0.1, cy - T * 0.8, cl * 0.9, cy - T * 0.58], int(T * 0.1), fill=lt(col, 0.1), outline=dk(col, 0.6), width=int(3 * s))
+    out = _down(im)
+    _PENS[key] = out
+    return out
+
+def pen_side_hole_xy(cx, cy, L, th):
+    """screen position of the side hole when pen_sp(L, th) is put() centered at (cx, cy)"""
+    tipL = L * 0.13
+    bx0, bx1 = tipL, L - L * 0.04
+    hxp = bx0 + (bx1 - bx0) * 0.55
+    return cx - L / 2 + hxp, cy - th * 0.8 + th * 0.8 - th * 0.36
+
+def marker_sp(w=420, h=330, col=(250, 150, 40)):
+    """fat marker cap (too big to swallow), 3/4 view"""
+    return cap_sp(w, h, col, hole=False, clip=False)
+
+def air_flow(img, pts, t, n=10, col=(120, 200, 255), r=14, speed=0.8):
+    """dots travelling along a polyline"""
+    d = ImageDraw.Draw(img)
+    seg = [math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]) for k in range(len(pts) - 1)]
+    tot = sum(seg)
+    for k in range(n):
+        u = ((t * speed + k / n) % 1) * tot
+        for j, sl in enumerate(seg):
+            if u <= sl:
+                f = u / max(1, sl)
+                x = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f
+                y = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f
+                break
+            u -= sl
+        d.ellipse([x - r - 4, y - r - 4, x + r + 4, y + r + 4], fill=(255, 255, 255))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+
+def thought(img, cx, cy, w, h, t, t0):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    d = ImageDraw.Draw(img)
+    ww, hh = w * u, h * u
+    d.ellipse([cx - ww / 2 - 6, cy - hh / 2 - 6, cx + ww / 2 + 6, cy + hh / 2 + 6], fill=(60, 60, 70))
+    d.ellipse([cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2], fill=(255, 255, 255))
+    for k, (dx, dy, r) in enumerate(((-w * 0.25, h * 0.62, 30), (-w * 0.36, h * 0.82, 18))):
+        d.ellipse([cx + dx * u - r * u, cy + dy * u - r * u, cx + dx * u + r * u, cy + dy * u + r * u], fill=(255, 255, 255), outline=(60, 60, 70), width=4)
+
+def globe(img, cx, cy, r, t):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8], fill=(60, 60, 70))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(80, 160, 230))
+    off = (t * 60) % (r * 2)
+    for k in range(-1, 3):
+        x = cx - r + off + k * r * 1.2 - r
+        d.ellipse([x, cy - r * 0.5, x + r * 0.7, cy + r * 0.1], fill=(90, 190, 110))
+        d.ellipse([x + r * 0.3, cy + r * 0.05, x + r * 0.8, cy + r * 0.6], fill=(90, 190, 110))
+    m = Image.new('L', img.size, 0)
+    # re-mask continents outside the circle by redrawing the frame ring
+    d.ellipse([cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8], outline=(60, 60, 70), width=8)
+
+def hero_cap(img, t, cx=560, cy=1290, w=430, h=1080, bite=0.0):
+    sc = 1.0 + 0.015 * math.sin(t * 2.0)
+    yy = cy + 8 * math.sin(t * 1.7)
+    floor_shadow(img, cx, yy + (h + w * 0.34) / 2 * sc + 30, w * 0.8, 0.35)
+    put(img, cap_sp(w, h, bite=bite), cx, yy, sc)
+    return cap_hole_xy(cx, yy, w, h, sc)
+
+SGIRL = dict(PRESETS['girl'], top=(250, 120, 170))
+SBOY = dict(PRESETS['boy'], skin='medium', hair='messy', hair_color=(30, 25, 20), top=(70, 170, 120), hat=None)
+SKID2 = dict(PRESETS['girl'], skin='brown', hair='curly', hair_color=(30, 20, 15), top=(250, 190, 60), bottom=(70, 90, 150))
+NURSE = dict(PRESETS['woman'], skin='light', hair='bun', hair_color=(120, 80, 50), top=(120, 200, 200), dress=False, bottom=(120, 200, 200))
+OFFICIAL = dict(PRESETS['boss'], skin='dark', hair='short', hair_color=(30, 25, 25), top=(70, 75, 95), tie=(200, 60, 60), glasses=True)
+
+# 0  Why does your pen cap have a tiny hole in the top?
+class N0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'tiny') - 0.05, 'pop', 0.4), (wx(self, 'hole') - 0.04, 'ding', 0.4), (wx(self, 'top') - 0.05, 'tick', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 600, 1120)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        ho = wx(self, 'hole') - 0.04
+        school_desk(img, 560, 1990, 860)
+        hx, hy = hero_cap(img, t, 520, 1400, 330, 1180)
+        ring(img, hx, hy, 105, t, -0.4)
+        arrow(img, hx + 330, hy + 260, hx + 120, hy + 70, t, -0.3)
+        P(img, SGIRL, 1080, 2280, t, 'think' if t < ho else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=20 if t < ho else 160,
+          scale=1.0, look_dir=-1)
+
+# 1  Nope, it's not to keep the ink from drying out.
+class N1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'ink') - 0.05, 'bloop', 0.35), (wx(self, 'drying') - 0.05, 'wind', 0.3), (wx(self, 'out') - 0.02, 'buzzer', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.1, 640, 1250), (wx(self, 'drying') - 0.05, 1.15, 1.2, 640, 1100)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        ik = wx(self, 'ink') - 0.05
+        no = wx(self, 'out') - 0.02
+        a = P(img, SBOY, 380, 2230, t, 'think' if t < no else 'nervous', talk=False, arm_l=20, arm_r=120, scale=1.0, look_dir=1)
+        rx, ry = a['hand_r']
+        put(img, pen_sp(520, 60, capped=True), rx + 120, ry - 30, 1.0, 25)
+        thought(img, 860, 860, 560, 420, t, 0.15)
+        if t >= 0.35:
+            # inside the bubble: a dried-out pen tip scratching a blank line
+            put(img, pen_sp(500, 80, ink=0.15), 900 + 30 * math.sin(t * 9), 800, 1.0, 20)
+            d = ImageDraw.Draw(img)
+            d.line([(640, 970), (1080, 970)], fill=(150, 150, 165), width=6)
+            if t >= ik:
+                for k in range(5):
+                    x = 680 + k * 80
+                    d.line([(x, 945), (x + 40, 935)], fill=(170, 180, 220), width=5)
+        red_x(img, 860, 860, t, no, 230)
+
+# 2  Pen caps get chewed on a lot in class, and once in a while, someone breathes one in by accident.
+class N2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'chewed') - 0.03, 'crack', 0.35), (wx(self, 'lot') - 0.05, 'crack', 0.3),
+                (wx(self, 'once') - 0.05, 'tick', 0.3), (wx(self, 'breathes') - 0.05, 'riser', 0.4), (wx(self, 'accident') - 0.05, 'thud', 0.4)]
+    def shots(self):
+        br = wx(self, 'breathes') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1250), (wx(self, 'once') - 0.05, 1.08, 1.12, 520, 1200), (br, 1.25, 1.3, 520, 1050)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        ch = wx(self, 'chewed') - 0.03
+        on = wx(self, 'once') - 0.05
+        br = wx(self, 'breathes') - 0.05
+        # classmate in the back, at her desk
+        P(img, SKID2, 1060, 2050, t, 'happy' if t < br else 'shocked', arm_l=20 if t < br else 150, arm_r=20 if t < br else 150, scale=0.75, look_dir=-1)
+        school_desk(img, 1060, 1720, 380)
+        a = P(img, SBOY, 500, 2300, t, 'happy' if t < on else ('think' if t < br else 'shocked'), arm_l=20, arm_r=150, scale=1.05, bob=0.4, look_dir=1)
+        school_desk(img, 520, 1900, 700)
+        hx, hy = a['head']
+        # pen held to the mouth, cap bobbing as he chews
+        chew = abs(math.sin(t * 9)) * 14 if ch <= t < br else 0
+        if t < br:
+            put(img, pen_sp(460, 58, capped=True), hx + 220, hy + 70 + chew, 1.0, 12)
+        else:
+            u = ease_out(clamp01((t - br) / 0.35))
+            put(img, pen_sp(460, 58, capped=False), hx + 300, hy + 140, 1.0, 12)
+            put(img, cap_sp(70, 150), hx + 60 + 50 * (1 - u), hy + 60, 1.0, 80 * (1 - u))
+            ring(img, hx + 60, hy + 60, 120, t, br + 0.3)
+        if t >= ch:
+            for k in range(3):
+                if ch <= t < br:
+                    sparkle(img, hx + 120 + k * 50, hy - 60 - k * 30, 20, t + k, col=(255, 255, 255))
+
+# 3  That tiny hole lets air pass through the cap, so it can't fully block their airway.
+class N3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'hole') - 0.05, 'pop', 0.35), (wx(self, 'air') - 0.05, 'wind', 0.45),
+                (wx(self, "can't") - 0.05, 'thud', 0.35), (wx(self, 'airway') - 0.05, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150), (wx(self, 'air') - 0.05, 1.08, 1.12, 640, 1000)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        ar = wx(self, 'air') - 0.05
+        ok = wx(self, 'airway') - 0.05
+        panel(img, 120, 420, 1176, 1300, (250, 252, 255))
+        d = ImageDraw.Draw(img)
+        # a simple tube (the pipe air travels through) with the cap sitting inside it
+        d.rounded_rectangle([200, 700, 1100, 1020], 160, fill=(255, 215, 215), outline=(220, 120, 130), width=10)
+        put(img, cap_sp(200, 220, clip=False), 650, 860, 1.0, 90)
+        if t >= ar:
+            air_flow(img, [(230, 860), (530, 860), (780, 860), (1080, 860)], t, n=9, r=15, speed=0.9)
+        else:
+            ring(img, 650 - 140, 860, 70, t, wx(self, 'hole') - 0.05)
+        check_mark(img, 1020, 560, t, ok, 85)
+        P(img, NURSE, 300, 2250, t, 'happy' if t < ok else 'proud', talk=talk_frame(t), arm_l=20, arm_r=140 + 8 * math.sin(t * 4), scale=0.95, look_dir=1)
+        P(img, SBOY, 1000, 2250, t, 'think' if t < ar else 'happy', arm_l=20, arm_r=20, scale=0.85, look_dir=-1)
+
+# 4  Wait, then why is there a hole on the side of a clear pen?
+class N4(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Wait') - 0.02, 'scratch', 0.4), (wx(self, 'side') - 0.05, 'pop', 0.4), (wx(self, 'clear') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        sd = wx(self, 'side') - 0.05
+        return [(0.0, 1.0, 1.06, CX, 1250), (sd, 1.18, 1.24, 700, 950)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        sd = wx(self, 'side') - 0.05
+        a = P(img, SGIRL, 380, 2260, t, 'shocked' if t < 0.6 else ('think' if t < sd else 'shocked'), arm_l=20, arm_r=150, scale=1.05, look_dir=1)
+        L, th = 860, 120
+        cx, cy = 760, 900 + 6 * math.sin(t * 2)
+        put(img, pen_sp(L, th), cx, cy)
+        sx, sy = pen_side_hole_xy(cx, cy, L, th)
+        ring(img, sx, sy, 70, t, sd)
+        arrow(img, sx + 160, sy - 260, sx + 30, sy - 70, t, sd + 0.15)
+
+# 5  That one really is for the pen: it balances the air pressure, so the ink flows and doesn't leak.
+class N5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'pen') - 0.05, 'ding', 0.35), (wx(self, 'balances') - 0.05, 'wind', 0.45),
+                (wx(self, 'flows') - 0.05, 'squeak', 0.35), (wx(self, 'leak') - 0.05, 'chime', 0.4)]
+    def shots(self):
+        fl = wx(self, 'flows') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1100), (wx(self, 'balances') - 0.05, 1.1, 1.14, 760, 900), (fl, 1.05, 1.1, 640, 1000)]
+    def plate(self):
+        return lab_plate()
+    def dyn(self, img, t):
+        ba = wx(self, 'balances') - 0.05
+        fl = wx(self, 'flows') - 0.05
+        lk = wx(self, 'leak') - 0.05
+        panel(img, 80, 480, 1216, 1290, (255, 252, 242))
+        L, th = 1040, 150
+        cx, cy = 650, 760
+        ink = 0.85 - 0.15 * clamp01((t - fl) / 1.5) if t >= fl else 0.85
+        put(img, pen_sp(L, th, ink=ink), cx, cy)
+        sx, sy = pen_side_hole_xy(cx, cy, L, th)
+        if t >= ba:
+            air_flow(img, [(sx, sy - 200), (sx, sy + 20), (sx + 260, sy + 70)], t, n=6, r=13, speed=1.0)
+        # tip writes on paper
+        d = ImageDraw.Draw(img)
+        d.rectangle([140, 960, 1150, 1180], fill=(255, 255, 255), outline=(210, 210, 220), width=4)
+        for k in range(3):
+            d.line([(160, 1010 + k * 60), (1130, 1010 + k * 60)], fill=(180, 210, 240), width=3)
+        if t >= fl:
+            u = clamp01((t - fl) / 1.2)
+            pts = [(200 + x, 1060 + 22 * math.sin(x / 28)) for x in range(0, int(800 * u), 8)]
+            if len(pts) > 1:
+                d.line(pts, fill=INKB, width=9)
+        check_mark(img, 1100, 560, t, lk, 80)
+        P(img, CHEMIST, 1020, 2270, t, 'happy' if t < lk else 'proud', talk=talk_frame(t), arm_l=140 + 6 * math.sin(t * 5), arm_r=20, scale=0.95, look_dir=-1)
+
+# 6  The cap hole is actually an international safety rule from 1993.
+class N6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'international') - 0.05, 'riser', 0.3), (wx(self, 'rule') - 0.05, 'thud', 0.5), (wx(self, '1993') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150), (wx(self, 'rule') - 0.05, 1.1, 1.15, 700, 1050)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        it = wx(self, 'international') - 0.05
+        ru = wx(self, 'rule') - 0.05
+        yr = wx(self, '1993') - 0.05
+        a = P(img, OFFICIAL, 360, 2240, t, 'smile' if t < ru else 'proud', talk=talk_frame(t), arm_l=20, arm_r=130 if t >= it else 40, scale=1.0, look_dir=1)
+        pedestal(img, 900, 1360, 360, 950)
+        put(img, cap_sp(150, 380), 900, 1140)
+        if t >= it:
+            globe(img, 900, 680, 150, t)
+        if t >= ru:
+            chip_at(img, 'ISO 11540', 900, 920, t, ru, dot=(60, 150, 230))
+            check_mark(img, 1090, 1100, t, ru + 0.2, 70)
+        if t >= yr:
+            u = ease_back(clamp01((t - yr) / 0.3), 2)
+            put(img, calendar(240, 'YEAR', '1993'), 640, 1000, 0.5 + 0.5 * u, -6)
+
+# 7  And caps too big to swallow don't even need one.
+class N7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'big') - 0.05, 'bigpop', 0.35), (wx(self, "don't") - 0.05, 'pop', 0.3), (wx(self, 'one') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150)]
+    def plate(self):
+        return shop_plate()
+    def dyn(self, img, t):
+        bg = wx(self, 'big') - 0.05
+        on = wx(self, 'one') - 0.05
+        shop_counter(img, 1560)
+        u = ease_back(clamp01((t - bg) / 0.35), 2) if t >= bg else 0.0
+        put(img, cap_sp(110, 300), 360, 1240)
+        if u > 0:
+            put(img, marker_sp(430, 330), 820, 1240 - 20 * u, 0.4 + 0.6 * u)
+            ring(img, 820, 1080, 110, t, bg + 0.3, col=(60, 190, 90))
+        check_mark(img, 1060, 900, t, on, 80)
+        P(img, SGIRL, 600, 2280, t, 'think' if t < bg else ('shocked' if t < on else 'happy'), arm_l=150 if t >= bg else 20, arm_r=150 if t >= on else 20, scale=0.9, bob=0.6)
+
+# 8  It's a tiny safety vent, hiding on top of almost every pen cap.
+class N8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'vent') - 0.05, 'wind', 0.4), (wx(self, 'top') - 0.05, 'ding', 0.4), (wx(self, 'every') - 0.05, 'pop', 0.35)]
+    def shots(self):
+        tp = wx(self, 'top') - 0.05
+        return [(0.0, 1.0, 1.05, CX, 1200), (tp, 1.0, 1.1, 600, 1120)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        vt = wx(self, 'vent') - 0.05
+        tp = wx(self, 'top') - 0.05
+        school_desk(img, 560, 1990, 860)
+        if t < tp:
+            d = ImageDraw.Draw(img)
+            d.rectangle([80, 1494, 1040, 1520], fill=(200, 150, 100))
+            d.rectangle([80, 1520, 1040, 1540], fill=(150, 105, 65))
+            for x in (120, 980):
+                d.polygon([(x, 1540), (x + 40, 1540), (x + 40, 1600)], fill=(130, 90, 55))
+            for k, c in enumerate([(220, 50, 50), CAPB, (40, 40, 45), (60, 160, 90)]):
+                x = 230 + k * 250
+                put(img, cap_sp(150, 420, col=c), x, 1260 + 8 * math.sin(t * 3 + k))
+                hx, hy = cap_hole_xy(x, 1260 + 8 * math.sin(t * 3 + k), 150, 420)
+                if t >= vt:
+                    air_flow(img, [(hx, hy + 120), (hx, hy - 160)], t + k * 0.3, n=4, r=10, speed=1.2)
+            P(img, SGIRL, 1080, 2320, t, 'happy', arm_l=140, arm_r=20, scale=0.85, look_dir=-1)
+        else:
+            hx, hy = hero_cap(img, t, 520, 1400, 330, 1180)
+            ring(img, hx, hy, 105, t, tp + 0.1)
+            P(img, SGIRL, 1080, 2280, t, 'proud', arm_l=150, arm_r=160, scale=1.0, look_dir=-1)
+
+SCENES = [N0, N1, N2, N3, N4, N5, N6, N7, N8]

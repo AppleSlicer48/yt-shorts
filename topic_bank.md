@@ -21,7 +21,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why the McFlurry spoon is hollow / shaped weird (306K, 38x, Bugs Boom) - done 2026-12-01 (told in past tense: US retired the hollow spoon in Oct 2023)
 - [x] Why are Takis rolled (206K, 4x, BiteBattle) - done 2026-12-02
 - [x] How Pringles were invented / why they're shaped like a saddle (3.9M, The Outliners) - done 2026-12-03 (name-origin legend and Baur burial left out)
-- [ ] Why pen caps have a tiny hole (122K, 12x, Told You So Toons)
+- [x] Why pen caps have a tiny hole (122K, 12x, Told You So Toons) - done 2026-12-04 (8 L/min and 16 mm figures left out: single-source)
 - [ ] Why school buses are yellow (2.5M, 81x, Pilotah: "Why is the school bus the perfect vehicle")
 - [ ] Why everything is a rectangle (1.7M, JuzKun)
 - [ ] Why old cars had huge steering wheels (967K, 27x, Crosswind)
