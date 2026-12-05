@@ -22,7 +22,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why are Takis rolled (206K, 4x, BiteBattle) - done 2026-12-02
 - [x] How Pringles were invented / why they're shaped like a saddle (3.9M, The Outliners) - done 2026-12-03 (name-origin legend and Baur burial left out)
 - [x] Why pen caps have a tiny hole (122K, 12x, Told You So Toons) - done 2026-12-04 (8 L/min and 16 mm figures left out: single-source)
-- [ ] Why school buses are yellow (2.5M, 81x, Pilotah: "Why is the school bus the perfect vehicle")
+- [x] Why school buses are yellow (2.5M, 81x, Pilotah: "Why is the school bus the perfect vehicle") - done 2026-12-05 (cone/peripheral-vision claim and $5,000 funder left out: single-source)
 - [ ] Why everything is a rectangle (1.7M, JuzKun)
 - [ ] Why old cars had huge steering wheels (967K, 27x, Crosswind)
 - [ ] Why the bottom of a soda can is a dome (37K, 17x, Whysembly)

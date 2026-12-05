@@ -1,4 +1,4 @@
-"""Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -5992,4 +5992,751 @@ class N8(Sc):
             ring(img, hx, hy, 105, t, tp + 0.1)
             P(img, SGIRL, 1080, 2280, t, 'proud', arm_l=150, arm_r=160, scale=1.0, look_dir=-1)
 
-SCENES = [N0, N1, N2, N3, N4, N5, N6, N7, N8]
+
+# ================================================================ Why School Buses Are Yellow (2026-12-05)
+BUSY = (250, 190, 20)        # school-bus yellow-orange
+BUSY_D = (205, 140, 10)
+BLK = (28, 28, 32)
+GLASS = (55, 70, 95)
+
+_BUS = {}
+def bus_side(L=1100, col=BUSY, letters=True, stripes=None, spin=0, text_col=BLK):
+    """side view of a conventional school bus facing LEFT. stripes: list of colors (top->bottom bands) instead of one body color"""
+    key = ('s', L, col, letters, tuple(stripes) if stripes else None, spin % 4, text_col)
+    if key in _BUS:
+        return _BUS[key]
+    H_ = L * 0.44
+    im, d = _ss(L, H_ * 1.08)
+    s = SS
+    Lw, Hh = L * s, H_ * s
+    dcol = dk(col, 0.8)
+    # hood
+    d.rounded_rectangle([0.01 * Lw, 0.44 * Hh, 0.2 * Lw, 0.86 * Hh], int(0.05 * Hh), fill=col, outline=dcol, width=int(4 * s))
+    d.rectangle([0.0, 0.62 * Hh, 0.035 * Lw, 0.84 * Hh], fill=(60, 60, 66))           # grille edge
+    d.ellipse([0.025 * Lw, 0.5 * Hh, 0.065 * Lw, 0.58 * Hh], fill=(255, 250, 220), outline=BLK, width=int(3 * s))
+    # body
+    d.rounded_rectangle([0.16 * Lw, 0.03 * Hh, 0.995 * Lw, 0.86 * Hh], int(0.08 * Hh), fill=col, outline=dcol, width=int(5 * s))
+    if stripes:
+        n = len(stripes)
+        y0, y1 = 0.46 * Hh, 0.84 * Hh
+        for k, c in enumerate(stripes):
+            d.rectangle([0.165 * Lw, y0 + (y1 - y0) * k / n, 0.99 * Lw, y0 + (y1 - y0) * (k + 1) / n], fill=c)
+            if k == 0:
+                d.rectangle([0.165 * Lw, 0.05 * Hh, 0.99 * Lw, 0.12 * Hh], fill=c)
+    # roof highlight
+    d.rounded_rectangle([0.18 * Lw, 0.045 * Hh, 0.98 * Lw, 0.08 * Hh], int(0.02 * Hh), fill=lt(col, 0.35))
+    # windows (door first)
+    d.rectangle([0.17 * Lw, 0.16 * Hh, 0.245 * Lw, 0.8 * Hh], fill=dk(col, 0.88), outline=BLK, width=int(4 * s))
+    d.rectangle([0.18 * Lw, 0.18 * Hh, 0.235 * Lw, 0.44 * Hh], fill=GLASS)
+    d.rectangle([0.18 * Lw, 0.5 * Hh, 0.235 * Lw, 0.76 * Hh], fill=GLASS)
+    d.line([(0.2075 * Lw, 0.17 * Hh), (0.2075 * Lw, 0.79 * Hh)], fill=BLK, width=int(4 * s))
+    n = 8
+    for k in range(n):
+        x0 = 0.27 * Lw + k * (0.7 * Lw / n)
+        x1 = x0 + 0.7 * Lw / n - 0.015 * Lw
+        d.rounded_rectangle([x0, 0.16 * Hh, x1, 0.42 * Hh], int(0.02 * Hh), fill=GLASS, outline=BLK, width=int(4 * s))
+        d.line([(x0, 0.29 * Hh), (x1, 0.29 * Hh)], fill=BLK, width=int(3 * s))
+        d.polygon([(x0 + 0.01 * Lw, 0.17 * Hh), (x0 + 0.03 * Lw, 0.17 * Hh), (x0 + 0.012 * Lw, 0.28 * Hh), (x0 + 0.004 * Lw, 0.28 * Hh)], fill=(150, 170, 200))
+    # black rub rails
+    for y in (0.5, 0.62, 0.74):
+        d.rectangle([0.25 * Lw, y * Hh, 0.99 * Lw, y * Hh + 0.02 * Hh], fill=BLK)
+    if letters:
+        f = font(int(0.1 * Hh))
+        txt = 'SCHOOL BUS'
+        d.text((0.6 * Lw - f.getlength(txt) / 2, 0.035 * Hh), txt, font=f, fill=text_col) if not stripes else None
+    # stop arm (folded) and red lights
+    oc = [(0.255 * Lw + 0.03 * Lw * math.cos(math.radians(22.5 + 45 * k)), 0.32 * Hh + 0.03 * Lw * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+    d.polygon(oc, fill=(215, 40, 40), outline=(255, 255, 255))
+    d.ellipse([0.17 * Lw, 0.05 * Hh, 0.2 * Lw, 0.12 * Hh], fill=(230, 60, 50))
+    # bumper + wheels
+    d.rounded_rectangle([-0.0, 0.8 * Hh, 0.06 * Lw, 0.9 * Hh], int(0.02 * Hh), fill=BLK)
+    d.rounded_rectangle([0.95 * Lw, 0.8 * Hh, 1.0 * Lw - 1, 0.9 * Hh], int(0.02 * Hh), fill=BLK)
+    for cx in (0.12 * Lw, 0.8 * Lw):
+        r = 0.15 * Hh
+        cy = 0.88 * Hh
+        d.pieslice([cx - r * 1.25, cy - r * 1.25, cx + r * 1.25, cy + r * 1.25], 180, 360, fill=dk(col, 0.45))
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(35, 35, 40))
+        d.ellipse([cx - r * 0.55, cy - r * 0.55, cx + r * 0.55, cy + r * 0.55], fill=(180, 180, 190))
+        for k in range(5):
+            a = math.radians(72 * k + spin * 18)
+            bx, by = cx + math.cos(a) * r * 0.32, cy + math.sin(a) * r * 0.32
+            d.ellipse([bx - r * 0.07, by - r * 0.07, bx + r * 0.07, by + r * 0.07], fill=(90, 90, 100))
+    out = _down(im)
+    _BUS[key] = out
+    return out
+
+def bus_front(w=760, col=BUSY, flash=0, letters=True):
+    key = ('f', w, col, flash, letters)
+    if key in _BUS:
+        return _BUS[key]
+    h = w * 1.1
+    im, d = _ss(w, h)
+    s = SS
+    Ww, Hh = w * s, h * s
+    dcol = dk(col, 0.78)
+    # mirrors on arms
+    for sx in (-1, 1):
+        x = Ww / 2 + sx * 0.49 * Ww
+        d.line([(Ww / 2 + sx * 0.42 * Ww, 0.3 * Hh), (x, 0.25 * Hh)], fill=BLK, width=int(6 * s))
+        d.rounded_rectangle([x - 0.03 * Ww, 0.18 * Hh, x + 0.03 * Ww, 0.33 * Hh], int(0.02 * Ww), fill=BLK)
+    # upper body
+    d.rounded_rectangle([0.06 * Ww, 0.0, 0.94 * Ww, 0.64 * Hh], int(0.07 * Ww), fill=col, outline=dcol, width=int(5 * s))
+    d.rounded_rectangle([0.1 * Ww, 0.012 * Hh, 0.9 * Ww, 0.03 * Hh], int(0.01 * Ww), fill=lt(col, 0.4))
+    # lights + letters panel
+    fl = [(230, 60, 50), (255, 170, 30)]
+    for sx in (-1, 1):
+        for j, xo in enumerate((0.36, 0.28)):
+            cx = Ww / 2 + sx * xo * Ww
+            on = (flash % 2 == (1 if sx > 0 else 0))
+            c = fl[j] if on else dk(fl[j], 0.5)
+            d.ellipse([cx - 0.035 * Ww, 0.055 * Hh, cx + 0.035 * Ww, 0.055 * Hh + 0.07 * Ww], fill=c, outline=BLK, width=int(3 * s))
+    if letters:
+        f = font(int(0.075 * Ww))
+        d.rounded_rectangle([0.33 * Ww, 0.05 * Hh, 0.67 * Ww, 0.13 * Hh], int(0.01 * Ww), fill=lt(col, 0.15))
+        for k, txt in enumerate(('SCHOOL', 'BUS')):
+            pass
+        txt = 'SCHOOL BUS'
+        f = font(int(0.052 * Ww))
+        d.text((Ww / 2 - f.getlength(txt) / 2, 0.06 * Hh), txt, font=f, fill=BLK)
+    # windshield
+    d.rounded_rectangle([0.11 * Ww, 0.16 * Hh, 0.89 * Ww, 0.44 * Hh], int(0.03 * Ww), fill=BLK)
+    for x0, x1 in ((0.13, 0.49), (0.51, 0.87)):
+        d.rounded_rectangle([x0 * Ww, 0.175 * Hh, x1 * Ww, 0.425 * Hh], int(0.02 * Ww), fill=GLASS)
+        d.polygon([((x0 + 0.05) * Ww, 0.18 * Hh), ((x0 + 0.13) * Ww, 0.18 * Hh), ((x0 + 0.04) * Ww, 0.42 * Hh), ((x0 - 0.0) * Ww + 4, 0.42 * Hh)], fill=(110, 130, 160))
+    # driver silhouette seat
+    d.rounded_rectangle([0.58 * Ww, 0.3 * Hh, 0.7 * Ww, 0.43 * Hh], int(0.03 * Ww), fill=(40, 50, 70))
+    # fenders + wheels
+    for sx in (-1, 1):
+        cx = Ww / 2 + sx * 0.33 * Ww
+        d.rounded_rectangle([cx - 0.11 * Ww, 0.84 * Hh, cx + 0.11 * Ww, 0.995 * Hh], int(0.03 * Ww), fill=(30, 30, 35))
+        d.pieslice([cx - 0.17 * Ww, 0.6 * Hh, cx + 0.17 * Ww, 0.95 * Hh], 180, 360, fill=BLK)
+    # hood
+    d.polygon([(0.22 * Ww, 0.58 * Hh), (0.78 * Ww, 0.58 * Hh), (0.82 * Ww, 0.86 * Hh), (0.18 * Ww, 0.86 * Hh)], fill=col, outline=dcol)
+    d.polygon([(0.3 * Ww, 0.6 * Hh), (0.7 * Ww, 0.6 * Hh), (0.72 * Ww, 0.62 * Hh), (0.28 * Ww, 0.62 * Hh)], fill=lt(col, 0.35))
+    # grille + headlights
+    d.rounded_rectangle([0.36 * Ww, 0.65 * Hh, 0.64 * Ww, 0.85 * Hh], int(0.015 * Ww), fill=(70, 70, 78), outline=(200, 200, 205), width=int(5 * s))
+    for k in range(6):
+        y = 0.675 * Hh + k * 0.03 * Hh
+        d.line([(0.38 * Ww, y), (0.62 * Ww, y)], fill=(35, 35, 40), width=int(5 * s))
+    for sx in (-1, 1):
+        cx = Ww / 2 + sx * 0.22 * Ww
+        d.ellipse([cx - 0.05 * Ww, 0.68 * Hh, cx + 0.05 * Ww, 0.68 * Hh + 0.1 * Ww], fill=(255, 250, 225), outline=(170, 170, 180), width=int(5 * s))
+    # bumper
+    d.rounded_rectangle([0.12 * Ww, 0.86 * Hh, 0.88 * Ww, 0.93 * Hh], int(0.015 * Ww), fill=BLK)
+    out = _down(im)
+    _BUS[key] = out
+    return out
+
+def wagon_sp(L=900, phase=0):
+    """horse-drawn farm wagon facing LEFT (horse at left). phase 0/1 = leg pose"""
+    key = ('w', L, phase)
+    if key in _BUS:
+        return _BUS[key]
+    H_ = L * 0.5
+    im, d = _ss(L, H_)
+    s = SS
+    Lw, Hh = L * s, H_ * s
+    hc, hd, mane = (150, 95, 55), (110, 65, 35), (60, 40, 25)
+    # far legs
+    sw = (0.02 if phase else -0.02) * Lw
+    for x in (0.08, 0.24):
+        d.rounded_rectangle([x * Lw - sw, 0.5 * Hh, x * Lw + 0.03 * Lw - sw, 0.93 * Hh], int(0.01 * Lw), fill=hd)
+    # tail
+    d.polygon([(0.3 * Lw, 0.38 * Hh), (0.36 * Lw, 0.45 * Hh), (0.34 * Lw, 0.75 * Hh), (0.31 * Lw, 0.72 * Hh)], fill=mane)
+    # body
+    d.ellipse([0.04 * Lw, 0.3 * Hh, 0.33 * Lw, 0.62 * Hh], fill=hc)
+    # neck + head
+    d.polygon([(0.06 * Lw, 0.42 * Hh), (0.12 * Lw, 0.36 * Hh), (0.07 * Lw, 0.1 * Hh), (0.0 * Lw + 6, 0.16 * Hh)], fill=hc)
+    d.polygon([(0.09 * Lw, 0.36 * Hh), (0.12 * Lw, 0.34 * Hh), (0.08 * Lw, 0.1 * Hh), (0.06 * Lw, 0.12 * Hh)], fill=mane)
+    d.rounded_rectangle([0.0 * Lw + 4, 0.06 * Hh, 0.08 * Lw, 0.2 * Hh], int(0.03 * Lw), fill=hc)
+    d.polygon([(0.06 * Lw, 0.07 * Hh), (0.075 * Lw, 0.0 + 6), (0.08 * Lw, 0.08 * Hh)], fill=hd)
+    d.ellipse([0.03 * Lw, 0.09 * Hh, 0.045 * Lw, 0.12 * Hh], fill=(20, 20, 20))
+    # harness
+    d.line([(0.08 * Lw, 0.38 * Hh), (0.2 * Lw, 0.4 * Hh)], fill=(70, 45, 30), width=int(8 * s))
+    # near legs
+    for x in (0.06, 0.26):
+        d.rounded_rectangle([x * Lw + sw, 0.52 * Hh, x * Lw + 0.032 * Lw + sw, 0.95 * Hh], int(0.01 * Lw), fill=hc)
+        d.rectangle([x * Lw + sw, 0.92 * Hh, x * Lw + 0.032 * Lw + sw, 0.97 * Hh], fill=(40, 30, 25))
+    # shafts
+    d.line([(0.2 * Lw, 0.45 * Hh), (0.42 * Lw, 0.6 * Hh)], fill=(120, 80, 45), width=int(8 * s))
+    # wagon box
+    wood_c = (170, 110, 60)
+    d.rectangle([0.4 * Lw, 0.42 * Hh, 0.99 * Lw, 0.68 * Hh], fill=wood_c, outline=(110, 70, 40), width=int(5 * s))
+    for k in range(1, 4):
+        y = 0.42 * Hh + k * 0.065 * Hh
+        d.line([(0.4 * Lw, y), (0.99 * Lw, y)], fill=(130, 85, 45), width=int(3 * s))
+    for x in (0.42, 0.7, 0.97):
+        d.rectangle([x * Lw - 6 * s, 0.42 * Hh, x * Lw + 6 * s, 0.68 * Hh], fill=(110, 70, 40))
+    # spoked wheels
+    for cx, r in ((0.5 * Lw, 0.2 * Hh), (0.88 * Lw, 0.24 * Hh)):
+        cy = 0.98 * Hh - r
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(80, 50, 30), width=int(10 * s))
+        for k in range(8):
+            a = math.radians(k * 22.5 + phase * 11)
+            d.line([(cx, cy), (cx + math.cos(a) * r, cy + math.sin(a) * r)], fill=(120, 80, 45), width=int(5 * s))
+        d.ellipse([cx - r * 0.15, cy - r * 0.15, cx + r * 0.15, cy + r * 0.15], fill=(80, 50, 30))
+    out = _down(im)
+    _BUS[key] = out
+    return out
+
+def paint_can(w=520, col=BUSY, label=('GLOSSY', 'YELLOW'), lid=0.0):
+    h = w * 1.15
+    im, d = _ss(w, h * 1.3)
+    s = SS
+    Ww, Hh = w * s, h * s
+    off = 0.3 * Hh
+    d.rectangle([0.04 * Ww, off + 0.1 * Hh, 0.96 * Ww, off + 0.95 * Hh], fill=(200, 205, 212))
+    d.ellipse([0.04 * Ww, off + 0.88 * Hh, 0.96 * Ww, off + 1.0 * Hh - 2], fill=(170, 175, 185))
+    d.rectangle([0.04 * Ww, off + 0.9 * Hh, 0.96 * Ww, off + 0.94 * Hh], fill=(170, 175, 185))
+    for x in (0.1, 0.2):
+        d.rectangle([x * Ww, off + 0.12 * Hh, x * Ww + 0.03 * Ww, off + 0.92 * Hh], fill=(235, 238, 242))
+    # label
+    d.rectangle([0.04 * Ww, off + 0.3 * Hh, 0.96 * Ww, off + 0.8 * Hh], fill=(250, 250, 248))
+    d.rectangle([0.04 * Ww, off + 0.3 * Hh, 0.96 * Ww, off + 0.42 * Hh], fill=col)
+    d.rectangle([0.04 * Ww, off + 0.72 * Hh, 0.96 * Ww, off + 0.8 * Hh], fill=col)
+    for k, txt in enumerate(label):
+        f = font(int(0.13 * Ww))
+        d.text((Ww / 2 - f.getlength(txt) / 2, off + (0.44 + k * 0.13) * Hh), txt, font=f, fill=BLK)
+    # paint drip from rim
+    d.ellipse([0.04 * Ww, off + 0.03 * Hh, 0.96 * Ww, off + 0.17 * Hh], fill=(170, 175, 185))
+    d.ellipse([0.09 * Ww, off + 0.05 * Hh, 0.91 * Ww, off + 0.15 * Hh], fill=col)
+    d.rounded_rectangle([0.7 * Ww, off + 0.1 * Hh, 0.75 * Ww, off + 0.26 * Hh], int(0.025 * Ww), fill=col)
+    # lid floating up
+    ly = off + 0.03 * Hh - lid * 0.28 * Hh
+    if lid > 0:
+        d.ellipse([0.02 * Ww, ly, 0.98 * Ww, ly + 0.14 * Hh], fill=(185, 190, 200), outline=(140, 145, 155), width=int(4 * s))
+    out = _down(im)
+    return out
+
+STRIPS = [(255, 240, 90), (255, 225, 60), (252, 205, 35), BUSY, (248, 165, 30), (242, 130, 30), (232, 95, 35), (215, 65, 40)]
+
+def paint_strip(w=110, h=560, col=BUSY):
+    im, d = _ss(w, h)
+    s = SS
+    d.rounded_rectangle([0, 0, w * s - 1, h * s - 1], int(10 * s), fill=(255, 255, 255), outline=(200, 200, 205), width=int(3 * s))
+    d.rounded_rectangle([8 * s, 8 * s, w * s - 8 * s, h * s - 60 * s], int(6 * s), fill=col)
+    d.ellipse([w * s / 2 - 8 * s, h * s - 40 * s, w * s / 2 + 8 * s, h * s - 24 * s], fill=(120, 120, 130))
+    return _down(im)
+
+# ---------------------------------------------------------------- settings
+def house(d, x0, x1, top, base, col, roof, door=(160, 70, 60), lit=False):
+    d.rectangle([x0, top, x1, base], fill=col)
+    for k in range(0, int(x1 - x0), 22):
+        d.line([(x0, top + 20 + k * 1.0), (x1, top + 20 + k * 1.0)], fill=dk(col, 0.95), width=2) if top + 20 + k < base else None
+    d.polygon([(x0 - 40, top), (x1 + 40, top), ((x0 + x1) / 2, top - (x1 - x0) * 0.4)], fill=roof)
+    win = (255, 225, 130) if lit else (130, 170, 210)
+    for wx_ in (x0 + 40, x1 - 150):
+        d.rectangle([wx_, top + 70, wx_ + 110, top + 190], fill=(250, 250, 250))
+        d.rectangle([wx_ + 10, top + 80, wx_ + 100, top + 180], fill=win)
+        d.line([(wx_ + 55, top + 80), (wx_ + 55, top + 180)], fill=(250, 250, 250), width=6)
+    dx = (x0 + x1) / 2
+    if base - top > 300:
+        d.rectangle([dx - 50, base - 190, dx + 50, base], fill=door)
+        d.ellipse([dx + 25, base - 100, dx + 37, base - 88], fill=(240, 210, 90))
+
+def tree(d, x, base, r=110, col=(80, 150, 80)):
+    d.rectangle([x - 16, base - r * 1.6, x + 16, base], fill=(110, 75, 45))
+    for dx, dy, rr in ((0, -r * 2.0, r), (-r * 0.6, -r * 1.55, r * 0.75), (r * 0.6, -r * 1.55, r * 0.75)):
+        d.ellipse([x + dx - rr, base + dy - rr, x + dx + rr, base + dy + rr], fill=col)
+    d.ellipse([x - r * 0.5, base - r * 2.6, x + r * 0.1, base - r * 2.1], fill=lt(col, 0.2))
+
+@cached
+def suburb_plate(dawn=False):
+    if dawn:
+        arr = vgrad(PW, PH, [(0, '#2B3466'), (0.28, '#B5627A'), (0.42, '#F2A65E'), (1, '#F2A65E')])
+    else:
+        arr = vgrad(PW, PH, [(0, '#8CCBF0'), (0.4, '#FBE7C6'), (1, '#FBE7C6')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    if not dawn:
+        for cx, cy in ((260, 300), (950, 220)):
+            for k in range(4):
+                d.ellipse([cx - 120 + k * 60, cy - 40 - (k % 2) * 30, cx + k * 60, cy + 40], fill=(255, 255, 255))
+    else:
+        d.ellipse([820, 900, 1100, 1180], fill=(255, 210, 120))
+    shade = 0.55 if dawn else 1.0
+    d.rectangle([0, 1000, PW, 1520], fill=dk((150, 195, 120), shade))
+    houses = [(-60, 330, 760, (245, 225, 190), (170, 80, 70)), (420, 820, 700, (190, 215, 235), (90, 100, 130)), (900, 1330, 780, (240, 200, 210), (120, 80, 90))]
+    for x0, x1, top, c, r in houses:
+        house(d, x0, x1, top, 1180, dk(c, shade), dk(r, shade), lit=dawn)
+    for x in (380, 860):
+        tree(d, x, 1200, 95, dk((80, 150, 80), shade))
+    # hedge + fence
+    d.rectangle([0, 1180, PW, 1260], fill=dk((90, 150, 90), shade))
+    for x in range(0, PW, 46):
+        d.rectangle([x, 1200, x + 24, 1300], fill=dk((250, 250, 245), shade))
+    d.rectangle([0, 1230, PW, 1244], fill=dk((250, 250, 245), shade))
+    # sidewalk + curb
+    d.polygon([(0, 1300), (PW, 1300), (PW, 1500), (0, 1500)], fill=dk((215, 210, 200), shade))
+    for x in range(-200, PW + 200, 230):
+        d.line([(x + 40, 1300), (x, 1500)], fill=dk((185, 180, 170), shade), width=4)
+    d.rectangle([0, 1500, PW, 1530], fill=dk((175, 170, 165), shade))
+    # road
+    d.rectangle([0, 1530, PW, PH], fill=dk((75, 78, 85), shade))
+    for x in range(-40, PW, 260):
+        d.rectangle([x, 1980, x + 150, 2005], fill=dk((250, 215, 80), shade))
+    # bus stop sign
+    d.rectangle([1200, 880, 1214, 1500], fill=(120, 125, 135))
+    d.rounded_rectangle([1130, 860, 1284, 990], 14, fill=(250, 250, 250), outline=(40, 120, 200), width=8)
+    f = font(36)
+    d.text((1207 - f.getlength('BUS') / 2, 875), 'BUS', font=f, fill=(40, 120, 200))
+    d.text((1207 - f.getlength('STOP') / 2, 922), 'STOP', font=f, fill=(40, 120, 200))
+    return finish_plate(im, 0.45 if dawn else 0.35, 51)
+
+@cached
+def country_plate():
+    arr = vgrad(PW, PH, [(0, '#9CCFEA'), (0.4, '#F4E6C4'), (1, '#F4E6C4')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    for cx, cy in ((300, 330), (1000, 260)):
+        for k in range(4):
+            d.ellipse([cx - 120 + k * 60, cy - 40 - (k % 2) * 30, cx + k * 60, cy + 40], fill=(255, 255, 255))
+    d.polygon([(0, 900), (380, 760), (760, 880), (1100, 740), (PW, 820), (PW, 1300), (0, 1300)], fill=(150, 175, 100))
+    # barn
+    d.rectangle([840, 760, 1140, 1040], fill=(185, 60, 50))
+    d.polygon([(810, 770), (990, 620), (1170, 770)], fill=(120, 50, 45))
+    d.rectangle([930, 880, 1050, 1040], fill=(240, 235, 225))
+    d.line([(930, 880), (1050, 1040)], fill=(185, 60, 50), width=10)
+    d.line([(1050, 880), (930, 1040)], fill=(185, 60, 50), width=10)
+    # silo
+    d.rectangle([1160, 700, 1260, 1040], fill=(200, 200, 205))
+    d.ellipse([1160, 650, 1260, 750], fill=(170, 170, 180))
+    # wheat rows
+    d.rectangle([0, 1040, PW, 1400], fill=(225, 190, 100))
+    for k in range(14):
+        y = 1050 + k * 26
+        d.line([(0, y), (PW, y)], fill=(200, 160, 80), width=3)
+    tree(d, 160, 1060, 100, (90, 140, 70))
+    # fence
+    for x in range(-10, PW, 120):
+        d.rectangle([x, 1330, x + 22, 1470], fill=(140, 100, 65))
+    for y in (1360, 1420):
+        d.rectangle([0, y, PW, y + 16], fill=(160, 115, 75))
+    # dirt road
+    d.rectangle([0, 1470, PW, PH], fill=(185, 150, 105))
+    rng = np.random.default_rng(7)
+    for _ in range(140):
+        x, y = rng.uniform(0, PW), rng.uniform(1500, PH)
+        r = rng.uniform(3, 9)
+        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(160, 125, 85))
+    for y in (1800, 1880):
+        d.line([(0, y), (PW, y + 10)], fill=(165, 130, 90), width=10)
+    return finish_plate(im, 0.35, 61)
+
+@cached
+def snow_plate():
+    arr = vgrad(PW, PH, [(0, '#AFC6DC'), (0.45, '#E6EEF5'), (1, '#E6EEF5')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    d.polygon([(0, 950), (400, 820), (800, 930), (PW, 800), (PW, 1500), (0, 1500)], fill=(245, 248, 252))
+    rng = np.random.default_rng(3)
+    for k in range(11):
+        x = 40 + k * 125 + rng.uniform(-20, 20)
+        base = 1180 + (k % 3) * 40
+        hgt = 380 + (k % 4) * 60
+        d.rectangle([x - 14, base - 60, x + 14, base], fill=(100, 75, 55))
+        for j in range(3):
+            y0 = base - 60 - j * hgt * 0.28
+            wdt = 150 - j * 35
+            d.polygon([(x - wdt, y0), (x + wdt, y0), (x, y0 - hgt * 0.42)], fill=(40, 95, 70))
+            d.polygon([(x - wdt * 0.5, y0 - hgt * 0.2), (x, y0 - hgt * 0.42), (x + wdt * 0.5, y0 - hgt * 0.2)], fill=(250, 252, 255))
+    # house with lit window far right
+    house(d, 960, 1250, 900, 1200, (200, 120, 90), (90, 90, 110))
+    d.polygon([(920, 900), (1290, 900), (1105, 785)], fill=(250, 252, 255))
+    d.rectangle([0, 1200, PW, 1560], fill=(248, 250, 253))
+    d.rectangle([0, 1530, PW, PH], fill=(105, 110, 120))
+    for x in range(-40, PW, 260):
+        d.rectangle([x, 1980, x + 150, 2005], fill=(250, 215, 80))
+    # snowbanks
+    for x in range(-100, PW + 100, 180):
+        d.ellipse([x, 1480, x + 260, 1590], fill=(250, 252, 255))
+    return finish_plate(im, 0.3, 71)
+
+@cached
+def paintshop_plate():
+    im = Image.new('RGBA', (PW, PH), (232, 222, 205))
+    d = ImageDraw.Draw(im)
+    # pegboard wall
+    d.rectangle([0, 0, PW, 1560], fill=(215, 190, 150))
+    for y in range(40, 1560, 50):
+        for x in range(30, PW, 50):
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(180, 150, 110))
+    # big cork board where strips get pinned
+    d.rectangle([70, 280, 1226, 1060], fill=(150, 110, 70))
+    d.rectangle([90, 300, 1206, 1040], fill=(205, 165, 115))
+    rng = np.random.default_rng(2)
+    for _ in range(400):
+        x, y = rng.uniform(95, 1200), rng.uniform(305, 1035)
+        d.point((x, y), fill=(175, 135, 90))
+    # shelf with paint cans
+    d.rectangle([60, 1200, 1236, 1225], fill=(140, 95, 60))
+    for k, c in enumerate([(230, 70, 60), (60, 130, 210), (250, 200, 40), (70, 170, 100), (240, 240, 240), (150, 90, 180)]):
+        x = 110 + k * 190
+        d.rectangle([x, 1090, x + 130, 1200], fill=(195, 200, 208))
+        d.rectangle([x, 1120, x + 130, 1170], fill=c)
+        d.ellipse([x, 1075, x + 130, 1105], fill=(170, 175, 185))
+    wood_floor(d, 1560, (170, 125, 85))
+    return finish_plate(im, 0.35, 81)
+
+def workbench(img, y):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, CX, y + 330, 700, 0.35)
+    d.polygon([(60, y), (PW - 60, y), (PW, y + 80), (0, y + 80)], fill=(185, 135, 85))
+    d.rectangle([0, y + 80, PW, y + 130], fill=(140, 95, 55))
+    d.rectangle([40, y + 130, PW - 40, y + 400], fill=(120, 80, 48))
+    for x in (60, 450, 850):
+        d.rectangle([x + 20, y + 160, x + 360, y + 370], fill=(135, 92, 56), outline=(100, 65, 38), width=5)
+        d.rounded_rectangle([x + 150, y + 250, x + 230, y + 272], 8, fill=(200, 200, 205))
+    rng = np.random.default_rng(5)
+    for _ in range(14):
+        x, w = rng.uniform(80, PW - 140), rng.uniform(20, 60)
+        d.ellipse([x, y + 20, x + w, y + 20 + w * 0.3], fill=(250, 190, 20))
+
+def long_table(img, y, x0=100, x1=1196):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, (x0 + x1) / 2, y + 260, (x1 - x0) * 0.5, 0.3)
+    d.polygon([(x0 + 40, y), (x1 - 40, y), (x1, y + 70), (x0, y + 70)], fill=(150, 100, 60))
+    d.rectangle([x0, y + 70, x1, y + 110], fill=(110, 70, 40))
+    for x in (x0 + 30, x1 - 60):
+        d.rectangle([x, y + 110, x + 30, y + 320], fill=(90, 60, 35))
+    for k in range(4):
+        px = x0 + 150 + k * 260
+        d.polygon([(px, y + 15), (px + 120, y + 15), (px + 130, y + 50), (px - 10, y + 50)], fill=(250, 250, 245))
+
+def snowfall(img, t, n=40, seed=1):
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(seed)
+    xs, ph, sp, r = rng.uniform(0, PW, n), rng.uniform(0, 1, n), rng.uniform(120, 220, n), rng.uniform(5, 11, n)
+    for k in range(n):
+        y = (ph[k] * PH + t * sp[k]) % PH
+        x = xs[k] + 20 * math.sin(t * 1.5 + k)
+        d.ellipse([x - r[k], y - r[k], x + r[k], y + r[k]], fill=(255, 255, 255))
+
+def dust(img, x, y, t, n=5):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = (t * 1.6 + k / n) % 1
+        r = 20 + 50 * ph
+        d.ellipse([x + 120 * ph - r, y - 30 * ph - r, x + 120 * ph + r, y - 30 * ph + r], fill=(215, 190, 150, int(170 * (1 - ph))))
+
+PROF = dict(PRESETS['scientist'], coat=False, top=(120, 90, 60), tie=(160, 40, 40), hair='side', hair_color=(90, 70, 50), glasses=True)
+OFF1 = dict(PRESETS['boss'], top=(60, 70, 100))
+OFF2 = dict(PRESETS['woman'], top=(150, 60, 70), dress=False, bottom=(60, 60, 80))
+OFF3 = dict(PRESETS['salesman'], hat=None)
+KIDA = dict(PRESETS['kid'])
+KIDB = dict(PRESETS['girl'], child=True, top=(120, 170, 230))
+MAYOR = dict(PRESETS['grandma'], top=(40, 70, 150))
+
+# 0  Why are school buses always yellow?
+class B0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'school') - 0.05, 'tick', 0.3), (wx(self, 'buses') - 0.05, 'pop', 0.35), (wx(self, 'yellow') - 0.05, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 600, 1180)]
+    def plate(self):
+        return suburb_plate(False)
+    def dyn(self, img, t):
+        ye = wx(self, 'yellow') - 0.05
+        bu = wx(self, 'buses') - 0.05
+        fl = int(t * 3) % 2 if t >= wx(self, 'school') - 0.05 else 2
+        floor_shadow(img, 540, 1930, 520, 0.45)
+        put(img, bus_front(900, flash=fl), 540, 1440 + 5 * math.sin(t * 9))
+        ring(img, 540, 1300, 520, t, ye, col=(240, 40, 50), width=20)
+        arrow(img, 220, 760, 380, 930, t, bu)
+        P(img, SGIRL, 1110, 2290, t, 'think' if t < ye else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=20 if t < ye else 160, scale=1.0, look_dir=-1)
+
+# 1  Nope, it's not because yellow is a happy color.
+class B1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Nope') - 0.02, 'buzzer', 0.35), (wx(self, 'happy') - 0.05, 'chime', 0.4), (wx(self, 'color') + 0.05, 'pop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.02, 1.08, 640, 1250), (wx(self, 'happy') - 0.05, 1.12, 1.16, 760, 1000)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        hp = wx(self, 'happy') - 0.05
+        no = wx(self, 'color') + 0.05
+        P(img, SBOY, 330, 2270, t, 'happy' if t < no else 'nervous', arm_l=20, arm_r=140, scale=1.0, look_dir=1)
+        school_desk(img, 360, 1930, 560)
+        thought(img, 820, 880, 600, 500, t, 0.1)
+        if t >= 0.35:
+            d = ImageDraw.Draw(img)
+            sc_ = 1 + 0.08 * math.sin(t * 6) if t >= hp else 1.0
+            r = 120 * sc_
+            for k in range(12):
+                a = math.radians(k * 30 + t * 40)
+                d.line([(820 + math.cos(a) * r * 1.2, 880 + math.sin(a) * r * 1.2), (820 + math.cos(a) * r * 1.6, 880 + math.sin(a) * r * 1.6)], fill=(250, 190, 30), width=14)
+            d.ellipse([820 - r, 880 - r, 820 + r, 880 + r], fill=(255, 215, 50), outline=(230, 160, 20), width=6)
+            if t >= hp:
+                d.ellipse([780, 840, 800, 865], fill=BLK)
+                d.ellipse([840, 840, 860, 865], fill=BLK)
+                d.arc([770, 850, 870, 930], 20, 160, fill=BLK, width=10)
+        red_x(img, 820, 880, t, no, 240)
+
+# 2  In the 1930s, kids rode to school in buses of every color, and some even in horse-drawn wagons.
+class B2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '1930s') - 0.05, 'pop', 0.35), (wx(self, 'buses') - 0.1, 'swipe', 0.4),
+                (wx(self, 'every') - 0.05, 'pop', 0.3), (wx(self, 'color') - 0.05, 'pop', 0.3), (wx(self, 'horse-drawn') - 0.15, 'rattle', 0.45), (wx(self, 'wagons') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        hd = wx(self, 'horse-drawn') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1250), (wx(self, 'buses') - 0.1, 1.04, 1.08, CX, 1350), (hd, 1.0, 1.06, CX, 1350)]
+    def plate(self):
+        return country_plate()
+    def dyn(self, img, t):
+        yr = wx(self, '1930s') - 0.05
+        bs = wx(self, 'buses') - 0.1
+        hd = wx(self, 'horse-drawn') - 0.15
+        if t < bs:
+            P(img, KIDA, 420, 1980, t, 'happy', talk=False, arm_l=20, arm_r=40, scale=0.8, look_dir=1)
+            P(img, KIDB, 760, 1990, t, 'happy', arm_l=140 + 8 * math.sin(t * 6), arm_r=20, scale=0.8, phase=1, look_dir=-1)
+            chip_at(img, '1930s', CX, 700, t, yr, dot=(200, 140, 60))
+        elif t < hd:
+            u = t - bs
+            cols = [(200, 60, 50), (60, 140, 90), (70, 110, 190), (140, 100, 70)]
+            ev = wx(self, 'every') - 0.05
+            for k, c in enumerate(cols):
+                tk = k * 0.3
+                if u < tk:
+                    continue
+                x = PW + 560 - (u - tk) * 1500
+                x = PW + 250 - (u - tk) * 1500
+                y = 1850
+                floor_shadow(img, x, y + 220, 480, 0.3)
+                put(img, bus_side(900, col=c, letters=False, spin=int(t * 15)), x, y + 4 * math.sin(t * 12 + k))
+            chip_at(img, '1930s', CX, 700, t, yr, dot=(200, 140, 60))
+        else:
+            u = ease_out(clamp01((t - hd) / 0.6))
+            x = 1400 - 760 * u
+            ph = int(t * 6) % 2
+            # kids riding in the wagon (wagon box hides their legs)
+            for k, (lk, dx) in enumerate(((KIDA, 0.12), (KIDB, 0.3))):
+                P(img, lk, x + dx * 1150 + 30, 1850, t, 'happy', arm_l=140 if k == 1 else 20, arm_r=20, scale=0.72, bob=0.6, phase=k)
+            put(img, wagon_sp(1150, ph), x, 1760 + 6 * math.sin(t * 10))
+            dust(img, x + 580, 2010, t)
+
+# 3  So in 1939, a Columbia professor brought officials from all 48 states together.
+class B3(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, '1939') - 0.05, 'pop', 0.35), (wx(self, 'professor') - 0.05, 'ding', 0.35),
+                (wx(self, 'officials') - 0.05, 'swipe', 0.35), (wx(self, '48') - 0.05, 'bigpop', 0.35), (wx(self, 'together') - 0.05, 'thud', 0.35)]
+    def shots(self):
+        of = wx(self, 'officials') - 0.05
+        return [(0.0, 1.05, 1.1, 450, 1300), (of, 1.0, 1.05, CX, 1250)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        yr = wx(self, '1939') - 0.05
+        pr = wx(self, 'professor') - 0.05
+        of = wx(self, 'officials') - 0.05
+        n48 = wx(self, '48') - 0.05
+        tg = wx(self, 'together') - 0.05
+        if t >= of:
+            looks = [OFF1, OFF2, OFF3, KIDA and dict(PRESETS['worker'], hat=None)]
+            for k, lk in enumerate(looks):
+                tk = of + k * 0.15
+                if t < tk:
+                    continue
+                u = ease_out(clamp01((t - tk) / 0.3))
+                x = 520 + k * 200 + (1 - u) * 600
+                P(img, lk, x, 1800, t, 'happy' if t < tg else 'smile', talk=(k == 1 and talk_frame(t)), arm_l=20, arm_r=20 if t < tg else 130, scale=0.72, phase=k, look_dir=-1)
+            long_table(img, 1560, 420, 1290)
+        a = P(img, PROF, 270 if t >= of else 420, 2250, t, 'happy' if t < pr else 'proud', talk=talk_frame(t), arm_l=20, arm_r=140 if t >= pr else 30, scale=1.0, look_dir=1)
+        if yr <= t < pr:
+            u = ease_back(clamp01((t - yr) / 0.3), 2)
+            put(img, calendar(260, 'YEAR', '1939'), 860, 960, 0.5 + 0.5 * u, -6)
+        if pr <= t < n48:
+            chip_at(img, 'Frank Cyr', 520, 860, t, pr, dot=(60, 150, 230))
+        if t >= n48:
+            chip_at(img, '48 STATES', 800, 900, t, n48, dot=(230, 70, 70))
+
+# 4  He hung paint strips on the wall, from lemon yellow to deep orange-red.
+class B4(Sc):
+    def events(self):
+        ev = [(0.04, 'swipe', 0.3), (wx(self, 'strips') - 0.05, 'tape', 0.35)]
+        for k in range(len(STRIPS)):
+            ev.append((self.strip_t(k), 'tick' if k % 2 else 'tape', 0.25))
+        ev += [(wx(self, 'lemon') - 0.05, 'ding', 0.35), (wx(self, 'orange-red') - 0.05, 'chime', 0.35)]
+        return ev
+    def strip_t(self, k):
+        s0 = wx(self, 'paint') - 0.05
+        s1 = wx(self, 'orange-red')
+        return s0 + (s1 - s0) * k / len(STRIPS)
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1150), (wx(self, 'lemon') - 0.05, 1.08, 1.12, 500, 950), (wx(self, 'orange-red') - 0.1, 1.08, 1.12, 800, 950)]
+    def plate(self):
+        return paintshop_plate()
+    def dyn(self, img, t):
+        le = wx(self, 'lemon') - 0.05
+        orr = wx(self, 'orange-red') - 0.05
+        for k, c in enumerate(STRIPS):
+            tk = self.strip_t(k)
+            if t < tk:
+                continue
+            u = ease_back(clamp01((t - tk) / 0.25), 2)
+            x = 190 + k * 131
+            put(img, paint_strip(110, 560, c), x, 680 - 60 * (1 - u), 1.0, 3 * math.sin(k * 2.1))
+            d = ImageDraw.Draw(img)
+            d.ellipse([x - 12, 400 - 12 - 60 * (1 - u), x + 12, 400 + 12 - 60 * (1 - u)], fill=(220, 50, 50))
+        if t >= le:
+            ring(img, 190, 680, 110, t, le, col=(60, 150, 230), width=12)
+        if t >= orr:
+            ring(img, 190 + 7 * 131, 680, 110, t, orr, col=(60, 150, 230), width=12)
+        reach = 0 if t < le else clamp01((t - le) / max(0.3, orr - le))
+        P(img, PROF, 300 + 640 * ease_in_out(reach), 2280, t, 'think' if t < le else 'happy', talk=talk_frame(t), arm_l=20, arm_r=150 + 6 * math.sin(t * 5), scale=1.0, look_dir=1 if reach < 0.6 else -1)
+
+# 5  But some towns actually wanted red, white and blue buses!
+class B5(Sc):
+    def events(self):
+        return [(0.02, 'scratch', 0.4), (wx(self, 'towns') - 0.05, 'swipe', 0.35), (wx(self, 'red') - 0.05, 'pop', 0.3),
+                (wx(self, 'white') - 0.05, 'pop', 0.3), (wx(self, 'blue') - 0.05, 'pop', 0.3), (wx(self, 'buses') - 0.05, 'boom', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1300), (wx(self, 'red') - 0.05, 1.08, 1.12, 640, 1450)]
+    def plate(self):
+        return street_plate()
+    def dyn(self, img, t):
+        tw = wx(self, 'towns') - 0.05
+        rd = wx(self, 'red') - 0.05
+        wh = wx(self, 'white') - 0.05
+        bl = wx(self, 'blue') - 0.05
+        u = ease_out(clamp01((t - tw) / 0.7)) if t >= tw else 0
+        x = PW + 700 - (PW + 700 - 640) * u
+        bands = [(205, 50, 50)]
+        if t >= wh:
+            bands.append((250, 250, 250))
+        if t >= bl:
+            bands.append((50, 80, 170))
+        stripes = bands if t >= rd else None
+        floor_shadow(img, x, 2080, 520, 0.35)
+        put(img, bus_side(1050, col=(250, 250, 250) if stripes else (200, 200, 205), letters=False, stripes=stripes, spin=int(t * 15) if u < 1 else 0), x, 1860 + (4 * math.sin(t * 12) if u < 1 else 0))
+        P(img, MAYOR, 110, 2310, t, 'proud' if t >= rd else 'happy', talk=talk_frame(t), arm_l=20, arm_r=160 if t >= rd else 40, scale=0.7, look_dir=1)
+        P(img, SBOY, 1200, 2310, t, 'shocked' if t >= rd else 'think', arm_l=150 if t >= bl else 20, arm_r=20, scale=0.68, look_dir=-1)
+
+# 6  They picked a yellow-orange, because with black letters, it's easiest to see in early morning and late afternoon.
+class B6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'picked') - 0.05, 'ding', 0.4), (wx(self, 'because') - 0.05, 'swipe', 0.4),
+                (wx(self, 'black') - 0.05, 'pop', 0.35), (wx(self, 'easiest') - 0.05, 'chime', 0.35), (wx(self, 'early') - 0.05, 'riser', 0.3), (wx(self, 'afternoon') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        bc = wx(self, 'because') - 0.05
+        return [(0.0, 1.05, 1.1, 640, 900), (bc, 1.0, 1.04, CX, 1450), (wx(self, 'black') - 0.05, 1.12, 1.16, 640, 1450), (wx(self, 'easiest') - 0.05, 1.0, 1.06, CX, 1350)]
+    def plate(self):
+        return suburb_plate(True)
+    def dyn(self, img, t):
+        pk = wx(self, 'picked') - 0.05
+        bc = wx(self, 'because') - 0.05
+        bk = wx(self, 'black') - 0.05
+        es = wx(self, 'easiest') - 0.05
+        if t < bc:
+            # cut-in: the strip board in the paint shop, one strip chosen
+            img.paste(paintshop_plate(), (0, 0))
+            for k, c in enumerate(STRIPS):
+                x = 190 + k * 131
+                lift = -80 * ease_back(clamp01((t - pk) / 0.3), 2) if (k == 3 and t >= pk) else 0
+                put(img, paint_strip(110, 560, c), x, 680 + lift, 1.25 if (k == 3 and t >= pk) else 1.0)
+            ring(img, 190 + 3 * 131, 600, 150, t, pk, col=(60, 190, 90))
+            check_mark(img, 190 + 3 * 131 + 120, 360, t, pk + 0.15, 70)
+            P(img, PROF, 1020, 2280, t, 'proud' if t >= pk else 'think', talk=talk_frame(t), arm_l=150, arm_r=20, scale=1.0, look_dir=-1)
+            return
+        # dim street at dawn: dark cars fade into the gloom, the yellow bus pops
+        d = ImageDraw.Draw(img)
+        for k, x in enumerate((180, 1120)):
+            d.rounded_rectangle([x - 150, 1590, x + 150, 1700], 30, fill=(55, 55, 70))
+            d.rounded_rectangle([x - 90, 1540, x + 90, 1600], 20, fill=(45, 45, 60))
+            for wxp in (x - 90, x + 90):
+                d.ellipse([wxp - 32, 1670, wxp + 32, 1734], fill=(20, 20, 25))
+        u = ease_out(clamp01((t - bc) / 0.6))
+        x = PW + 600 - (PW + 600 - 640) * u
+        # headlight glow
+        glow = Image.new('RGBA', (900, 500), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).ellipse([0, 100, 900, 400], fill=(255, 230, 160, 70))
+        paste_at(img, glow.filter(ImageFilter.GaussianBlur(40)), int(x - 950), int(1640))
+        floor_shadow(img, x, 2090, 520, 0.4)
+        put(img, bus_side(1000, spin=int(t * 15) if u < 1 else 0), x, 1870 + (4 * math.sin(t * 12) if u < 1 else 0))
+        if t >= bk:
+            ly = 1870 - 0.189 * 1000
+            ring(img, x + 100, ly, 175, t, bk, col=(240, 40, 50), width=14)
+            arrow(img, x + 420, ly - 330, x + 250, ly - 140, t, bk + 0.1)
+        if t >= es:
+            P(img, KIDB, 1180, 2300, t, 'happy', arm_l=150 + 10 * math.sin(t * 8), arm_r=20, scale=0.85, look_dir=-1)
+            check_mark(img, 1180, 1660, t, wx(self, 'afternoon') - 0.05, 70)
+
+# 7  Minnesota held out the longest, until 1974.
+class B7(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Minnesota') - 0.05, 'wind', 0.4), (wx(self, 'held') - 0.05, 'thud', 0.35), (wx(self, 'longest') - 0.05, 'tick', 0.3), (wx(self, '1974') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1400), (wx(self, '1974') - 0.05, 1.08, 1.12, 700, 1200)]
+    def plate(self):
+        return snow_plate()
+    def dyn(self, img, t):
+        hd = wx(self, 'held') - 0.05
+        yr = wx(self, '1974') - 0.05
+        orange = (240, 140, 30)
+        col = orange if t < yr else tuple(int(orange[i] + (BUSY[i] - orange[i]) * clamp01((t - yr) / 0.5)) for i in range(3))
+        floor_shadow(img, 600, 2110, 540, 0.35)
+        put(img, bus_side(1050, col=col), 560, 1880)
+        P(img, dict(PRESETS['boy'], top=(200, 60, 60)),
+          1160, 2310, t, 'think' if t < hd else ('angry' if t < yr else 'happy'), arm_l=20 if t < hd else 150, arm_r=20, scale=0.8, look_dir=-1)
+        if t >= yr:
+            u = ease_back(clamp01((t - yr) / 0.3), 2)
+            put(img, calendar(300, 'YEAR', '1974'), 700, 900, 0.5 + 0.5 * u, -6)
+        snowfall(img, t)
+
+# 8  And the color has an official name: National School Bus Glossy Yellow.
+class B8(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'official') - 0.05, 'thud', 0.45), (wx(self, 'name') - 0.05, 'pop', 0.3),
+                (wx(self, 'National') - 0.05, 'riser', 0.35), (wx(self, 'Glossy') - 0.05, 'bigpop', 0.4), (wx(self, 'Yellow') - 0.02, 'chime', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1250), (wx(self, 'National') - 0.05, 1.1, 1.15, 700, 1150)]
+    def plate(self):
+        return paintshop_plate()
+    def dyn(self, img, t):
+        of = wx(self, 'official') - 0.05
+        na = wx(self, 'National') - 0.05
+        gl = wx(self, 'Glossy') - 0.05
+        workbench(img, 1420)
+        lid = ease_out(clamp01((t - gl) / 0.4)) if t >= gl else 0
+        sp = paint_can(640, BUSY, ('SCHOOL BUS', 'YELLOW'), lid)
+        put(img, sp, 780, 1420 - sp.height / 2 + 40, 1.0 + 0.02 * math.sin(t * 3))
+        if t >= gl:
+            for k in range(5):
+                sparkle(img, 540 + k * 120, 560 - (k % 2) * 80, 34, t + k)
+        if t >= of:
+            u = ease_back(clamp01((t - of) / 0.25), 2.5)
+            st = Image.new('RGBA', (420, 170), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(st)
+            sd.rounded_rectangle([6, 6, 414, 164], 20, outline=(210, 40, 40), width=12)
+            f = font(70)
+            sd.text((210 - f.getlength('OFFICIAL') / 2, 40), 'OFFICIAL', font=f, fill=(210, 40, 40))
+            put(img, st, 330, 640, 1.8 - 0.8 * u, 12)
+        P(img, OFFICIAL, 230, 2290, t, 'smile' if t < na else 'proud', talk=talk_frame(t), arm_l=20, arm_r=140 if t >= of else 30, scale=1.0, look_dir=1)
+
+# 9  So next time one drives by, you'll know exactly why.
+class B9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (0.1, 'swipe', 0.45), (wx(self, 'drives') - 0.05, 'squeak', 0.3), (wx(self, 'know') - 0.05, 'ding', 0.35), (wx(self, 'why') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        kn = wx(self, 'know') - 0.05
+        return [(0.0, 1.0, 1.04, CX, 1350), (kn, 1.0, 1.08, 600, 1180)]
+    def plate(self):
+        return suburb_plate(False)
+    def dyn(self, img, t):
+        dr = wx(self, 'drives') - 0.1
+        kn = wx(self, 'know') - 0.05
+        if t < kn:
+            u = ease_out(clamp01((t - 0.0) / max(0.5, kn - 0.1)))
+            x = PW + 600 - (PW + 600 - 560) * u
+            P(img, SGIRL, 1150, 2310, t, 'happy', arm_l=150 + 15 * math.sin(t * 10), arm_r=20, scale=0.85, look_dir=-1)
+            floor_shadow(img, x, 2090, 520, 0.4)
+            put(img, bus_side(1000, spin=int(t * 15) if u < 0.97 else 0), x, 1870 + (4 * math.sin(t * 12) if u < 0.97 else 0))
+        else:
+            fl = int(t * 3) % 2
+            floor_shadow(img, 540, 1930, 520, 0.45)
+            put(img, bus_front(900, flash=fl), 540, 1440 + 5 * math.sin(t * 9))
+            ring(img, 540, 1300, 520, t, wx(self, 'why') - 0.05, col=(240, 40, 50), width=20)
+            P(img, SGIRL, 1110, 2290, t, 'proud', arm_l=150, arm_r=160, scale=1.0, look_dir=-1)
+
+SCENES = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9]

@@ -1,31 +1,34 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why do pen caps have a tiny hole? (2026-12-04)
-# Sources: Snopes "holes in pen caps prevent choking" (true): hole is there to comply with ISO 11540 (requirements to reduce the
-#            risk of asphyxiation from caps of writing instruments), first implemented 1993, revised 2014/2021; BIC: "Our vented
-#            caps comply with international safety standards ISO11540"; side hole on the clear barrel "allows for air to pass to
-#            balance the air pressure so the ink can come out".
-#          Reader's Digest: BIC: hole "is to prevent the cap from completely obstructing the airway if accidentally inhaled".
-#          Maketecheasier (BIC data sheet + 75th anniversary press kit): "Ventilated cap - reduces asphyxiation hazard by inhalation";
-#            barrel hole "balances the pressure inside and outside the pen, pushes the ink towards the tip and prevents leakage";
-#            ISO 11540 first implemented 1993; caps too large to swallow are exempt (BIC spokeswoman).
-#          Mental Floss: reason "has nothing to do with pen function"; caps large enough that you can't swallow them don't need holes.
-# Cut (single-source): 8 L/min airflow figure, 16 mm threshold, exact year BIC started venting caps.
-TITLE = "Why Pen Caps Have a Tiny Hole 🖊️"
-HOOK_TEXT = "WHY THE\nTINY HOLE?!"
+# Topic: Why are school buses yellow? (2026-12-05)
+# Sources: Smithsonian "The History of How School Buses Became Yellow": Frank Cyr's 1930s study found children riding in trucks and
+#            buses of all different colors and even horse-drawn wagons; 1939 conference at Columbia Teachers College, 7 days,
+#            44 standards; Cyr hung paint strips on the wall from lemon yellow to deep orange-red; some districts wanted red,
+#            white and blue; color first "National School Bus Chrome", now "National School Bus Glossy Yellow".
+#          Wikipedia "Frank W. Cyr": April 1939, transportation officials from the 48 states, Teachers College Columbia; buses of
+#            every imaginable color, horse-drawn wheat wagons; one district red, white and blue; yellow with black lettering
+#            easiest to see in early morning and late afternoon; Minnesota last holdout, changed 1974.
+#          Wikipedia "School bus yellow": yellow-orange chosen because black lettering on it was most legible in semi-darkness;
+#            48 states; National School Bus Glossy Yellow.
+#          Mental Floss "Why Are School Buses Yellow?": 1939, Cyr, 44 standards, lemon-yellow to orange-red strips, easiest to
+#            see in early morning and evening, by 1974 all states used it, lone holdout Minnesota.
+# Cut (single-source): cone/peripheral-vision explanation, "camouflage" quote, $5,000 funder, 50 shades count.
+TITLE = "Why School Buses Are Yellow 🚌"
+HOOK_TEXT = "WHY ALWAYS\nYELLOW?!"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why does your pen cap have a tiny hole in the top?"),
-    ws("Nope, it's not to keep the ink from drying out."),
-    ws("Pen caps get chewed on a lot in class, and once in a while, someone breathes one in by accident."),
-    ws("That tiny hole lets air pass through the cap, so it can't fully block their airway."),
-    ws("Wait, then why is there a hole on the side of a clear pen?"),
-    ws("That one really is for the pen: it balances the air pressure, so the ink flows and doesn't leak."),
-    ws("The cap hole is actually an international safety rule from") + [W("1993.", "nineteen ninety three.")],
-    ws("And caps too big to swallow don't even need one."),
-    ws("It's a tiny safety vent, hiding on top of almost every pen cap."),
+    ws("Why are school buses always yellow?"),
+    ws("Nope, it's not because yellow is a happy color."),
+    ws("In the") + [W("1930s,", "nineteen thirties,")] + ws("kids rode to school in buses of every color, and some even in horse-drawn wagons."),
+    ws("So in") + [W("1939,", "nineteen thirty nine,")] + ws("a Columbia professor brought officials from all") + [W("48", "forty eight")] + ws("states together."),
+    ws("He hung paint strips on the wall, from lemon yellow to deep orange-red."),
+    ws("But some towns actually wanted red, white and blue buses!"),
+    ws("They picked a yellow-orange, because with black letters, it's easiest to see in early morning and late afternoon."),
+    ws("Minnesota held out the longest, until") + [W("1974.", "nineteen seventy four.")],
+    ws("And the color has an official name: National School Bus Glossy Yellow."),
+    ws("So next time one drives by, you'll know exactly why."),
 ]
