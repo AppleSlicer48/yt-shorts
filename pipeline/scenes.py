@@ -1,4 +1,4 @@
-"""Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Is Almost Everything a Rectangle? - scenes (rectangle scenes at the bottom). Older: Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -6739,4 +6739,823 @@ class B9(Sc):
             ring(img, 540, 1300, 520, t, wx(self, 'why') - 0.05, col=(240, 40, 50), width=20)
             P(img, SGIRL, 1110, 2290, t, 'proud', arm_l=150, arm_r=160, scale=1.0, look_dir=-1)
 
-SCENES = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9]
+BUS_SCENES = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9]
+
+# ============================================================================ Why Is Almost Everything a Rectangle? (2026-12-06)
+RRED = (240, 40, 50)
+RGRN = (60, 190, 90)
+CARD = (196, 150, 100)
+CARD_D = (160, 115, 70)
+CARD_L = (222, 184, 138)
+
+def rect_trace(img, x0, y0, x1, y1, t, t0, col=RRED, width=16, dur=0.5, corners=True):
+    """Animated outline drawn around a rectangle, then right-angle corner marks."""
+    if t < t0:
+        return
+    u = ease_in_out(clamp01((t - t0) / dur))
+    pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    seg = [abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]) for i in range(4)]
+    tot = sum(seg)
+    L = tot * u
+    path = [pts[0]]
+    for i in range(4):
+        if L <= 0:
+            break
+        f = min(1.0, L / seg[i])
+        path.append((pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f))
+        L -= seg[i]
+    d = ImageDraw.Draw(img)
+    for c_, w_ in (((255, 255, 255), width + 12), (col, width)):
+        d.line(path, fill=c_, width=w_, joint='curve')
+    if corners and u >= 1:
+        k = clamp01((t - t0 - dur) / 0.25)
+        m = 60 * ease_back(k, 2)
+        for (cx, cy, sx, sy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x1, y1, -1, -1), (x0, y1, 1, -1)):
+            if m > 2:
+                d.rectangle([min(cx, cx + sx * m), min(cy, cy + sy * m), max(cx, cx + sx * m), max(cy, cy + sy * m)],
+                            outline=(255, 220, 60), width=8)
+
+_PH5 = {}
+def phone_big(w=600, screen=True, glow=0.0):
+    key = (w, screen, round(glow, 2))
+    if key in _PH5:
+        return _PH5[key]
+    h = int(w * 2.05)
+    im, d = _ss(w, h)
+    s = SS
+    R = int(w * 0.14) * s
+    d.rounded_rectangle([0, 0, w * s - 1, h * s - 1], R, fill=(28, 28, 36))
+    d.rounded_rectangle([4 * s, 4 * s, w * s - 4 * s, h * s - 4 * s], R - 4 * s, outline=(95, 95, 110), width=3 * s)
+    m = int(w * 0.045) * s
+    sw, sh = w * s - 2 * m, h * s - 2 * m
+    wall = Image.new('RGBA', (sw, sh))
+    wd = ImageDraw.Draw(wall)
+    for y in range(0, sh, 4):
+        k = y / sh
+        c = (int(250 - 60 * k), int(150 - 40 * k + 40 * k * k), int(200 + 40 * k))
+        wd.rectangle([0, y, sw, y + 4], fill=c)
+    # soft blobs on the wallpaper
+    for (bx, by, br, bc) in ((0.2, 0.25, 0.35, (255, 200, 220, 90)), (0.85, 0.6, 0.4, (150, 120, 240, 90)), (0.4, 0.9, 0.3, (255, 170, 120, 80))):
+        wd.ellipse([sw * bx - sw * br, sh * by - sw * br, sw * bx + sw * br, sh * by + sw * br], fill=bc)
+    wall = wall.filter(ImageFilter.GaussianBlur(30 * s))
+    mask = Image.new('L', (sw, sh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], R - m, fill=255)
+    im.paste(wall, (m, m), mask)
+    if screen:
+        cols = [(250, 90, 90), (80, 170, 240), (250, 190, 50), (90, 200, 120), (170, 110, 230), (250, 130, 60),
+                (60, 200, 200), (240, 100, 170), (120, 130, 250), (250, 220, 90), (100, 190, 90), (230, 80, 120),
+                (80, 140, 220), (250, 160, 90), (150, 210, 70), (200, 90, 220)]
+        iw = w * 0.17
+        for k in range(16):
+            cx = w * (0.19 + (k % 4) * 0.207)
+            cy = h * (0.15 + (k // 4) * 0.12)
+            c = cols[k]
+            d.rounded_rectangle([(cx - iw / 2) * s, (cy - iw / 2) * s, (cx + iw / 2) * s, (cy + iw / 2) * s], int(iw * 0.26) * s, fill=c)
+            g = k % 4
+            gx, gy, gr = cx * s, cy * s, iw * 0.24 * s
+            if g == 0:
+                d.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], outline=(255, 255, 255), width=int(5 * s))
+            elif g == 1:
+                d.polygon([(gx - gr, gy + gr), (gx, gy - gr), (gx + gr, gy + gr)], fill=(255, 255, 255))
+            elif g == 2:
+                d.rounded_rectangle([gx - gr, gy - gr * 0.7, gx + gr, gy + gr * 0.7], int(gr * 0.3), fill=(255, 255, 255))
+            else:
+                d.ellipse([gx - gr * 0.5, gy - gr * 0.5, gx + gr * 0.5, gy + gr * 0.5], fill=(255, 255, 255))
+        # dock
+        d.rounded_rectangle([w * 0.09 * s, h * 0.86 * s, w * 0.91 * s, h * 0.96 * s], int(w * 0.07) * s, fill=(255, 255, 255, 90))
+        for k in range(4):
+            cx = w * (0.21 + k * 0.193)
+            d.rounded_rectangle([(cx - iw * 0.45) * s, h * 0.875 * s, (cx + iw * 0.45) * s, (h * 0.875 + iw * 0.9) * s], int(iw * 0.24) * s, fill=cols[k * 3 + 1])
+    # camera pill
+    d.rounded_rectangle([w * 0.36 * s, h * 0.022 * s, w * 0.64 * s, h * 0.045 * s], int(w * 0.04) * s, fill=(15, 15, 20))
+    out = _down(im)
+    _PH5[key] = out
+    return out
+
+@cached
+def room_plate():
+    """Teen bedroom: door, bookshelf, bed, window, posters, rug."""
+    im = Image.new('RGBA', (PW, PH), (196, 178, 226))
+    d = ImageDraw.Draw(im)
+    # wallpaper stripes
+    for x in range(0, PW, 90):
+        d.rectangle([x, 0, x + 44, 1500], fill=(188, 170, 220))
+    # fairy lights
+    for k in range(16):
+        x = 40 + k * 80
+        y = 210 + 30 * math.sin(k * 0.9)
+        d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=[(255, 230, 120), (255, 160, 190), (150, 220, 255)][k % 3])
+    d.line([(40 + k * 80, 210 + 30 * math.sin(k * 0.9)) for k in range(16)], fill=(90, 80, 110), width=3)
+    # baseboard + floor
+    wood_floor(d, 1500, (178, 130, 88))
+    d.rectangle([0, 1470, PW, 1510], fill=(245, 242, 250))
+    # door (left)
+    d.rectangle([40, 640, 420, 1480], fill=(250, 248, 245))
+    d.rectangle([66, 664, 394, 1480], fill=(236, 222, 205))
+    for (y0, y1) in ((700, 1030), (1080, 1440)):
+        d.rectangle([100, y0, 360, y1], outline=(212, 196, 176), width=10)
+    d.ellipse([340, 1080, 372, 1112], fill=(210, 170, 70))
+    # bookshelf (middle-right, up high)
+    d.rectangle([520, 620, 900, 1180], fill=(150, 104, 66))
+    d.rectangle([540, 640, 880, 1160], fill=(112, 76, 46))
+    rng = np.random.default_rng(12)
+    bcols = [(230, 80, 90), (80, 150, 220), (250, 200, 70), (110, 190, 130), (170, 110, 210), (250, 140, 80), (240, 240, 235)]
+    for sy in (640, 815, 990):
+        d.rectangle([540, sy + 160, 880, sy + 172], fill=(150, 104, 66))
+        x = 552
+        while x < 860:
+            bw = int(rng.uniform(26, 44))
+            bh = int(rng.uniform(110, 150))
+            c = bcols[int(rng.integers(0, len(bcols)))]
+            d.rectangle([x, sy + 160 - bh, x + bw, sy + 160], fill=c)
+            d.rectangle([x + 5, sy + 160 - bh + 18, x + bw - 5, sy + 160 - bh + 26], fill=dk(c, 0.8))
+            x += bw + 3
+    # window (upper right)
+    window(d, 990, 420, 1240, 760, 'city')
+    # poster
+    d.rectangle([560, 330, 820, 540], fill=(255, 245, 230))
+    d.rectangle([580, 350, 800, 520], fill=(120, 200, 220))
+    d.ellipse([640, 380, 740, 480], fill=(255, 200, 90))
+    # bed (right, lower)
+    d.rounded_rectangle([930, 1060, 1300, 1260], 30, fill=(250, 248, 245))
+    d.rectangle([900, 1240, 1310, 1420], fill=(250, 170, 200))
+    d.rectangle([900, 1240, 1310, 1270], fill=(255, 205, 225))
+    d.rounded_rectangle([960, 1150, 1180, 1250], 40, fill=(255, 255, 255))
+    for x in range(920, 1300, 60):
+        d.line([(x, 1290), (x + 30, 1410)], fill=(240, 150, 185), width=6)
+    d.rectangle([900, 1420, 1310, 1500], fill=(150, 104, 66))
+    # rug
+    d.ellipse([180, 1800, 1120, 2120], fill=(250, 200, 120))
+    d.ellipse([240, 1830, 1060, 2090], outline=(240, 170, 90), width=12)
+    return finish_plate(im, 0.38, 61)
+
+ROOM_DOOR = (40, 640, 420, 1480)
+ROOM_BOOKS = (520, 620, 900, 1180)
+ROOM_BED = (900, 1060, 1310, 1500)
+
+@cached
+def pizzeria_plate():
+    im = Image.new('RGBA', (PW, PH), (170, 70, 55))
+    d = ImageDraw.Draw(im)
+    # brick wall
+    for r in range(0, 30):
+        y = r * 56
+        off = 0 if r % 2 == 0 else 60
+        for x in range(-120 + off, PW + 120, 120):
+            c = (176 + (x * 7 + r * 13) % 22, 74 + (x * 3 + r) % 16, 58)
+            d.rectangle([x + 4, y + 4, x + 116, y + 52], fill=c)
+    # oven arch
+    d.rectangle([700, 640, 1240, 1300], fill=(120, 120, 128))
+    d.pieslice([760, 700, 1180, 1120], 180, 360, fill=(40, 30, 28))
+    d.rectangle([760, 910, 1180, 1120], fill=(40, 30, 28))
+    glow = Image.new('RGBA', (420, 240), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([30, 60, 390, 230], fill=(255, 150, 40, 200))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30)), (760, 900))
+    for k in range(5):
+        fx = 830 + k * 70
+        d.polygon([(fx, 1110), (fx + 30, 990 - (k % 2) * 40), (fx + 60, 1110)], fill=(255, 190, 60))
+    # menu board (no text, just lines/pictures)
+    d.rectangle([60, 420, 600, 860], fill=(45, 50, 48))
+    d.rectangle([60, 420, 600, 860], outline=(150, 104, 66), width=18)
+    for k in range(4):
+        y = 500 + k * 85
+        d.ellipse([110, y - 26, 162, y + 26], fill=(240, 190, 90))
+        d.line([(190, y), (440, y)], fill=(235, 235, 225), width=10)
+        d.line([(480, y), (550, y)], fill=(250, 210, 90), width=10)
+    # lamps
+    for x in (300, 970):
+        d.line([(x, 0), (x, 260)], fill=(40, 40, 40), width=6)
+        d.pieslice([x - 90, 230, x + 90, 350], 180, 360, fill=(40, 120, 80))
+    # counter
+    d.rectangle([0, 1480, PW, 1560], fill=(230, 225, 215))
+    d.rectangle([0, 1560, PW, PH], fill=(60, 120, 85))
+    for x in range(0, PW, 110):
+        d.rectangle([x + 8, 1600, x + 100, PH], outline=(50, 100, 70), width=6)
+    # stacked boxes on the wall shelf
+    d.rectangle([60, 1040, 600, 1060], fill=(120, 85, 55))
+    for k in range(5):
+        y = 1040 - (k + 1) * 46
+        d.rectangle([110 + k * 3, y, 540 - k * 3, y + 42], fill=CARD if k % 2 else CARD_L, outline=CARD_D, width=3)
+    return finish_plate(im, 0.42, 63)
+
+@cached
+def truckbay_plate():
+    im = Image.new('RGBA', (PW, PH), (205, 200, 190))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 140):
+        d.rectangle([x, 0, x + 8, 1600], fill=(185, 180, 170))
+    # roll-up door frame with truck rear inside
+    d.rectangle([140, 520, 1160, 1620], fill=(90, 90, 98))
+    d.rectangle([180, 560, 1120, 1600], fill=(60, 60, 66))
+    for y in range(560, 640, 20):
+        d.line([(180, y), (1120, y)], fill=(130, 130, 140), width=8)
+    # truck box (rear view)
+    d.rectangle([210, 660, 1090, 1540], fill=(240, 240, 238))
+    d.rectangle([250, 700, 1050, 1480], fill=(70, 62, 58))   # open cargo area
+    for x in range(270, 1050, 60):
+        d.line([(x, 700), (x, 1480)], fill=(80, 72, 66), width=4)
+    d.rectangle([200, 1540, 1100, 1600], fill=(70, 70, 76))
+    d.rectangle([230, 1500, 330, 1540], fill=(230, 60, 50))
+    d.rectangle([970, 1500, 1070, 1540], fill=(230, 60, 50))
+    # floor
+    d.rectangle([0, 1620, PW, PH], fill=(150, 150, 155))
+    for k in range(12):
+        y = 1620 + int(684 * (k / 12) ** 1.6)
+        d.line([(0, y), (PW, y)], fill=(140, 140, 145), width=3)
+    d.rectangle([0, 1640, PW, 1670], fill=(250, 200, 40))
+    for x in range(0, PW, 80):
+        d.polygon([(x, 1640), (x + 40, 1640), (x + 10, 1670), (x - 30, 1670)], fill=(30, 30, 30))
+    return finish_plate(im, 0.4, 65)
+
+def cbox_face(w, h, tape=True):
+    sp = Image.new('RGBA', (int(w), int(h)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sp)
+    d.rectangle([0, 0, w - 1, h - 1], fill=CARD, outline=CARD_D, width=4)
+    if tape:
+        d.rectangle([w * 0.42, 0, w * 0.58, h * 0.45], fill=(215, 190, 150))
+    d.line([(w * 0.12, h * 0.75), (w * 0.38, h * 0.75)], fill=CARD_D, width=4)
+    return sp
+
+def cookie(d, cx, cy, r, seed=0):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(210, 150, 80), outline=(170, 110, 55), width=5)
+    rng = np.random.default_rng(seed)
+    for _ in range(6):
+        a, rr = rng.uniform(0, 6.28), rng.uniform(0.1, 0.7) * r
+        x, y = cx + math.cos(a) * rr, cy + math.sin(a) * rr
+        d.ellipse([x - r * 0.11, y - r * 0.09, x + r * 0.11, y + r * 0.09], fill=(80, 45, 25))
+
+TRAY = (170, 640, 1126, 1300)   # outer frame (top-down)
+TIN = (210, 680, 1086, 1260)    # inner area 876 x 580
+
+def tray(img, glow_gap=0.0):
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = TRAY
+    sh = Image.new('RGBA', (x1 - x0 + 80, y1 - y0 + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([40, 40, x1 - x0 + 40, y1 - y0 + 40], fill=(0, 0, 0, 110))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)), (x0 - 20, y0 - 10))
+    d.rectangle(TRAY, fill=(205, 210, 220))
+    d.rectangle([x0 + 10, y0 + 10, x1 - 10, y1 - 10], outline=(235, 238, 245), width=8)
+    d.rectangle(TIN, fill=(150, 156, 168))
+    if glow_gap > 0:
+        ov = Image.new('RGBA', (TIN[2] - TIN[0], TIN[3] - TIN[1]), RRED + (int(230 * glow_gap),))
+        img.alpha_composite(ov, (TIN[0], TIN[1]))
+
+CIRC_R = 72
+def circle_slots():
+    out = []
+    for r in range(4):
+        for c in range(6):
+            out.append((TIN[0] + CIRC_R + c * 2 * CIRC_R + 6, TIN[1] + CIRC_R + r * 2 * CIRC_R + 4))
+    return out
+
+def rect_slots():
+    out = []
+    w, h = (TIN[2] - TIN[0]) / 4, (TIN[3] - TIN[1]) / 4
+    for r in range(4):
+        for c in range(4):
+            out.append((TIN[0] + c * w, TIN[1] + r * h, w, h))
+    return out
+
+BLOCK_COLS = [(240, 90, 100), (80, 160, 230), (250, 200, 70), (110, 195, 130), (175, 115, 220), (250, 145, 80)]
+
+def pizza_sp(r=300, slices=True):
+    im, d = _ss(2 * r + 20, 2 * r + 20)
+    s = SS
+    c = (r + 10) * s
+    d.ellipse([c - r * s, c - r * s, c + r * s, c + r * s], fill=(214, 150, 70))
+    rr = r * 0.86 * s
+    d.ellipse([c - rr, c - rr, c + rr, c + rr], fill=(200, 60, 40))
+    rr2 = r * 0.82 * s
+    d.ellipse([c - rr2, c - rr2, c + rr2, c + rr2], fill=(250, 205, 100))
+    rng = np.random.default_rng(4)
+    for _ in range(9):
+        a, q = rng.uniform(0, 6.28), rng.uniform(0.15, 0.68)
+        x, y = c + math.cos(a) * q * r * s, c + math.sin(a) * q * r * s
+        pr = r * 0.11 * s
+        d.ellipse([x - pr, y - pr, x + pr, y + pr], fill=(190, 50, 40))
+        d.ellipse([x - pr * 0.4, y - pr * 0.5, x - pr * 0.05, y - pr * 0.15], fill=(220, 90, 70))
+    if slices:
+        for k in range(4):
+            a = math.radians(k * 45 + 10)
+            d.line([(c - math.cos(a) * rr2, c - math.sin(a) * rr2), (c + math.cos(a) * rr2, c + math.sin(a) * rr2)], fill=(230, 175, 80), width=4 * s)
+    return _down(im)
+
+def pbox_3d(w=640, lid=0.0):
+    """Closed/open pizza box, 3/4 view. lid 0 = closed, 1 = open."""
+    dep = w * 0.42
+    hgt = w * 0.13
+    W_ = int(w + dep * 0.55 + 20)
+    H_ = int(dep * 0.55 + hgt + w * 0.9 + 20)
+    im, d = _ss(W_, H_)
+    s = SS
+    ox, oy = 10, H_ - hgt - 10
+    # front face
+    fr = [(ox, oy), (ox + w, oy), (ox + w, oy + hgt), (ox, oy + hgt)]
+    sk = (dep * 0.55, -dep * 0.55)
+    top = [(ox, oy), (ox + w, oy), (ox + w + sk[0], oy + sk[1]), (ox + sk[0], oy + sk[1])]
+    side = [(ox + w, oy), (ox + w + sk[0], oy + sk[1]), (ox + w + sk[0], oy + sk[1] + hgt), (ox + w, oy + hgt)]
+    S_ = lambda P_: [(x * s, y * s) for x, y in P_]
+    d.polygon(S_(side), fill=CARD_D)
+    if lid <= 0:
+        d.polygon(S_(top), fill=CARD_L, outline=CARD_D)
+        # vents + printed generic pizza circle
+        cx, cy = ox + w / 2 + sk[0] / 2, oy + sk[1] / 2
+        d.ellipse([(cx - w * 0.2) * s, (cy - dep * 0.2) * s, (cx + w * 0.2) * s, (cy + dep * 0.2) * s], outline=(200, 60, 45), width=6 * s)
+    else:
+        d.polygon(S_(top), fill=(140, 100, 60))
+        # lid rises from back edge
+        bx0, bx1 = (ox + sk[0], oy + sk[1]), (ox + w + sk[0], oy + sk[1])
+        L = dep * 0.78
+        a = math.radians(90 * lid)
+        dx, dy = sk[0] / dep * math.cos(a) * -L, -L * math.sin(a) + sk[1] / dep * math.cos(a) * -L
+        lid_p = [bx0, bx1, (bx1[0] + dx, bx1[1] + dy), (bx0[0] + dx, bx0[1] + dy)]
+        d.polygon(S_(lid_p), fill=CARD, outline=CARD_D)
+    d.polygon(S_(fr), fill=CARD, outline=CARD_D)
+    return _down(im)
+
+def pbox_flat(w=380, h=None):
+    """Front view of a closed box (for stacks)."""
+    h = h or w * 0.2
+    sp = Image.new('RGBA', (int(w + 6), int(h + 26)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sp)
+    d.polygon([(0, 20), (w, 20), (w + 6, 0), (6, 0)], fill=CARD_L)
+    d.rectangle([0, 20, w, h + 20], fill=CARD, outline=CARD_D, width=3)
+    d.line([(w * 0.1, 20 + h * 0.55), (w * 0.9, 20 + h * 0.55)], fill=CARD_D, width=3)
+    return sp
+
+def box_net(img, cx, cy, s, fold):
+    """Top-down cardboard net: centre square + 4 flaps; fold 0 flat -> 1 folded up (flaps foreshorten)."""
+    d = ImageDraw.Draw(img)
+    hs = s / 2
+    fl = s * 0.32           # side flap length
+    lidL = s                # lid length (attached at top)
+    def shade(c, k):
+        return tuple(int(v * (1 - 0.35 * k)) for v in c)
+    # lid (top), folds last
+    fl_l = clamp01((fold - 0.5) / 0.5)
+    fs = clamp01(fold / 0.5)
+    c1 = math.cos(fs * math.pi / 2)
+    # left/right/bottom flaps
+    d.rectangle([cx - hs - fl * c1, cy - hs, cx - hs, cy + hs], fill=shade(CARD, fs), outline=CARD_D, width=4)
+    d.rectangle([cx + hs, cy - hs, cx + hs + fl * c1, cy + hs], fill=shade(CARD, fs), outline=CARD_D, width=4)
+    d.rectangle([cx - hs, cy + hs, cx + hs, cy + hs + fl * c1], fill=shade(CARD, fs), outline=CARD_D, width=4)
+    # base
+    d.rectangle([cx - hs, cy - hs, cx + hs, cy + hs], fill=CARD_L, outline=CARD_D, width=5)
+    if fs > 0:
+        # flap walls seen from above as thin rims
+        rim = fl * math.sin(fs * math.pi / 2) * 0.12
+        d.rectangle([cx - hs, cy - hs, cx + hs, cy + hs], outline=CARD_D, width=int(4 + rim))
+    # lid: flat above (pointing up), folds down over base
+    if fl_l < 0.5:
+        k = math.cos(fl_l * math.pi)
+        d.rectangle([cx - hs, cy - hs - lidL * k, cx + hs, cy - hs], fill=shade(CARD, fl_l), outline=CARD_D, width=4)
+        # dashed fold lines
+        for y in (cy - hs,):
+            for x in range(int(cx - hs), int(cx + hs), 40):
+                d.line([(x, y), (x + 20, y)], fill=(120, 80, 45), width=4)
+    else:
+        k = -math.cos(fl_l * math.pi)
+        d.rectangle([cx - hs, cy - hs, cx + hs, cy - hs + s * k], fill=CARD, outline=CARD_D, width=5)
+
+def pixel_lens(img, cx, cy, r, t, hl_row=None, hl_col=None, cell=78):
+    """Magnifier showing a grid of RGB pixels (rows and columns)."""
+    n = int(2 * r / cell) + 2
+    g = Image.new('RGBA', (n * cell, n * cell), (12, 12, 16, 255))
+    gd = ImageDraw.Draw(g)
+    for rr in range(n):
+        for cc in range(n):
+            k = (rr + cc) / (2 * n)
+            base = (int(250 - 60 * k), int(150 - 40 * k), int(200 + 40 * k))
+            if 3 <= rr <= 5 and 2 <= cc <= 4:
+                base = (90, 200, 120)
+            x0, y0 = cc * cell, rr * cell
+            sw = (cell - 12) / 3
+            for j, ch in enumerate(((255, 40, 40), (40, 230, 60), (50, 90, 255))):
+                v = base[j] / 255
+                col = tuple(int(c * (0.25 + 0.75 * v)) for c in ch)
+                gd.rounded_rectangle([x0 + 6 + j * sw + 1, y0 + 6, x0 + 6 + (j + 1) * sw - 1, y0 + cell - 6], 4, fill=col)
+    off = (n * cell - 2 * r) / 2
+    if hl_row is not None:
+        u, row = hl_row
+        gd.rectangle([0, row * cell, n * cell * u, (row + 1) * cell], outline=(255, 220, 60), width=10)
+    if hl_col is not None:
+        u, col_ = hl_col
+        gd.rectangle([col_ * cell, 0, (col_ + 1) * cell, n * cell * u], outline=(255, 220, 60), width=10)
+    g = g.crop((int(off), int(off), int(off + 2 * r), int(off + 2 * r)))
+    mask = Image.new('L', (2 * r, 2 * r), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
+    sh = Image.new('RGBA', (2 * r + 80, 2 * r + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([40, 50, 2 * r + 40, 2 * r + 50], fill=(0, 0, 0, 120))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)), (int(cx - r - 40), int(cy - r - 40)))
+    img.paste(g, (int(cx - r), int(cy - r)), mask)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(60, 60, 70), width=26)
+    d.ellipse([cx - r + 8, cy - r + 8, cx + r - 8, cy + r - 8], outline=(200, 200, 210), width=6)
+    a = math.radians(45)
+    d.line([(cx + math.cos(a) * r, cy + math.sin(a) * r), (cx + math.cos(a) * (r + 230), cy + math.sin(a) * (r + 230))], fill=(60, 60, 70), width=56)
+
+RGIRL = dict(PRESETS['girl'], top=(240, 110, 160))
+RBOY = dict(PRESETS['boy'], skin='medium', hair='messy', hair_color=(30, 25, 20), top=(70, 170, 220), hat=None)
+DESIGNER = dict(PRESETS['boss'], skin='light', hair='messy', hair_color=(60, 45, 35), top=(90, 90, 100), tie=None, glasses=True)
+MOVER = dict(PRESETS['worker'], skin='tan', top=(230, 120, 50), hat='cap', hat_color=(40, 90, 160))
+PCHEF = dict(PRESETS['chef'], skin='light', hair_color=(40, 30, 25))
+TEACH2 = dict(PRESETS['woman'], skin='dark', hair='curly', hair_color=(30, 22, 18), top=(60, 150, 140), dress=False, bottom=(60, 60, 90), glasses=True)
+
+PHONE_W = 600
+def hero_phone(img, t, cx=500, cy=1290, w=PHONE_W, rot=-4):
+    sp = phone_big(w)
+    floor_shadow(img, cx + 30, cy + sp.height / 2 + 40, w * 0.8, 0.4)
+    put(img, sp, cx, cy + 8 * math.sin(t * 2.2), 1.0, rot + 1.2 * math.sin(t * 1.7))
+    return sp
+
+# 0  Why is almost everything a rectangle?
+class X0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (wx(self, 'almost') - 0.05, 'tick', 0.3), (wx(self, 'everything') - 0.05, 'pop', 0.35),
+                (wx(self, 'rectangle') - 0.08, 'scratch', 0.3), (wx(self, 'rectangle') + 0.25, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 580, 1200)]
+    def plate(self):
+        return room_plate()
+    def dyn(self, img, t):
+        rc = wx(self, 'rectangle') - 0.08
+        ev = wx(self, 'everything') - 0.05
+        sp = hero_phone(img, t, 520, 1330, PHONE_W, 0)
+        x0, y0 = 520 - sp.width / 2 - 14, 1330 - sp.height / 2 - 14
+        x1, y1 = 520 + sp.width / 2 + 14, 1330 + sp.height / 2 + 14
+        ring(img, x0 + 40, y1 - 40, 100, t, 0.15, col=RRED, width=14)
+        ring(img, x1 - 40, y1 - 40, 100, t, ev, col=RRED, width=14)
+        rect_trace(img, x0, y0, x1, y1, t, rc, dur=0.55)
+        P(img, RGIRL, 1110, 2290, t, 'think' if t < rc else 'shocked', arm_l=150 + 6 * math.sin(t * 7), arm_r=20 if t < rc else 160,
+          scale=0.95, look_dir=-1)
+
+# 1  Your phone, your books, your door, even your bed.
+class X1(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'phone') - 0.05, 'pop', 0.35), (wx(self, 'books') - 0.05, 'pop', 0.35),
+                (wx(self, 'door') - 0.05, 'pop', 0.35), (wx(self, 'bed') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.08, 640, 1250), (wx(self, 'books') - 0.05, 1.12, 1.15, 720, 1000),
+                (wx(self, 'door') - 0.05, 1.12, 1.15, 330, 1150), (wx(self, 'bed') - 0.05, 1.0, 1.03, CX, 1250)]
+    def plate(self):
+        return room_plate()
+    def dyn(self, img, t):
+        ph = wx(self, 'phone') - 0.05
+        bk = wx(self, 'books') - 0.05
+        dr = wx(self, 'door') - 0.05
+        bd = wx(self, 'bed') - 0.05
+        look = 1 if t < dr else (-1 if t < bd else 1)
+        a = P(img, RGIRL, 640, 2200, t, 'happy' if t < bd else 'shocked', talk=talk_frame(t), arm_l=20 if t < dr else 140, arm_r=140 if t < dr else 20,
+              scale=0.85, look_dir=look)
+        # phone in her raised hand
+        hx, hy = a['hand_r'] if t < dr else a['hand_l']
+        ps = phone_big(170)
+        put(img, ps, hx, hy - 120, 1.0, 0)
+        if t >= ph:
+            rect_trace(img, hx - 95, hy - 120 - ps.height / 2 - 10, hx + 95, hy - 120 + ps.height / 2 + 10, t, ph, dur=0.25, width=12, corners=False)
+        rect_trace(img, *ROOM_BOOKS, t, bk, dur=0.35, width=14, corners=False)
+        rect_trace(img, *ROOM_DOOR, t, dr, dur=0.35, width=14, corners=False)
+        rect_trace(img, *ROOM_BED, t, bd, dur=0.35, width=14, corners=False)
+
+# 2  And no, it's not because designers are boring.
+class X2(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'no') - 0.02, 'buzzer', 0.35), (wx(self, 'designers') - 0.05, 'pop', 0.35),
+                (wx(self, 'boring') - 0.05, 'bloop', 0.4), (wx(self, 'boring') + 0.35, 'thud', 0.4)]
+    def shots(self):
+        return [(0.0, 1.02, 1.06, 640, 1200), (wx(self, 'boring') - 0.05, 1.1, 1.14, 760, 1000)]
+    def plate(self):
+        return designer_plate()
+    def dyn(self, img, t):
+        ds = wx(self, 'designers') - 0.05
+        br = wx(self, 'boring') - 0.05
+        d = ImageDraw.Draw(img)
+        # desk + monitor with shapes
+        desk_front(img, 1700)
+        d.rounded_rectangle([700, 1180, 1180, 1520], 20, fill=(35, 35, 45))
+        d.rectangle([724, 1204, 1156, 1496], fill=(245, 245, 250))
+        d.rectangle([900, 1520, 980, 1640], fill=(60, 60, 70))
+        d.rectangle([840, 1640, 1040, 1680], fill=(60, 60, 70))
+        if t >= ds:
+            d.ellipse([760, 1250, 900, 1390], outline=(240, 90, 140), width=10)
+            d.polygon([(960, 1440), (1030, 1260), (1100, 1440)], outline=(80, 160, 230), width=10)
+            d.rectangle([790, 1410, 940, 1470], fill=(250, 200, 70))
+        P(img, DESIGNER, 380, 2560, t, 'happy' if t < br else 'sad', talk=talk_frame(t), arm_l=20, arm_r=120 + 8 * math.sin(t * 6), scale=1.0, look_dir=1)
+        thought(img, 820, 800, 560, 420, t, 0.15)
+        if t >= 0.3:
+            k = 1 if t < br else 0.92 + 0.04 * math.sin(t * 3)
+            d.rectangle([680, 680, 960, 900], fill=(200, 200, 205) if t >= br else (230, 230, 235), outline=(150, 150, 160), width=10)
+            if t >= br:
+                # yawning face on the dull rectangle
+                d.line([(740, 760), (790, 760)], fill=(90, 90, 100), width=8)
+                d.line([(850, 760), (900, 760)], fill=(90, 90, 100), width=8)
+                d.ellipse([795, 800, 845, 860], fill=(90, 90, 100))
+        red_x(img, 820, 800, t, br + 0.35, 230)
+
+# 3  Try pushing circles together, and there are always little gaps left between them.
+class X3(Sc):
+    def events(self):
+        ev = [(0.04, 'swipe', 0.3)]
+        for k in range(0, 24, 4):
+            ev.append((self.ct(k), 'tick', 0.25))
+        ev += [(wx(self, 'gaps') - 0.05, 'buzzer', 0.3), (wx(self, 'between') - 0.05, 'pop', 0.3)]
+        return ev
+    def ct(self, k):
+        s0 = wx(self, 'circles') - 0.1
+        s1 = wx(self, 'always') - 0.1
+        return s0 + (s1 - s0) * (k // 4) / 6
+    def shots(self):
+        return [(0.0, 1.0, 1.03, CX, 1150), (wx(self, 'gaps') - 0.05, 1.25, 1.3, 560, 960)]
+    def plate(self):
+        return desk_plate()
+    def dyn(self, img, t):
+        gp = wx(self, 'gaps') - 0.05
+        glow = 0
+        if t >= gp:
+            glow = 0.55 + 0.35 * math.sin((t - gp) * 9)
+        tray(img, glow)
+        d = ImageDraw.Draw(img)
+        for k, (cx, cy) in enumerate(circle_slots()):
+            tk = self.ct(k)
+            if t < tk:
+                continue
+            u = ease_out(clamp01((t - tk) / 0.35))
+            x = cx + (1 - u) * 900
+            cookie(d, x, cy, CIRC_R - 1, k)
+        P(img, RBOY, 1060, 2420, t, 'think' if t < gp else 'nervous', arm_l=150 + 8 * math.sin(t * 6), arm_r=20, scale=0.85, look_dir=-1)
+
+# 4  But rectangles slide together with zero gaps, so boxes fill trucks and tiles cover floors.
+class X4(Sc):
+    def events(self):
+        ev = [(0.02, 'swipe', 0.3)]
+        for k in range(0, 16, 4):
+            ev.append((self.bt(k), 'tick', 0.25))
+        ev += [(wx(self, 'zero') - 0.05, 'ding', 0.4), (wx(self, 'boxes') - 0.1, 'swipe', 0.35)]
+        for k in range(4):
+            ev.append((self.boxt(k), 'thud', 0.3))
+        ev += [(wx(self, 'tiles') - 0.08, 'swipe', 0.3), (wx(self, 'floors') - 0.05, 'tape', 0.3), (wx(self, 'floors') + 0.15, 'tick', 0.3)]
+        return ev
+    def bt(self, k):
+        s0 = 0.1
+        s1 = wx(self, 'zero') - 0.15
+        return s0 + (s1 - s0) * (k // 4) / 4
+    def boxt(self, k):
+        s0 = wx(self, 'boxes') - 0.05
+        s1 = wx(self, 'tiles') - 0.2
+        return s0 + (s1 - s0) * k / 4
+    def shots(self):
+        bx = wx(self, 'boxes') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1150), (bx, 1.0, 1.04, CX, 1150), (wx(self, 'tiles') - 0.08, 1.05, 1.08, CX, 1700)]
+    def plate(self):
+        return desk_plate()
+    def dyn(self, img, t):
+        bx = wx(self, 'boxes') - 0.1
+        tl = wx(self, 'tiles') - 0.08
+        ze = wx(self, 'zero') - 0.05
+        if t < bx:
+            tray(img)
+            d = ImageDraw.Draw(img)
+            for k, (x0, y0, w, h) in enumerate(rect_slots()):
+                tk = self.bt(k)
+                if t < tk:
+                    continue
+                u = ease_out(clamp01((t - tk) / 0.3))
+                x = x0 + (1 - u) * 900
+                c = BLOCK_COLS[k % len(BLOCK_COLS)]
+                d.rectangle([x, y0, x + w, y0 + h], fill=c, outline=dk(c, 0.8), width=4)
+                d.rectangle([x + 14, y0 + 14, x + w - 14, y0 + 30], fill=lt(c, 0.35))
+            if t >= ze:
+                check_mark(img, 1010, 620, t, ze, 110)
+            P(img, RBOY, 1060, 2420, t, 'happy' if t < ze else 'proud', arm_l=150, arm_r=20 if t < ze else 150, scale=0.85, look_dir=-1)
+            return
+        img.paste(truckbay_plate(), (0, 0))
+        # boxes fill the truck in rows
+        bw, bh = 200, 195
+        for k in range(16):
+            tk = self.boxt(k // 4) + (k % 4) * 0.06
+            if t < tk:
+                continue
+            r, c = 3 - k // 4, k % 4
+            u = ease_out(clamp01((t - tk) / 0.22))
+            x = 250 + c * bw
+            y = 700 + r * bh - (1 - u) * 260
+            img.alpha_composite(cbox_face(bw, bh), (int(x), int(y)))
+        if t >= tl:
+            # tiles cover the floor in a wave
+            d = ImageDraw.Draw(img)
+            u = (t - tl) / max(0.4, self.dur - (tl) - 0.1)
+            rows = 7
+            for r in range(rows):
+                ya = 1700 + 604 * (r / rows) ** 1.25
+                yb = 1700 + 604 * ((r + 1) / rows) ** 1.25
+                wa = 120 + 220 * (r / rows)
+                wb = 120 + 220 * ((r + 1) / rows)
+                for c in range(-6, 7):
+                    if (r + abs(c)) / 12 > u * 1.2:
+                        continue
+                    col = (240, 240, 235) if (r + c) % 2 == 0 else (90, 150, 200)
+                    d.polygon([(CX + c * wa, ya), (CX + (c + 1) * wa, ya), (CX + (c + 1) * wb, yb), (CX + c * wb, yb)], fill=col, outline=(60, 60, 70))
+        P(img, MOVER, 1060, 2250, t, 'happy' if t < tl else 'proud', talk=False, arm_l=150 + 10 * math.sin(t * 8), arm_r=20, scale=0.78, look_dir=-1)
+
+# 5  Now look at your phone screen: it's made of tiny dots called pixels, lined up in rows and columns.
+class X5(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'screen') - 0.05, 'pop', 0.3), (wx(self, 'tiny') - 0.1, 'riser', 0.35),
+                (wx(self, 'pixels') - 0.05, 'bigpop', 0.4), (wx(self, 'rows') - 0.05, 'swipe', 0.3), (wx(self, 'columns') - 0.05, 'swipe', 0.3)]
+    def shots(self):
+        tn = wx(self, 'tiny') - 0.1
+        return [(0.0, 1.0, 1.05, CX, 1250), (tn, 1.0, 1.06, 600, 1050)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        sc_ = wx(self, 'screen') - 0.05
+        tn = wx(self, 'tiny') - 0.1
+        px = wx(self, 'pixels') - 0.05
+        rw = wx(self, 'rows') - 0.05
+        cl = wx(self, 'columns') - 0.05
+        sp = hero_phone(img, t, 470, 1250, 560, -3)
+        if t >= sc_:
+            ring(img, 470, 1250, 330, t, sc_, col=RRED, width=14) if t < tn else None
+        P(img, RGIRL, 1110, 2300, t, 'happy' if t < px else 'shocked', talk=False, arm_l=150 + 6 * math.sin(t * 6), arm_r=20, scale=0.9, look_dir=-1)
+        if t >= tn:
+            u = ease_back(clamp01((t - tn) / 0.35), 1.8)
+            r = int(360 * u)
+            if r > 20:
+                hr = (clamp01((t - rw) / 0.35), 3) if t >= rw else None
+                hc = (clamp01((t - cl) / 0.35), 3) if t >= cl else None
+                pixel_lens(img, 560, 1000, r, t, hl_row=hr, hl_col=hc, cell=112)
+
+# 6  And rows and columns make, you guessed it, a rectangle.
+class X6(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'rows') - 0.05, 'tick', 0.3), (wx(self, 'columns') - 0.05, 'tick', 0.3),
+                (wx(self, 'guessed') - 0.05, 'riser', 0.3), (wx(self, 'rectangle') - 0.05, 'bigpop', 0.45), (wx(self, 'rectangle') + 0.3, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1150), (wx(self, 'rectangle') - 0.05, 1.06, 1.1, CX, 900)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        rw = wx(self, 'rows') - 0.05
+        cl = wx(self, 'columns') - 0.05
+        rc = wx(self, 'rectangle') - 0.05
+        d = ImageDraw.Draw(img)
+        nx, ny, cell = 10, 6, 84
+        gx0, gy0 = CX - nx * cell / 2, 520
+        cols = [(250, 90, 90), (80, 170, 240), (250, 190, 50), (90, 200, 120), (170, 110, 230), (250, 130, 60)]
+        for r in range(ny):
+            for c in range(nx):
+                if t < rw:
+                    continue
+                if t < cl and r > 0:
+                    continue
+                if t >= cl:
+                    tk = cl + r * 0.07
+                    if t < tk:
+                        continue
+                else:
+                    if t < rw + c * 0.035:
+                        continue
+                col = cols[(r + c * 2) % len(cols)]
+                d.rounded_rectangle([gx0 + c * cell + 6, gy0 + r * cell + 6, gx0 + (c + 1) * cell - 6, gy0 + (r + 1) * cell - 6], 10, fill=col)
+        rect_trace(img, gx0 - 6, gy0 - 6, gx0 + nx * cell + 6, gy0 + ny * cell + 6, t, rc, dur=0.45, width=16)
+        P(img, TEACH2, 250, 2520, t, 'smile' if t < rc else 'proud', talk=talk_frame(t), arm_l=20, arm_r=150 + 8 * math.sin(t * 5), scale=0.95, look_dir=1)
+        P(img, RGIRL, 1050, 2560, t, 'think' if t < rc else 'shocked', arm_l=150 if t >= rc else 20, arm_r=20 if t < rc else 160, scale=0.85, look_dir=-1, phase=1)
+
+# 7  Here's the wildest part: even a round pizza comes in a square box.
+class X7(Sc):
+    def events(self):
+        return [(0.02, 'scratch', 0.4), (wx(self, 'wildest') - 0.05, 'riser', 0.3), (wx(self, 'round') - 0.05, 'pop', 0.35),
+                (wx(self, 'pizza') - 0.05, 'sizzle', 0.25), (wx(self, 'square') - 0.05, 'thud', 0.4), (wx(self, 'box') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        rd = wx(self, 'round') - 0.05
+        return [(0.0, 1.0, 1.04, CX, 1200), (rd, 1.1, 1.14, 600, 1250), (wx(self, 'square') - 0.05, 1.04, 1.08, 600, 1250)]
+    def plate(self):
+        return pizzeria_plate()
+    def dyn(self, img, t):
+        rd = wx(self, 'round') - 0.05
+        sq = wx(self, 'square') - 0.05
+        P(img, PCHEF, 1080, 1700, t, 'happy' if t < sq else 'wink', talk=talk_frame(t), arm_l=140 + 8 * math.sin(t * 5), arm_r=20, scale=0.85, look_dir=-1)
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 1480, PW, 1560], fill=(230, 225, 215))
+        d.rectangle([0, 1560, PW, 1720], fill=(60, 120, 85))
+        if t < sq:
+            pz = pizza_sp(300)
+            floor_shadow(img, 600, 1500, 380, 0.35)
+            put(img, pz.resize((pz.width, int(pz.height * 0.55))), 600, 1360 + 4 * math.sin(t * 3), 1.0, 0)
+            if t < rd:
+                for k in range(3):
+                    sx = 500 + k * 100
+                    ph = (t * 0.9 + k / 3) % 1
+                    d.line([(sx + 15 * math.sin(ph * 6), 1250 - ph * 200), (sx + 15 * math.sin(ph * 6 + 1), 1200 - ph * 200)], fill=(255, 255, 255, int(200 * (1 - ph))), width=8)
+            ring(img, 600, 1360, 360, t, rd, col=RRED, width=14)
+        else:
+            u = clamp01((t - sq) / 0.3)
+            bx = pbox_3d(780, 1 - u)
+            floor_shadow(img, 600, 1520, 460, 0.35)
+            put(img, bx, 600, 1520 - bx.height / 2, 1.0, 0)
+            ring(img, 640, 1400, 420, t, sq + 0.35, col=RRED, width=14)
+        P(img, RGIRL, 230, 2560, t, 'think' if t < sq else 'shocked', arm_l=20, arm_r=150 if t >= rd else 20, scale=0.85, look_dir=1)
+
+# 8  That's because a square box folds from one flat sheet of cardboard, and stacks with no wasted space.
+class X8(Sc):
+    def events(self):
+        ev = [(0.04, 'swipe', 0.3), (wx(self, 'folds') - 0.05, 'rustle', 0.4), (wx(self, 'one') - 0.05, 'pop', 0.35),
+              (wx(self, 'cardboard') - 0.05, 'tape', 0.35), (wx(self, 'stacks') - 0.05, 'swipe', 0.3)]
+        for k in range(6):
+            ev.append((self.st(k), 'thud', 0.25))
+        ev.append((wx(self, 'space') - 0.05, 'ding', 0.4))
+        return ev
+    def st(self, k):
+        s0 = wx(self, 'stacks') - 0.05
+        s1 = wx(self, 'space') - 0.1
+        return s0 + (s1 - s0) * k / 6
+    def shots(self):
+        stx = wx(self, 'stacks') - 0.05
+        return [(0.0, 1.0, 1.04, CX, 1150), (wx(self, 'one') - 0.05, 1.08, 1.12, 560, 1000), (stx, 1.0, 1.04, CX, 1200)]
+    def plate(self):
+        return pizzeria_plate()
+    def dyn(self, img, t):
+        fo = wx(self, 'folds') - 0.05
+        on = wx(self, 'one') - 0.05
+        cb = wx(self, 'cardboard') - 0.05
+        stx = wx(self, 'stacks') - 0.05
+        sp_ = wx(self, 'space') - 0.05
+        d = ImageDraw.Draw(img)
+        if t < stx:
+            # flat sheet on a big cutting board (top-down insert)
+            d.rounded_rectangle([110, 520, 1186, 1440], 30, fill=(235, 225, 205), outline=(160, 120, 80), width=14)
+            fold = 0.0
+            if t >= cb:
+                fold = clamp01((t - cb) / max(0.4, stx - cb - 0.1))
+            box_net(img, 648, 1080, 380, fold)
+            if t >= on and fold == 0:
+                rect_trace(img, 648 - 190 - 122, 1080 - 190 - 380, 648 + 190 + 122, 1080 + 190 + 122, t, on, col=RGRN, width=12, dur=0.35, corners=False)
+            P(img, PCHEF, 1130, 2320, t, 'happy', talk=talk_frame(t), arm_l=150 + 8 * math.sin(t * 5), arm_r=20, scale=0.85, look_dir=-1)
+        else:
+            # stack grows on the counter
+            for k in range(6):
+                tk = self.st(k)
+                if t < tk:
+                    continue
+                u = ease_out(clamp01((t - tk) / 0.22))
+                sp = pbox_flat(460, 110)
+                y = 1490 - (k + 1) * 118 - (1 - u) * 300
+                put(img, sp, 520, y + sp.height / 2, 1.0, 0)
+            if t >= sp_:
+                check_mark(img, 900, 680, t, sp_, 100)
+            P(img, PCHEF, 1040, 1700, t, 'proud', talk=talk_frame(t), arm_l=150, arm_r=20, scale=0.8, look_dir=-1)
+            d.rectangle([0, 1480, PW, 1560], fill=(230, 225, 215))
+            d.rectangle([0, 1560, PW, PH], fill=(60, 120, 85))
+            P(img, RBOY, 230, 2560, t, 'shocked' if t < sp_ else 'happy', arm_l=20, arm_r=150, scale=0.85, look_dir=1)
+
+# 9  Gaps, grids and pizza, that's why almost everything is a rectangle.
+class X9(Sc):
+    def events(self):
+        return [(0.04, 'swipe', 0.3), (wx(self, 'Gaps') - 0.03, 'pop', 0.35), (wx(self, 'grids') - 0.05, 'pop', 0.35),
+                (wx(self, 'pizza') - 0.05, 'pop', 0.35), (wx(self, 'why') - 0.05, 'swipe', 0.35), (wx(self, 'rectangle') - 0.05, 'ding', 0.45)]
+    def shots(self):
+        wy = wx(self, 'why') - 0.05
+        return [(0.0, 1.0, 1.04, CX, 1200), (wy, 1.0, 1.08, 580, 1250)]
+    def plate(self):
+        return room_plate()
+    def dyn(self, img, t):
+        gp = wx(self, 'Gaps') - 0.03
+        gr = wx(self, 'grids') - 0.05
+        pz = wx(self, 'pizza') - 0.05
+        wy = wx(self, 'why') - 0.05
+        rc = wx(self, 'rectangle') - 0.05
+        if t < wy:
+            d = ImageDraw.Draw(img)
+            # three framed pictures pop onto the wall/bed: cookie tray, pixel grid, pizza box
+            items = [(gp, 350, 900), (gr, 850, 900), (pz, 600, 1250)]
+            for k, (tk, cx, cy) in enumerate(items):
+                if t < tk:
+                    continue
+                u = ease_back(clamp01((t - tk) / 0.3), 2)
+                card = Image.new('RGBA', (380, 300), (0, 0, 0, 0))
+                cd = ImageDraw.Draw(card)
+                cd.rounded_rectangle([0, 0, 379, 299], 24, fill=(255, 255, 255), outline=(60, 60, 70), width=6)
+                if k == 0:
+                    cd.rectangle([30, 30, 350, 270], fill=(150, 156, 168))
+                    for rr in range(3):
+                        for cc in range(4):
+                            cookie(cd, 70 + cc * 80, 70 + rr * 80, 38, rr * 4 + cc)
+                elif k == 1:
+                    for rr in range(4):
+                        for cc in range(6):
+                            cd.rounded_rectangle([40 + cc * 50, 40 + rr * 55, 84 + cc * 50, 88 + rr * 55], 6, fill=BLOCK_COLS[(rr + cc) % 6])
+                else:
+                    bx = pbox_3d(300, 0)
+                    bx = bx.crop(bx.getbbox())
+                    card.alpha_composite(bx, (int(190 - bx.width / 2), int(160 - bx.height / 2)))
+                put(img, card, cx, cy, 0.4 + 0.6 * u, (-5, 4, -2)[k])
+            P(img, RGIRL, 1080, 2300, t, 'happy', talk=talk_frame(t), arm_l=150 + 10 * math.sin(t * 6), arm_r=20, scale=0.9, look_dir=-1)
+        else:
+            sp = hero_phone(img, t, 520, 1290, PHONE_W, 0)
+            x0, y0 = 520 - sp.width / 2 - 14, 1290 - sp.height / 2 - 14
+            x1, y1 = 520 + sp.width / 2 + 14, 1290 + sp.height / 2 + 14
+            rect_trace(img, x0, y0, x1, y1, t, rc, dur=0.4)
+            P(img, RGIRL, 1110, 2290, t, 'proud', arm_l=150, arm_r=160, scale=0.95, look_dir=-1)
+
+SCENES = [X0, X1, X2, X3, X4, X5, X6, X7, X8, X9]
