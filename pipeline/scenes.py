@@ -1,4 +1,4 @@
-"""Why Is Almost Everything a Rectangle? - scenes (rectangle scenes at the bottom). Older: Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Old Cars Had Giant Steering Wheels - scenes (steering wheel scenes at the bottom). Older: Why Is Almost Everything a Rectangle? - scenes (rectangle scenes at the bottom). Older: Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -7558,4 +7558,910 @@ class X9(Sc):
             rect_trace(img, x0, y0, x1, y1, t, rc, dur=0.4)
             P(img, RGIRL, 1110, 2290, t, 'proud', arm_l=150, arm_r=160, scale=0.95, look_dir=-1)
 
-SCENES = [X0, X1, X2, X3, X4, X5, X6, X7, X8, X9]
+
+# ================================================================ Why Old Cars Had Giant Steering Wheels (2026-12-07)
+IVORY = (238, 228, 204)
+IVORY_D = (176, 160, 128)
+CHROME = (214, 220, 228)
+CHROME_D = (130, 138, 150)
+TEAL = (86, 178, 172)
+MINT = (150, 215, 190)
+CHERRY = (214, 64, 70)
+PINKC = (240, 150, 175)
+CREAM = (245, 222, 150)
+YEL = (255, 214, 60)
+GRN = (70, 200, 110)
+
+WGIRL = dict(PRESETS['girl'], top=(240, 110, 160))
+WDRIVER = dict(PRESETS['salesman'], hat='fedora', hat_color=(90, 70, 55), top=(120, 90, 70), tie=(170, 50, 60))
+WMECH = dict(PRESETS['worker'], hat='cap', hat_color=(60, 110, 170), top=(70, 110, 170), skin='brown')
+WENG = dict(PRESETS['scientist'], coat=False, top=(230, 225, 210), tie=(70, 90, 140), hair='side', hair_color=(90, 60, 40), mustache=True, skin='light')
+DAVIS = dict(PRESETS['boss'], skin='light', hair='side', hair_color=(80, 60, 45), top=(110, 95, 80), tie=(120, 50, 50), glasses=True, mustache=True)
+WKID = dict(PRESETS['boy'], skin='medium', hair='messy', hair_color=(30, 25, 20), top=(70, 170, 220), hat=None)
+WSALES = dict(PRESETS['salesman'], hat=None, top=(60, 70, 110), tie=(200, 60, 70))
+
+
+def ww(sc, word, nth=0):
+    try:
+        return wx(sc, word, nth=nth)
+    except KeyError:
+        return sc.we(word)
+
+
+# ---------------------------------------------------------------- steering wheels
+_SW = {}
+def steering_wheel(D, style='old', rot=0):
+    key = (D, style, int(round(rot)) % 360)
+    if key in _SW:
+        return _SW[key]
+    pad = 30
+    im, d = _ss(D + 2 * pad, D + 2 * pad)
+    s = SS
+    c = (D / 2 + pad) * s
+    R = D / 2 * s
+    def circ(r, **kw):
+        d.ellipse([c - r, c - r, c + r, c + r], **kw)
+    if style == 'old':
+        rw = D * 0.05 * s
+        # spokes (thin chrome rods, 3 o'clock / 9 o'clock low + 6 o'clock)
+        for ang in (200, 340, 90):
+            a = math.radians(ang)
+            x1, y1 = c + math.cos(a) * (R - rw / 2), c + math.sin(a) * (R - rw / 2)
+            d.line([(c, c), (x1, y1)], fill=CHROME_D, width=int(D * 0.034 * s))
+            d.line([(c, c), (x1, y1)], fill=CHROME, width=int(D * 0.022 * s))
+        # horn ring
+        circ(R * 0.62, outline=CHROME_D, width=int(D * 0.02 * s))
+        circ(R * 0.62 - D * 0.004 * s, outline=CHROME, width=int(D * 0.011 * s))
+        # rim with finger grips + highlight
+        circ(R + 2 * s, outline=IVORY_D, width=int(rw + 4 * s))
+        circ(R, outline=IVORY, width=int(rw))
+        for k in range(36):
+            a = math.radians(k * 10)
+            x, y = c + math.cos(a) * (R - rw / 2), c + math.sin(a) * (R - rw / 2)
+            d.line([(x + math.cos(a) * rw * 0.4, y + math.sin(a) * rw * 0.4), (x + math.cos(a) * rw * 0.5, y + math.sin(a) * rw * 0.5)], fill=IVORY_D, width=2 * s)
+        d.arc([c - R + rw * 0.3, c - R + rw * 0.3, c + R - rw * 0.3, c + R - rw * 0.3], 200, 290, fill=(255, 252, 240), width=int(rw * 0.28))
+        # hub
+        circ(D * 0.13 * s, fill=CHROME_D)
+        circ(D * 0.115 * s, fill=CHROME)
+        circ(D * 0.085 * s, fill=IVORY)
+        circ(D * 0.05 * s, fill=(200, 60, 60))
+        circ(D * 0.03 * s, fill=(240, 120, 110))
+    else:
+        rw = D * 0.12 * s
+        for ang in (180, 0, 90):
+            a = math.radians(ang)
+            x1, y1 = c + math.cos(a) * (R - rw / 2), c + math.sin(a) * (R - rw / 2)
+            d.line([(c, c), (x1, y1)], fill=(70, 72, 80), width=int(D * 0.16 * s))
+            d.line([(c, c), (x1, y1)], fill=(150, 155, 165), width=int(D * 0.03 * s))
+        circ(R, outline=(36, 36, 42), width=int(rw))
+        d.arc([c - R + rw * 0.25, c - R + rw * 0.25, c + R - rw * 0.25, c + R - rw * 0.25], 200, 300, fill=(90, 90, 100), width=int(rw * 0.2))
+        d.rounded_rectangle([c - D * 0.2 * s, c - D * 0.15 * s, c + D * 0.2 * s, c + D * 0.17 * s], int(D * 0.08 * s), fill=(48, 48, 56))
+        circ(D * 0.05 * s, fill=(110, 115, 125))
+    sp = _down(im)
+    if rot:
+        sp = sp.rotate(-rot, resample=Image.BICUBIC)
+    _SW[key] = sp
+    return sp
+
+
+def put_wheel(img, D, cx, cy, rot=0, style='old', shadow=True):
+    if shadow:
+        sh = Image.new('RGBA', (D + 120, D + 120), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).ellipse([60, 60, D + 60, D + 60], outline=(0, 0, 0, 90), width=int(D * 0.06))
+        sh = sh.filter(ImageFilter.GaussianBlur(14))
+        paste_at(img, sh, int(cx - sh.width / 2 + 18), int(cy - sh.height / 2 + 26))
+    sp = steering_wheel(D, style, rot)
+    paste_at(img, sp, int(cx - sp.width / 2), int(cy - sp.height / 2))
+
+
+def size_arrow(img, cx, cy, half, t, t0, col=YEL, ang=0.0, w=18):
+    if t < t0:
+        return
+    u = ease_out(clamp01((t - t0) / 0.35))
+    d = ImageDraw.Draw(img)
+    ca, sa = math.cos(ang), math.sin(ang)
+    h = half * u
+    p0, p1 = (cx - ca * h, cy - sa * h), (cx + ca * h, cy + sa * h)
+    for c_, w_ in (((30, 30, 35), w + 12), (col, w)):
+        d.line([p0, p1], fill=c_, width=w_)
+        for (px, py), sg in ((p0, -1), (p1, 1)):
+            hl = 60 + (8 if c_ != col else 0)
+            tip = (px + sg * ca * (8 if c_ != col else 0), py + sg * sa * (8 if c_ != col else 0))
+            q1 = (px - sg * hl * math.cos(ang - sg * 0.0) + sa * hl * 0.6, py - sg * hl * math.sin(ang) - ca * hl * 0.6)
+            q2 = (px - sg * hl * math.cos(ang) - sa * hl * 0.6, py - sg * hl * math.sin(ang) + ca * hl * 0.6)
+            d.polygon([tip, q1, q2], fill=c_)
+
+
+def sweat(img, x, y, t, t0=0.0, n=3):
+    if t < t0:
+        return
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = ((t - t0) * 1.4 + k / n) % 1
+        px = x + (k - 1) * 46 + (k - 1) * 30 * ph
+        py = y + 160 * ph
+        a = 1 - ph
+        r = 16
+        col = (120, 190, 240)
+        d.polygon([(px, py - r * 1.9), (px - r, py), (px + r, py)], fill=col)
+        d.ellipse([px - r, py - r, px + r, py + r], fill=col, outline=(60, 120, 190), width=3)
+
+
+def strain_lines(img, x, y, t, r=110):
+    d = ImageDraw.Draw(img)
+    for k in range(5):
+        a = math.radians(-150 + k * 30)
+        j = 10 * math.sin(t * 30 + k)
+        d.line([(x + math.cos(a) * (r + j), y + math.sin(a) * (r + j)), (x + math.cos(a) * (r + 50 + j), y + math.sin(a) * (r + 50 + j))], fill=(40, 30, 35), width=8)
+
+
+def curved_arrow(img, cx, cy, r, a0, a1, t, t0, col=YEL, w=22, dur=0.4):
+    """arc arrow from angle a0 to a1 (degrees, screen coords)"""
+    if t < t0:
+        return
+    u = ease_out(clamp01((t - t0) / dur))
+    a_end = a0 + (a1 - a0) * u
+    d = ImageDraw.Draw(img)
+    lo, hi = (a0, a_end) if a_end >= a0 else (a_end, a0)
+    for c_, w_ in (((30, 30, 35), w + 12), (col, w)):
+        d.arc([cx - r, cy - r, cx + r, cy + r], lo, hi, fill=c_, width=w_)
+    if u > 0.2:
+        ar = math.radians(a_end)
+        sg = 1 if a1 >= a0 else -1
+        tx, ty = cx + math.cos(ar) * r, cy + math.sin(ar) * r
+        tang = ar + sg * math.pi / 2
+        hl = 62
+        tip = (tx + math.cos(tang) * hl * 0.6, ty + math.sin(tang) * hl * 0.6)
+        q1 = (tx + math.cos(ar) * hl * 0.6, ty + math.sin(ar) * hl * 0.6)
+        q2 = (tx - math.cos(ar) * hl * 0.6, ty - math.sin(ar) * hl * 0.6)
+        d.polygon([(tip[0] + math.cos(tang) * 8, tip[1] + math.sin(tang) * 8), (q1[0] + math.cos(ar) * 8, q1[1] + math.sin(ar) * 8),
+                   (q2[0] - math.cos(ar) * 8, q2[1] - math.sin(ar) * 8)], fill=(30, 30, 35))
+        d.polygon([tip, q1, q2], fill=col)
+
+
+def wchip(img, items, t, cx=CX, cy=560):
+    """items: list of (t0, text). Shows only the latest started one (one chip at a time)."""
+    cur = None
+    for (t0, txt) in items:
+        if t >= t0:
+            cur = (t0, txt)
+    if cur:
+        sp = chip(cur[1], 80, dot=(240, 90, 160))
+        u = clamp01((t - cur[0]) / 0.25)
+        paste_center(img, sp, cx, cy, scale=0.6 + 0.4 * ease_back(u, 2.2), alpha=clamp01(u * 3))
+
+
+# ---------------------------------------------------------------- 1950s car, side view (front faces LEFT)
+_CS = {}
+def car_side(L=1000, col=TEAL, roof=None, glass_a=150, wheel_rot=0):
+    key = (L, col, roof, glass_a, int(wheel_rot) % 360)
+    if key in _CS:
+        return _CS[key]
+    Hh = int(L * 0.40)
+    im, d = _ss(L, Hh)
+    s = SS * L
+    X = lambda u: u * s
+    roof = roof or lt(col, 0.55)
+    dc = dk(col, 0.7)
+    # cabin
+    d.polygon([(X(0.27), X(0.185)), (X(0.35), X(0.075)), (X(0.63), X(0.07)), (X(0.74), X(0.185))], fill=roof, outline=dk(roof, 0.7), width=int(X(0.004)))
+    # glass (semi transparent so a driver behind shows through)
+    gl = (170, 215, 235, glass_a)
+    d.polygon([(X(0.30), X(0.18)), (X(0.365), X(0.09)), (X(0.475), X(0.09)), (X(0.475), X(0.18))], fill=gl)
+    d.polygon([(X(0.495), X(0.18)), (X(0.495), X(0.09)), (X(0.615), X(0.088)), (X(0.705), X(0.18))], fill=gl)
+    d.line([(X(0.37), X(0.10)), (X(0.42), X(0.10))], fill=(255, 255, 255, 160), width=int(X(0.006)))
+    # body
+    d.rounded_rectangle([X(0.02), X(0.17), X(0.985), X(0.315)], int(X(0.06)), fill=col, outline=dc, width=int(X(0.004)))
+    # fenders
+    for wxp in (0.2, 0.79):
+        d.ellipse([X(wxp - 0.13), X(0.165), X(wxp + 0.13), X(0.33)], fill=col, outline=dc, width=int(X(0.004)))
+    d.rounded_rectangle([X(0.03), X(0.2), X(0.975), X(0.305)], int(X(0.05)), fill=col)
+    # tail fin
+    d.polygon([(X(0.86), X(0.2)), (X(0.985), X(0.13)), (X(0.985), X(0.2))], fill=col, outline=dc)
+    # chrome side spear
+    d.line([(X(0.08), X(0.225)), (X(0.93), X(0.225))], fill=CHROME_D, width=int(X(0.012)))
+    d.line([(X(0.08), X(0.222)), (X(0.93), X(0.222))], fill=CHROME, width=int(X(0.006)))
+    # two-tone lower panel
+    d.rounded_rectangle([X(0.3), X(0.235), X(0.7), X(0.29)], int(X(0.02)), fill=lt(col, 0.6))
+    # door lines + handles
+    for xd in (0.485,):
+        d.line([(X(xd), X(0.18)), (X(xd), X(0.30))], fill=dc, width=int(X(0.004)))
+    d.rounded_rectangle([X(0.43), X(0.205), X(0.46), X(0.213)], int(X(0.004)), fill=CHROME)
+    d.rounded_rectangle([X(0.64), X(0.205), X(0.67), X(0.213)], int(X(0.004)), fill=CHROME)
+    # bumpers
+    d.rounded_rectangle([X(0.0), X(0.26), X(0.1), X(0.3)], int(X(0.02)), fill=CHROME, outline=CHROME_D, width=int(X(0.003)))
+    d.rounded_rectangle([X(0.9), X(0.26), X(1.0), X(0.3)], int(X(0.02)), fill=CHROME, outline=CHROME_D, width=int(X(0.003)))
+    # headlight + tail light
+    d.ellipse([X(0.02), X(0.19), X(0.06), X(0.235)], fill=(255, 245, 200), outline=CHROME_D, width=int(X(0.004)))
+    d.rounded_rectangle([X(0.965), X(0.15), X(0.985), X(0.2)], int(X(0.008)), fill=(230, 50, 50))
+    # wheels
+    for wxp in (0.2, 0.79):
+        cx, cy, r = X(wxp), X(0.315), X(0.078)
+        d.ellipse([cx - r * 1.08, cy - r * 1.08, cx + r * 1.08, cy + r * 1.02], fill=(25, 25, 30))
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(35, 35, 40))
+        d.ellipse([cx - r * 0.7, cy - r * 0.7, cx + r * 0.7, cy + r * 0.7], fill=(245, 245, 240))
+        d.ellipse([cx - r * 0.45, cy - r * 0.45, cx + r * 0.45, cy + r * 0.45], fill=CHROME, outline=CHROME_D, width=int(X(0.003)))
+        for k in range(4):
+            a = math.radians(wheel_rot + k * 90)
+            d.line([(cx + math.cos(a) * r * 0.1, cy + math.sin(a) * r * 0.1), (cx + math.cos(a) * r * 0.4, cy + math.sin(a) * r * 0.4)], fill=CHROME_D, width=int(X(0.005)))
+    sp = _down(im)
+    _CS[key] = sp
+    return sp
+
+CAR_WHEELS = ((0.2, 0.315), (0.79, 0.315))
+
+
+def put_car(img, L, x, ground, col=TEAL, wheel_rot=0, glass_a=150, roof=None, shadow=True):
+    sp = car_side(L, col, roof, glass_a, wheel_rot)
+    if shadow:
+        floor_shadow(img, x, ground + 6, L * 0.6, 0.45)
+    top = ground - L * 0.395
+    paste_at(img, sp, int(x - L / 2), int(top))
+    return x - L / 2, top
+
+
+# ---------------------------------------------------------------- car front view
+_CF = {}
+def car_front(w=800, col=TEAL, tire_w=0.13, squash=0.0):
+    key = (w, col, round(tire_w, 3), round(squash, 2))
+    if key in _CF:
+        return _CF[key]
+    Hh = int(w * 0.78)
+    im, d = _ss(w, Hh)
+    s = SS * w
+    X = lambda u: u * s
+    sq = squash * 0.05
+    dc = dk(col, 0.7)
+    # tires (behind body)
+    for side in (-1, 1):
+        cx = X(0.5 + side * 0.36)
+        tw = X(tire_w)
+        d.rounded_rectangle([cx - tw / 2, X(0.5), cx + tw / 2, X(0.75)], int(X(0.03)), fill=(30, 30, 34))
+        for k in range(6):
+            yy = X(0.52 + k * 0.04)
+            d.line([(cx - tw / 2 + X(0.01), yy), (cx + tw / 2 - X(0.01), yy)], fill=(55, 55, 60), width=int(X(0.006)))
+    o = X(sq)
+    # cabin + windshield
+    d.polygon([(X(0.2), X(0.33) + o), (X(0.27), X(0.12) + o), (X(0.73), X(0.12) + o), (X(0.8), X(0.33) + o)], fill=lt(col, 0.55), outline=dc, width=int(X(0.004)))
+    d.polygon([(X(0.24), X(0.31) + o), (X(0.295), X(0.15) + o), (X(0.705), X(0.15) + o), (X(0.76), X(0.31) + o)], fill=(170, 215, 235))
+    d.line([(X(0.32), X(0.18) + o), (X(0.42), X(0.18) + o)], fill=(240, 250, 255), width=int(X(0.008)))
+    # body
+    d.rounded_rectangle([X(0.04), X(0.3) + o, X(0.96), X(0.6) + o], int(X(0.08)), fill=col, outline=dc, width=int(X(0.004)))
+    # fenders bulges
+    for side in (-1, 1):
+        cx = X(0.5 + side * 0.36)
+        d.ellipse([cx - X(0.14), X(0.3) + o, cx + X(0.14), X(0.5) + o], fill=col)
+    # headlights
+    for side in (-1, 1):
+        cx = X(0.5 + side * 0.36)
+        d.ellipse([cx - X(0.07), X(0.33) + o, cx + X(0.07), X(0.47) + o], fill=CHROME, outline=CHROME_D, width=int(X(0.004)))
+        d.ellipse([cx - X(0.05), X(0.35) + o, cx + X(0.05), X(0.45) + o], fill=(255, 248, 210))
+    # grille (generic bars)
+    d.rounded_rectangle([X(0.25), X(0.42) + o, X(0.75), X(0.55) + o], int(X(0.04)), fill=(60, 62, 70), outline=CHROME, width=int(X(0.012)))
+    for k in range(1, 4):
+        yy = X(0.42 + k * 0.0325) + o
+        d.line([(X(0.27), yy), (X(0.73), yy)], fill=CHROME, width=int(X(0.008)))
+    # bumper
+    d.rounded_rectangle([X(0.02), X(0.56) + o, X(0.98), X(0.62) + o], int(X(0.03)), fill=CHROME, outline=CHROME_D, width=int(X(0.004)))
+    sp = _down(im)
+    _CF[key] = sp
+    return sp
+
+
+# ---------------------------------------------------------------- plates
+@cached
+def dash_plate(col=TEAL):
+    im = Image.new('RGBA', (PW, PH), (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    # outside view through windshield: 1950s street
+    for y in range(0, 1300, 6):
+        k = y / 1300
+        d.rectangle([0, y, PW, y + 6], fill=(int(140 + 90 * k), int(195 + 40 * k), int(240 - 10 * k)))
+    for (cx, cy, r) in ((260, 300, 70), (360, 280, 90), (980, 380, 80), (1080, 360, 60)):
+        d.ellipse([cx - r, cy - r * 0.55, cx + r, cy + r * 0.55], fill=(255, 255, 255))
+    bl = [(0, 700, 260, (220, 150, 110)), (260, 760, 470, (240, 205, 150)), (470, 690, 700, (180, 120, 110)),
+          (700, 780, 900, (230, 190, 120)), (900, 720, 1296, (200, 160, 140))]
+    for (x0, y0, x1, c) in bl:
+        d.rectangle([x0, y0, x1, 1150], fill=c)
+        for wx_ in range(x0 + 30, x1 - 40, 70):
+            for wy in range(y0 + 40, 1080, 90):
+                d.rectangle([wx_, wy, wx_ + 36, wy + 50], fill=(120, 170, 200))
+    d.rectangle([340, 1000, 640, 1060], fill=(220, 70, 70))
+    for k in range(6):
+        d.rectangle([340 + k * 50, 1000, 365 + k * 50, 1060], fill=(250, 245, 240))
+    d.rectangle([0, 1150, PW, 1300], fill=(110, 110, 118))
+    for k in range(5):
+        d.rectangle([80 + k * 280, 1210, 200 + k * 280, 1226], fill=(240, 220, 120))
+    im = im.filter(ImageFilter.GaussianBlur(5))
+    d = ImageDraw.Draw(im)
+    # windshield frame (thick dark pillars + curved top)
+    d.rectangle([0, 0, PW, 120], fill=(44, 40, 44))
+    d.polygon([(0, 0), (150, 0), (40, 1250), (0, 1250)], fill=(44, 40, 44))
+    d.polygon([(PW, 0), (PW - 150, 0), (PW - 40, 1250), (PW, 1250)], fill=(44, 40, 44))
+    d.ellipse([-200, 40, PW + 200, 260], fill=(44, 40, 44))
+    d.rectangle([0, 0, PW, 150], fill=(44, 40, 44))
+    # rear-view mirror
+    d.rectangle([636, 150, 660, 250], fill=(60, 60, 66))
+    d.rounded_rectangle([520, 240, 776, 320], 30, fill=CHROME, outline=CHROME_D, width=6)
+    d.rounded_rectangle([536, 252, 760, 308], 22, fill=(150, 185, 205))
+    # dashboard
+    d.rounded_rectangle([-40, 1230, PW + 40, 1700], 70, fill=col)
+    d.rectangle([0, 1300, PW, 2304], fill=dk(col, 0.82))
+    d.rectangle([0, 1245, PW, 1275], fill=CHROME)
+    d.rectangle([0, 1270, PW, 1280], fill=CHROME_D)
+    # gauges + radio + glovebox
+    d.ellipse([140, 1340, 460, 1600], fill=CHROME_D)
+    d.ellipse([155, 1352, 445, 1588], fill=(250, 245, 230))
+    for k in range(9):
+        a = math.radians(200 + k * 17.5)
+        d.line([(300 + math.cos(a) * 110, 1470 + math.sin(a) * 90), (300 + math.cos(a) * 130, 1470 + math.sin(a) * 106)], fill=(40, 40, 45), width=6)
+    d.line([(300, 1470), (220, 1420)], fill=(220, 50, 50), width=8)
+    d.rounded_rectangle([560, 1360, 820, 1470], 20, fill=CHROME, outline=CHROME_D, width=6)
+    for k in range(9):
+        d.line([(585 + k * 26, 1380), (585 + k * 26, 1450)], fill=CHROME_D, width=6)
+    d.ellipse([570, 1490, 630, 1550], fill=CHROME)
+    d.ellipse([750, 1490, 810, 1550], fill=CHROME)
+    d.rounded_rectangle([890, 1350, 1220, 1540], 26, fill=lt(col, 0.15), outline=dk(col, 0.6), width=6)
+    d.rounded_rectangle([1020, 1420, 1090, 1445], 10, fill=CHROME)
+    # bench seat back at bottom
+    d.rounded_rectangle([-60, 1900, PW + 60, 2400], 90, fill=(230, 220, 195))
+    for k in range(8):
+        d.line([(k * 180, 1920), (k * 180 + 20, 2304)], fill=(205, 192, 165), width=8)
+    d.rectangle([0, 1700, PW, 1720], fill=dk(col, 0.6))
+    return finish_plate(im, 0.42, 7)
+
+
+@cached
+def carshow_plate():
+    im = Image.new('RGBA', (PW, PH), (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1350, 6):
+        k = y / 1350
+        d.rectangle([0, y, PW, y + 6], fill=(int(120 + 110 * k), int(185 + 50 * k), int(240 - 5 * k)))
+    for (cx, cy, r) in ((200, 330, 90), (330, 300, 70), (1000, 420, 110), (1120, 400, 70)):
+        d.ellipse([cx - r, cy - r * 0.5, cx + r, cy + r * 0.5], fill=(255, 255, 255))
+    # trees + hills
+    d.ellipse([-300, 980, 900, 1500], fill=(120, 185, 110))
+    d.ellipse([500, 1000, 1700, 1500], fill=(105, 170, 100))
+    for tx in (120, 330, 980, 1180):
+        d.rectangle([tx - 14, 1000, tx + 14, 1200], fill=(110, 80, 55))
+        d.ellipse([tx - 110, 820, tx + 110, 1060], fill=(80, 155, 85))
+    # diner sign / building
+    d.rounded_rectangle([420, 760, 900, 1220], 20, fill=(240, 235, 225), outline=(200, 190, 175), width=8)
+    d.rectangle([420, 760, 900, 830], fill=(220, 70, 80))
+    for k in range(7):
+        d.rectangle([420 + k * 70, 760, 455 + k * 70, 830], fill=(250, 245, 240))
+    for k in range(3):
+        d.rectangle([460 + k * 150, 900, 580 + k * 150, 1060], fill=(140, 190, 215), outline=CHROME_D, width=6)
+    d.rectangle([600, 1080, 720, 1220], fill=(150, 90, 70))
+    # asphalt lot
+    d.rectangle([0, 1250, PW, PH], fill=(120, 120, 126))
+    for k in range(-3, 6):
+        d.line([(k * 300 + 80, 1250), (k * 300 - 300, PH)], fill=(235, 235, 235), width=14)
+    # bunting
+    for row, yb in ((0, 640),):
+        pts = [(x, yb + 60 * math.sin(x / PW * math.pi)) for x in range(0, PW + 1, 8)]
+        d.line(pts, fill=(80, 80, 90), width=5)
+        cols = [(240, 80, 100), (255, 200, 60), (90, 170, 230), (110, 200, 140), (250, 140, 190)]
+        for k, x in enumerate(range(20, PW, 70)):
+            y = yb + 60 * math.sin(x / PW * math.pi)
+            d.polygon([(x - 26, y), (x + 26, y), (x, y + 60)], fill=cols[k % 5])
+    im2 = im.copy()
+    # background cars (soft)
+    put_car(im2, 620, 230, 1330, CHERRY, shadow=False)
+    put_car(im2, 620, 1110, 1330, CREAM, shadow=False)
+    im = Image.alpha_composite(im, im2.filter(ImageFilter.GaussianBlur(2)))
+    return finish_plate(im, 0.38, 9)
+
+
+@cached
+def garage_plate():
+    im = Image.new('RGBA', (PW, PH), (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    # back wall: corrugated
+    d.rectangle([0, 0, PW, 1320], fill=(196, 200, 205))
+    for x in range(0, PW, 36):
+        d.line([(x, 0), (x, 1320)], fill=(176, 180, 186), width=8)
+    # big window strip
+    for k in range(4):
+        x0 = 90 + k * 290
+        d.rectangle([x0, 330, x0 + 250, 640], fill=(60, 62, 70))
+        for i in range(2):
+            for j in range(2):
+                d.rectangle([x0 + 10 + i * 120, 340 + j * 150, x0 + 120 + i * 120, 480 + j * 150], fill=(170, 210, 230))
+    # tool wall + workbench
+    d.rectangle([60, 760, 620, 1180], fill=(190, 150, 100), outline=(150, 110, 70), width=8)
+    for i in range(10):
+        for j in range(7):
+            d.ellipse([90 + i * 54, 790 + j * 54, 98 + i * 54, 798 + j * 54], fill=(140, 105, 70))
+    tools = [(120, 830, 'wrench'), (220, 820, 'hammer'), (330, 830, 'wrench'), (440, 840, 'saw'), (540, 830, 'hammer')]
+    for (tx, ty, kind) in tools:
+        if kind == 'wrench':
+            d.line([(tx, ty), (tx, ty + 220)], fill=(150, 155, 165), width=18)
+            d.ellipse([tx - 30, ty - 30, tx + 30, ty + 30], outline=(150, 155, 165), width=14)
+        elif kind == 'hammer':
+            d.line([(tx, ty), (tx, ty + 230)], fill=(160, 110, 60), width=16)
+            d.rectangle([tx - 50, ty - 20, tx + 50, ty + 20], fill=(90, 95, 105))
+        else:
+            d.polygon([(tx - 40, ty), (tx + 40, ty), (tx + 30, ty + 230), (tx - 10, ty + 230)], fill=(170, 175, 185))
+    d.rectangle([40, 1180, 660, 1220], fill=(150, 100, 60))
+    d.rectangle([60, 1220, 90, 1330], fill=(110, 75, 45))
+    d.rectangle([610, 1220, 640, 1330], fill=(110, 75, 45))
+    # tire stack + oil cans on right
+    for k in range(4):
+        y = 1310 - k * 90
+        d.ellipse([880, y - 50, 1180, y + 40], fill=(35, 35, 40), outline=(60, 60, 66), width=8)
+    d.rectangle([700, 1180, 780, 1310], fill=(220, 60, 60))
+    d.rectangle([790, 1200, 860, 1310], fill=(60, 120, 200))
+    # sign
+    d.rounded_rectangle([700, 160, 1200, 280], 20, fill=(240, 200, 70), outline=(120, 90, 30), width=8)
+    d.rectangle([740, 205, 1160, 235], fill=(120, 90, 30))
+    # floor: concrete with oil stains
+    d.rectangle([0, 1320, PW, PH], fill=(150, 150, 154))
+    for k in range(-4, 8):
+        d.line([(k * 260, 1320), (k * 260 - 500, PH)], fill=(135, 135, 140), width=6)
+    d.line([(0, 1700), (PW, 1700)], fill=(135, 135, 140), width=6)
+    for (cx, cy, r) in ((300, 1900, 120), (1000, 2150, 90)):
+        d.ellipse([cx - r, cy - r * 0.35, cx + r, cy + r * 0.35], fill=(118, 118, 124))
+    d.rectangle([0, 1320, PW, 1335], fill=(240, 200, 60))
+    return finish_plate(im, 0.4, 11)
+
+
+@cached
+def oldshop_plate():
+    """1920s workshop, sepia-tinted"""
+    base = factory_plate().convert('RGB')
+    arr = np.asarray(base).astype(np.float32)
+    g = arr.mean(axis=2, keepdims=True)
+    sep = np.concatenate([g * 1.08 + 18, g * 0.92 + 8, g * 0.72], axis=2)
+    out = np.clip(arr * 0.35 + sep * 0.65, 0, 255).astype(np.uint8)
+    im = Image.fromarray(out).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    # hanging lamps
+    for x in (300, 1000):
+        d.line([(x, 0), (x, 300)], fill=(60, 50, 40), width=6)
+        d.polygon([(x - 90, 380), (x + 90, 380), (x + 40, 300), (x - 40, 300)], fill=(90, 80, 60))
+        d.ellipse([x - 30, 360, x + 30, 410], fill=(255, 235, 170))
+    return im
+
+
+@cached
+def showroom_plate():
+    base = hall_plate()
+    d = ImageDraw.Draw(base)
+    # spotlights on floor
+    ov = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.ellipse([150, 1500, 1150, 1950], fill=(255, 250, 220, 70))
+    ov = ov.filter(ImageFilter.GaussianBlur(40))
+    return Image.alpha_composite(base, ov)
+
+
+def calendar(img, cx, cy, year, t, flip=0.0):
+    d = ImageDraw.Draw(img)
+    w, h = 420, 470
+    d.rounded_rectangle([cx - w / 2 + 10, cy - h / 2 + 14, cx + w / 2 + 10, cy + h / 2 + 14], 24, fill=(0, 0, 0, 90))
+    d.rounded_rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], 24, fill=(250, 248, 240), outline=(70, 70, 80), width=8)
+    d.rounded_rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy - h / 2 + 110], 24, fill=(220, 60, 70))
+    d.rectangle([cx - w / 2, cy - h / 2 + 80, cx + w / 2, cy - h / 2 + 110], fill=(220, 60, 70))
+    for k in (-1, 1):
+        d.rounded_rectangle([cx + k * 110 - 12, cy - h / 2 - 34, cx + k * 110 + 12, cy - h / 2 + 30], 8, fill=(90, 90, 100))
+    ts = text_img(str(year), 150, fill=(40, 40, 50))
+    paste_center(img, ts, cx, cy + 60)
+    if flip > 0:
+        # page flying off
+        a = ease_in_out(flip)
+        pg = Image.new('RGBA', (w, h - 110), (245, 242, 232, int(255 * (1 - a))))
+        pg = pg.rotate(-40 * a, expand=True)
+        paste_at(img, pg, int(cx - w / 2 + 300 * a), int(cy - h / 2 + 110 - 260 * a))
+
+
+def pump_box(img, cx, cy, t, on=True):
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx - 110, cy - 90, cx + 110, cy + 90], 30, fill=(80, 90, 105), outline=(40, 45, 55), width=8)
+    d.ellipse([cx - 60, cy - 60, cx + 60, cy + 60], fill=(140, 150, 165), outline=(40, 45, 55), width=6)
+    a = t * 8 if on else 0
+    for k in range(4):
+        aa = a + k * math.pi / 2
+        d.line([(cx, cy), (cx + math.cos(aa) * 50, cy + math.sin(aa) * 50)], fill=(40, 45, 55), width=10)
+
+
+def fluid_line(img, pts, t, col=(70, 150, 240), w=26, flow=True):
+    d = ImageDraw.Draw(img)
+    d.line(pts, fill=(40, 45, 55), width=w + 10, joint='curve')
+    d.line(pts, fill=(170, 200, 230), width=w, joint='curve')
+    if flow:
+        segs = []
+        tot = 0
+        for (a, b) in zip(pts[:-1], pts[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            segs.append((a, b, L))
+            tot += L
+        for k in range(int(tot / 60)):
+            s_ = (k * 60 + t * 260) % tot
+            for (a, b, L) in segs:
+                if s_ <= L:
+                    x = a[0] + (b[0] - a[0]) * s_ / L
+                    y = a[1] + (b[1] - a[1]) * s_ / L
+                    d.ellipse([x - w * 0.35, y - w * 0.35, x + w * 0.35, y + w * 0.35], fill=col)
+                    break
+                s_ -= L
+
+
+# ================================================================ scenes
+# 0  Why did old cars have such giant steering wheels?
+class G0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'old') - 0.05, 'tick', 0.3), (ww(self, 'giant') - 0.06, 'riser', 0.3),
+                (ww(self, 'giant') + 0.05, 'pop', 0.4), (ww(self, 'wheels') + 0.1, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.12, 600, 1230)]
+    def plate(self):
+        return dash_plate(TEAL)
+    def dyn(self, img, t):
+        gi = ww(self, 'giant') - 0.05
+        rot = 10 * math.sin(t * 2.0)
+        put_wheel(img, 1060, 560, 1330, rot)
+        # steering column
+        ring(img, 560, 1330, 575, t, -0.4, col=RRED, width=16)
+        size_arrow(img, 560, 1330, 470, t, gi, ang=math.radians(-8))
+        P(img, WGIRL, 1075, 2330, t, 'think' if t < gi else 'shocked', arm_l=150 + 8 * math.sin(t * 7), arm_r=20 if t < gi else 165,
+          scale=0.92, look_dir=-1)
+
+
+# 1  And no, it wasn't just for style.
+class G1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'no') - 0.02, 'buzzer', 0.35), (ww(self, 'style') - 0.05, 'chime', 0.3),
+                (ww(self, 'style') + 0.3, 'thud', 0.35)]
+    def shots(self):
+        return [(0.0, 1.02, 1.06, CX, 1250), (ww(self, 'style') - 0.05, 1.12, 1.15, 760, 1150)]
+    def plate(self):
+        return carshow_plate()
+    def dyn(self, img, t):
+        no = ww(self, 'no') - 0.02
+        st = ww(self, 'style') - 0.05
+        put_car(img, 1180, 600, 1660, PINKC, wheel_rot=0)
+        a = P(img, WGIRL, 960, 2330, t, 'happy' if t < no else ('nervous' if t < st else 'shocked'), talk=talk_frame(t), arm_l=20,
+              arm_r=150 if t < no else 30, scale=0.9, look_dir=-1)
+        # heart-eyed sparkle over the shiny chrome until the "no"
+        d = ImageDraw.Draw(img)
+        if t < no + 0.2:
+            for k in range(4):
+                ph = (t * 1.6 + k / 4) % 1
+                x = 300 + k * 160
+                y = 1450 - 200 * ph
+                heart_d(d, x, y, 26 * (1 - ph * 0.5), (240, 80, 120))
+        # chrome sunglasses in her hand = "style"
+        hx, hy = a['hand_r'] if t < no else a['hand_l']
+        d.rounded_rectangle([hx - 80, hy - 70, hx - 8, hy - 30], 16, fill=(30, 30, 40), outline=(240, 90, 160), width=6)
+        d.rounded_rectangle([hx + 8, hy - 70, hx + 80, hy - 30], 16, fill=(30, 30, 40), outline=(240, 90, 160), width=6)
+        d.line([(hx - 8, hy - 56), (hx + 8, hy - 56)], fill=(240, 90, 160), width=6)
+        red_x(img, 600, 1250, t, no + 0.05, 260)
+
+
+# 2  Old cars had no power steering, so turning the front tires took pure muscle.
+class G2(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'no') - 0.03, 'buzzer', 0.3), (ww(self, 'turning') - 0.05, 'squeak', 0.35),
+                (ww(self, 'tires') - 0.05, 'rattle', 0.3), (ww(self, 'muscle') - 0.05, 'thud', 0.45)]
+    def shots(self):
+        tr = ww(self, 'turning') - 0.05
+        mu = ww(self, 'muscle') - 0.05
+        return [(0.0, 1.0, 1.04, CX, 1300), (tr, 1.18, 1.22, 470, 1650), (mu, 1.25, 1.3, 560, 1500)]
+    def plate(self):
+        return suburb_plate()
+    def dyn(self, img, t):
+        tr = ww(self, 'turning') - 0.05
+        mu = ww(self, 'muscle') - 0.05
+        no = ww(self, 'no') - 0.03
+        L = 1250
+        x, ground = 648, 2000
+        # driver behind the glass
+        sh = 3 * math.sin(t * 40) if t >= tr else 0
+        spr, anc = person(**WDRIVER, expr='angry' if t >= tr else 'nervous', arm_l=70, arm_r=70, scale=0.62, look=-1)
+        spr = spr.crop((0, 0, spr.width, int(spr.height * 0.62)))
+        dx0 = x - L / 2 + L * 0.405
+        paste_at(img, spr, int(dx0 + sh - spr.width / 2), int(ground - L * 0.395 + L * 0.14 - anc['head'][1]))
+        x0, top = put_car(img, L, x, ground, CHERRY, wheel_rot=0, glass_a=120)
+        # front wheel turning (arrow)
+        fx, fy = x0 + L * 0.2, top + L * 0.315
+        curved_arrow(img, fx, fy, 150, 200, 320, t, tr, col=YEL)
+        ring(img, fx, fy, 135, t, ww(self, 'tires') - 0.05, col=RRED, width=12)
+        # tiny "no power" crossed-out pump bubble
+        if t >= no:
+            d = ImageDraw.Draw(img)
+            u = ease_back(clamp01((t - no) / 0.3), 2)
+            bx, by = 800, 900
+            d.ellipse([bx - 120 * u, by - 120 * u, bx + 120 * u, by + 120 * u], fill=(255, 255, 255), outline=(60, 60, 70), width=6)
+            if u > 0.6:
+                pump_box(img, bx, by, 0, on=False)
+                red_x(img, bx, by, t, no + 0.15, 90)
+        if t >= mu:
+            sweat(img, x - L / 2 + L * 0.405 + 60, 1530, t, mu)
+            strain_lines(img, x - L / 2 + L * 0.405, 1680, t, 100)
+
+
+# 3  As cars got heavier, with wider tires, steering got even harder.
+class G3(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'heavier') - 0.05, 'boom', 0.4), (ww(self, 'wider') - 0.05, 'squeak', 0.35),
+                (ww(self, 'harder') - 0.05, 'bloop', 0.35)]
+    def shots(self):
+        hv = ww(self, 'heavier') - 0.05
+        wd = ww(self, 'wider') - 0.05
+        hd = ww(self, 'harder') - 0.05
+        return [(0.0, 1.0, 1.03, CX, 1250), (hv, 1.04, 1.07, CX, 1300), (wd, 1.15, 1.18, CX, 1500), (hd, 1.05, 1.08, 800, 1250)]
+    def plate(self):
+        return garage_plate()
+    def dyn(self, img, t):
+        hv = ww(self, 'heavier') - 0.05
+        wd = ww(self, 'wider') - 0.05
+        hd = ww(self, 'harder') - 0.05
+        sq = 0.0
+        if t >= hv:
+            u = clamp01((t - hv) / 0.25)
+            sq = ease_out(u) + 0.25 * math.sin((t - hv) * 25) * math.exp(-(t - hv) * 6)
+        tw = 0.11
+        if t >= wd:
+            tw = 0.11 + 0.07 * ease_back(clamp01((t - wd) / 0.35), 2)
+        w = 980
+        sp = car_front(w, TEAL, tw, sq)
+        floor_shadow(img, 560, 1880, w * 0.6, 0.5)
+        paste_at(img, sp, int(560 - w / 2), int(1880 - w * 0.75))
+        # weight blocks dropped on the roof
+        if t >= hv - 0.3:
+            u = ease_in_out(clamp01((t - hv + 0.3) / 0.3))
+            d = ImageDraw.Draw(img)
+            yb = 1880 - w * 0.75 + w * 0.12 + w * 0.05 * sq - 120
+            yy = yb - 600 * (1 - u)
+            d.rounded_rectangle([470, yy - 70, 650, yy + 10], 40, outline=(30, 30, 36), width=26)
+            d.polygon([(420, yy + 120), (700, yy + 120), (650, yy - 20), (470, yy - 20)], fill=(55, 57, 66), outline=(25, 25, 30))
+        if t >= wd:
+            for side in (-1, 1):
+                cx = 560 + side * w * 0.36
+                size_arrow(img, cx, 1880 - w * 0.12, w * tw * 0.5 + 60, t, wd, col=YEL, w=14)
+        am = P(img, WMECH, 1060, 2330, t, 'happy' if t < hv else ('shocked' if t < hd else 'nervous'), talk=talk_frame(t), arm_l=150 if t < hd else 165,
+          arm_r=20 if t < hd else 165, scale=0.86, look_dir=-1)
+        if t >= hd:
+            sweat(img, am['head'][0] + 110, am['head'][1] - 170, t, hd)
+
+
+# 4  So carmakers made the wheels bigger, because a bigger wheel works like a longer lever.
+class G4(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'bigger') - 0.05, 'bigpop', 0.4), (ww(self, 'bigger', 1) - 0.05, 'pop', 0.3),
+                (ww(self, 'lever') - 0.08, 'whoosh' if False else 'riser', 0.3), (ww(self, 'lever') + 0.25, 'ding', 0.4)]
+    def shots(self):
+        bg = ww(self, 'bigger') - 0.05
+        lv = ww(self, 'longer') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1200), (bg, 1.05, 1.08, 600, 1200), (lv, 1.0, 1.04, CX, 1180)]
+    def plate(self):
+        return paintshop_plate()
+    def dyn(self, img, t):
+        bg = ww(self, 'bigger') - 0.05
+        lv = ww(self, 'longer') - 0.1
+        d = ImageDraw.Draw(img)
+        # drafting table
+        d.polygon([(120, 1700), (1000, 1700), (940, 1780), (180, 1780)], fill=(150, 110, 70))
+        d.rectangle([200, 1780, 230, 2150], fill=(110, 80, 50))
+        d.rectangle([890, 1780, 920, 2150], fill=(110, 80, 50))
+        if t < lv:
+            D = 520 if t < bg else int(520 + 440 * ease_back(clamp01((t - bg) / 0.4), 1.6))
+            put_wheel(img, D, 560, 1250, 8 * math.sin(t * 3))
+            if t >= bg:
+                size_arrow(img, 560, 1250, D / 2 - 40, t, bg + 0.2)
+            P(img, WENG, 1070, 2330, t, 'think' if t < bg else 'proud', talk=talk_frame(t), arm_l=150 + 10 * math.sin(t * 6), arm_r=20,
+              scale=0.86, look_dir=-1)
+        else:
+            # the radius of the wheel IS the lever: highlight it and turn the rim
+            tl = t - lv
+            D = 960
+            rr = -40 * ease_in_out(clamp01(tl / 1.4))
+            put_wheel(img, D, 560, 1250, rr)
+            a = math.radians(rr - 150)
+            ex, ey = 560 + math.cos(a) * D * 0.46, 1250 + math.sin(a) * D * 0.46
+            u = ease_out(clamp01(tl / 0.3))
+            lx, ly = 560 + (ex - 560) * u, 1250 + (ey - 1250) * u
+            d.line([(560, 1250), (lx, ly)], fill=(30, 30, 35), width=46)
+            d.line([(560, 1250), (lx, ly)], fill=YEL, width=30)
+            d.ellipse([536, 1226, 584, 1274], fill=(30, 30, 35))
+            if tl > 0.3:
+                d.ellipse([ex - 44, ey - 44, ex + 44, ey + 44], fill=(226, 170, 125), outline=(40, 30, 35), width=6)
+                curved_arrow(img, 560, 1250, D * 0.46 + 70, 200, 250, t, lv + 0.35, col=GRN, w=20, dur=0.5)
+            P(img, WENG, 1070, 2330, t, 'happy' if tl < 0.6 else 'proud', talk=talk_frame(t), arm_l=165, arm_r=20,
+              scale=0.86, look_dir=-1)
+
+
+# 5  Your hands move farther, but each turn takes way less force.
+class G5(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'hands') - 0.05, 'pop', 0.3), (ww(self, 'farther') - 0.05, 'swipe', 0.35),
+                (ww(self, 'less') - 0.05, 'chime', 0.4), (ww(self, 'force') + 0.1, 'ding', 0.35)]
+    def shots(self):
+        fa = ww(self, 'farther') - 0.05
+        ls = ww(self, 'less') - 0.05
+        return [(0.0, 1.0, 1.03, CX, 1200), (fa, 1.05, 1.08, 760, 1250), (ls, 1.04, 1.07, 560, 1250)]
+    def plate(self):
+        return garage_plate()
+    def dyn(self, img, t):
+        fa = ww(self, 'farther') - 0.05
+        ls = ww(self, 'less') - 0.05
+        d = ImageDraw.Draw(img)
+        # two wheels on stands
+        for (cx, D) in ((330, 380), (860, 700)):
+            d.rectangle([cx - 20, 1100, cx + 20, 1820], fill=(90, 95, 105))
+            d.rectangle([cx - 120, 1800, cx + 120, 1840], fill=(70, 75, 85))
+        rs = 25 * math.sin(t * 3) if t < ls else 12 * math.sin(t * 2)
+        put_wheel(img, 380, 330, 1390, rs, style='old')
+        rb = 40 * math.sin(t * 2.4)
+        put_wheel(img, 700, 860, 1170, rb, style='old')
+        # path of the hands
+        if t >= fa:
+            curved_arrow(img, 860, 1170, 400, 190, 300, t, fa, col=YEL, w=20, dur=0.6)
+            curved_arrow(img, 330, 1390, 240, 220, 290, t, fa, col=YEL, w=16, dur=0.4)
+        # force arrows
+        if t >= ls:
+            arrow(img, 150, 1000, 215, 1170, t, ls, col=RRED, w=50)
+            arrow(img, 640, 680, 680, 790, t, ls + 0.1, col=GRN, w=14)
+        ak = P(img, WKID, 300, 2330, t, 'nervous' if t < ls else 'angry', arm_l=160, arm_r=160, scale=0.72, bob=0.4)
+        if t >= ls:
+            sweat(img, ak['head'][0] + 95, ak['head'][1] - 150, t, ls)
+        P(img, WGIRL, 960, 2330, t, 'happy', talk=talk_frame(t), arm_l=160 if t > 0.3 else 20, arm_r=150, scale=0.8, look_dir=-1)
+
+
+# 6  An engineer named Francis Davis built power steering back in the 1920s.
+class G6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'Francis') - 0.05, 'pop', 0.4), (ww(self, 'built') - 0.05, 'rattle', 0.3),
+                (ww(self, '1920s') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        fr = ww(self, 'Francis') - 0.05
+        bt = ww(self, 'built') - 0.05
+        return [(0.0, 1.0, 1.03, CX, 1200), (fr, 1.1, 1.13, 800, 1150), (bt, 1.0, 1.04, 560, 1250)]
+    def plate(self):
+        return oldshop_plate()
+    def dyn(self, img, t):
+        fr = ww(self, 'Francis') - 0.05
+        bt = ww(self, 'built') - 0.05
+        dc = ww(self, '1920s') - 0.05
+        # 1920s boxy car (dark, upright) on the left
+        d = ImageDraw.Draw(img)
+        bx, gy = 470, 1900
+        floor_shadow(img, bx, gy, 520, 0.5)
+        d.rectangle([bx - 360, gy - 420, bx + 120, gy - 160], fill=(50, 52, 60), outline=(25, 25, 30), width=8)
+        d.rectangle([bx - 330, gy - 400, bx - 130, gy - 260], fill=(170, 190, 200))
+        d.rectangle([bx - 110, gy - 400, bx + 90, gy - 260], fill=(170, 190, 200))
+        d.rectangle([bx + 120, gy - 300, bx + 380, gy - 160], fill=(50, 52, 60), outline=(25, 25, 30), width=8)
+        d.rectangle([bx + 330, gy - 300, bx + 380, gy - 170], fill=CHROME)
+        for wxp in (bx - 250, bx + 260):
+            d.ellipse([wxp - 110, gy - 220, wxp + 110, gy], fill=(30, 30, 35))
+            d.ellipse([wxp - 60, gy - 170, wxp + 60, gy - 50], fill=(200, 180, 140))
+            for k in range(8):
+                a = math.radians(k * 45 + t * 40)
+                d.line([(wxp, gy - 110), (wxp + math.cos(a) * 60, gy - 110 + math.sin(a) * 60)], fill=(90, 70, 50), width=6)
+        # the prototype pump bolted on, with hoses
+        if t >= bt:
+            u = ease_back(clamp01((t - bt) / 0.3), 2)
+            pump_box(img, bx + 250, gy - 380, t, on=True)
+            fluid_line(img, [(bx + 250, gy - 300), (bx + 250, gy - 230), (bx + 60, gy - 230)], t)
+        # blueprint pinned on the wall
+        d.rectangle([780, 640, 1180, 940], fill=(40, 80, 160), outline=(230, 230, 240), width=8)
+        for k in range(5):
+            d.line([(810, 680 + k * 50), (1150, 680 + k * 50)], fill=(120, 160, 230), width=3)
+        d.ellipse([880, 700, 1040, 860], outline=(230, 240, 255), width=8)
+        d.line([(960, 780), (1100, 900)], fill=(230, 240, 255), width=6)
+        P(img, DAVIS, 1030, 2330, t, 'think' if t < fr else ('happy' if t < dc else 'proud'), talk=talk_frame(t),
+          arm_l=150 + 8 * math.sin(t * 6) if t >= bt else 20, arm_r=20, scale=0.88, look_dir=-1)
+        wchip(img, [(fr, 'Francis Davis')], t, cx=700, cy=1080)
+
+
+# 7  But it took until 1951 to reach a car you could buy: the Chrysler Imperial.
+class G7(Sc):
+    def events(self):
+        ev = [(0.03, 'swipe', 0.3)]
+        tk = ww(self, 'took') - 0.05
+        yr = ww(self, '1951') - 0.05
+        for k in range(8):
+            ev.append((tk + (yr - tk) * k / 8, 'tick', 0.25))
+        ev += [(yr, 'ding', 0.45), (ww(self, 'car') - 0.05, 'swipe', 0.3), (ww(self, 'Chrysler') - 0.05, 'party', 0.35),
+               (ww(self, 'Imperial') + 0.1, 'chime', 0.3)]
+        return ev
+    def shots(self):
+        cr = ww(self, 'car') - 0.15
+        return [(0.0, 1.12, 1.15, 640, 1000), (cr, 1.0, 1.04, CX, 1350)]
+    def plate(self):
+        return showroom_plate()
+    def dyn(self, img, t):
+        tk = ww(self, 'took') - 0.05
+        yr = ww(self, '1951') - 0.05
+        cr = ww(self, 'car') - 0.15
+        ch = ww(self, 'Chrysler') - 0.05
+        if t < yr:
+            u = clamp01((t - tk) / max(0.1, yr - tk))
+            year = 1926 + int(25 * u)
+            fl = ((t - tk) * 8) % 1 if t >= tk else 0
+        else:
+            year, fl = 1951, 0
+        calendar(img, 640, 860, year, t, fl if t < yr else 0)
+        if t >= yr:
+            sparkle(img, 860, 680, 40, t)
+            sparkle(img, 420, 1060, 30, t)
+        # long 1950s showroom car (generic) + salesman + customer
+        sh = 0 if t < cr else 0
+        put_car(img, 1180, 640, 1820, CREAM, glass_a=200, roof=(250, 245, 235))
+        P(img, WSALES, 190, 2400, t, 'happy', talk=False, arm_l=20, arm_r=150 if t >= cr else 30, scale=0.8, look_dir=1)
+        P(img, WGIRL, 1100, 2400, t, 'happy' if t < ch else 'shocked', talk=talk_frame(t), arm_l=150 if t >= ch else 20,
+          arm_r=165 if t >= ch else 20, scale=0.85, look_dir=-1)
+        wchip(img, [(ch, 'Chrysler Imperial')], t, cx=CX, cy=1200)
+
+
+# 8  Now a hydraulic pump did the heavy lifting, so wheels could finally shrink.
+class G8(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'pump') - 0.05, 'bloop', 0.4), (ww(self, 'heavy') - 0.05, 'rattle', 0.3),
+                (ww(self, 'shrink') - 0.05, 'squeak', 0.4), (ww(self, 'shrink') + 0.35, 'ding', 0.4)]
+    def shots(self):
+        pm = ww(self, 'pump') - 0.05
+        sk = ww(self, 'shrink') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1250), (pm, 1.12, 1.15, 700, 1350), (sk, 1.08, 1.12, 520, 1050)]
+    def plate(self):
+        return garage_plate()
+    def dyn(self, img, t):
+        pm = ww(self, 'pump') - 0.05
+        hv = ww(self, 'heavy') - 0.05
+        sk = ww(self, 'shrink') - 0.1
+        d = ImageDraw.Draw(img)
+        # cutaway: wheel -> column -> steering box -> tire, pump feeding it
+        D = 640 if t < sk else int(640 - 230 * ease_back(clamp01((t - sk) / 0.4), 1.5))
+        wx_, wy = 470, 900
+        rot = 50 * math.sin(t * 1.6)
+        # column
+        d.line([(wx_, wy), (600, 1480)], fill=(30, 30, 35), width=44)
+        d.line([(wx_, wy), (600, 1480)], fill=CHROME, width=28)
+        # steering box + tie rod + tire
+        d.rounded_rectangle([520, 1430, 700, 1560], 24, fill=(110, 115, 125), outline=(40, 45, 55), width=8)
+        tx = 240
+        d.line([(520, 1500), (tx + 80, 1500)], fill=(60, 65, 75), width=26)
+        tr = 14 * math.sin(t * 1.6)
+        tire = Image.new('RGBA', (220, 380), (0, 0, 0, 0))
+        td = ImageDraw.Draw(tire)
+        td.rounded_rectangle([20, 10, 200, 370], 50, fill=(30, 30, 35))
+        for k in range(8):
+            td.line([(30, 40 + k * 42), (190, 40 + k * 42)], fill=(60, 60, 66), width=8)
+        put(img, tire, tx, 1500, 1.0, tr)
+        # pump + hoses
+        pump_box(img, 880, 1250, t, on=t >= pm)
+        fluid_line(img, [(880, 1340), (880, 1470), (700, 1470)], t, flow=t >= pm)
+        fluid_line(img, [(990, 1250), (1000, 1250), (1000, 1530), (700, 1530)], t * -1, flow=t >= pm)
+        ring(img, 880, 1250, 170, t, pm, col=RRED, width=12)
+        put_wheel(img, D, wx_, wy, rot)
+        if t >= sk:
+            for k in range(6):
+                a = math.radians(k * 60 + 20)
+                r0, r1 = D / 2 + 40, D / 2 + 90
+                d.line([(wx_ + math.cos(a) * r1, wy + math.sin(a) * r1), (wx_ + math.cos(a) * r0, wy + math.sin(a) * r0)], fill=YEL, width=12)
+        a = P(img, WGIRL, 1075, 2380, t, 'happy' if t < sk else 'proud', talk=talk_frame(t), arm_l=150 + 10 * math.sin(t * 5) if t >= hv else 20,
+              arm_r=20, scale=0.78, look_dir=-1)
+
+
+# 9  And that's why old cars needed such giant steering wheels.
+class G9(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'old') - 0.05, 'pop', 0.3), (ww(self, 'giant') - 0.05, 'bigpop', 0.4),
+                (ww(self, 'wheels') + 0.15, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 600, 1230)]
+    def plate(self):
+        return dash_plate(TEAL)
+    def dyn(self, img, t):
+        gi = ww(self, 'giant') - 0.05
+        rot = 35 * math.sin(t * 2.2)
+        put_wheel(img, 1060, 560, 1330, rot)
+        size_arrow(img, 560, 1330, 470, t, gi, ang=math.radians(-8))
+        P(img, WGIRL, 1075, 2330, t, 'happy' if t < gi else 'proud', talk=talk_frame(t), arm_l=150 + 10 * math.sin(t * 6), arm_r=20 if t < gi else 160,
+          scale=0.92, look_dir=-1)
+
+
+SCENES = [G0, G1, G2, G3, G4, G5, G6, G7, G8, G9]

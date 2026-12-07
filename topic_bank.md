@@ -24,7 +24,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why pen caps have a tiny hole (122K, 12x, Told You So Toons) - done 2026-12-04 (8 L/min and 16 mm figures left out: single-source)
 - [x] Why school buses are yellow (2.5M, 81x, Pilotah: "Why is the school bus the perfect vehicle") - done 2026-12-05 (cone/peripheral-vision claim and $5,000 funder left out: single-source)
 - [x] Why everything is a rectangle (1.7M, JuzKun) - done 2026-12-06 (told with tiling, pixel grid and pizza-box reasons; no single-source claims)
-- [ ] Why old cars had huge steering wheels (967K, 27x, Crosswind)
+- [x] Why old cars had huge steering wheels (967K, 27x, Crosswind) - done 2026-12-07 (Chrysler one-finger ad claim and bus-wheel claim left out: single-source)
 - [ ] Why the bottom of a soda can is a dome (37K, 17x, Whysembly)
 - [ ] Why plug prongs have holes (15K, 23x, Factonomous Films)
 - [ ] Why bathroom stall doors have a gap at the bottom (BigDanBabys)

@@ -39,7 +39,7 @@ MANUAL = {
     'crocs': 'kɹˈɑks', 'floated': 'flˈOɾɪd', 'sheri': 'ʃˈɛɹi', 'jibbitz': 'ʤˈɪbɪts', "kids'": 'kˈɪdz', 'clog': 'klˈɑɡ',
     'doritos': 'dəɹˈiɾOz', 'billion-dollar': 'bˈɪljən dˈɑləɹ', 'fritos': 'fɹˈiɾOz', 'tortillas': 'tɔɹtˈijəz', 'frito-lay': 'fɹˈiɾO lˈA', 'nacho': 'nˈɑʧO',
     'earle': 'ˈɜɹl', "dickson's": 'dˈɪksənz', 'dickson': 'dˈɪksən', 'accidents': 'ˈæksədᵊnts', "wife's": 'wˈIfs',
-    "soldiers'": 'sˈOlʤəɹz',
+    "soldiers'": 'sˈOlʤəɹz', 'twenties': 'twˈɛntiz', 'fifty-one': 'fˈɪfti wˈʌn', 'chrysler': 'kɹˈIsləɹ', 'carmakers': 'kˈɑɹmˌAkəɹz',
     'kleen': 'klˈin', 'borrowed': 'bˈɑɹOd', 'kotex': 'kˈOtˌɛks',
     'anchovies': 'ˈænʧˌOviz', 'fries': 'fɹˈIz', 'recipes': 'ɹˈɛsəpˌiz', 'americans': 'əmˈɛɹəkᵊnz', 'laxatives': 'lˈæksəɾɪvz', 'walnuts': 'wˈɔlnˌʌts', 'kay': 'kˈA', 'chap': 'ʧˈɑp',
     'betty': 'bˈɛɾi', 'blibber-blubber': 'blˈɪbəɹ blˈʌbəɹ', 'dubble': 'dˈʌbᵊl', 'salesmen': 'sˈAlzmən', 'diemer': 'dˈiməɹ', 'mestral': 'mɛstɹˈɑl', 'burrs': 'bˈɜɹz', 'cities': 'sˈɪɾiz', 'coated': 'kˈOtɪd', 'minutes': 'mˈɪnəts',
