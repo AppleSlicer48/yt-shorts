@@ -1,29 +1,33 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why did old cars have huge steering wheels? (2026-12-07)
-# Sources: PistonHeads "PH Origins: Hydraulic power steering" (2018): heavier cars + wider tyres made steering hard;
-#            makers fitted larger-diameter steering wheels; Davis/Jessup system by 1926; Chrysler Hydraguide on 1951 Imperials.
-#          KBB "Top innovations of the 1950s": started in 1951 with Chrysler's Hydraguide hydraulic power steering.
-#          Uni Wuppertal "When driving cars became easier" (2026): Davis invented it in 1926; Chrysler Imperial first car maker (1951).
-#          Zwischengas "When steering wheel work was still strenuous" (2014): hardly any cars had power steering; 1951 series production.
-#          tywkiwdbi (quoting ELI5): "the additional leverage from a larger steering wheel was important".
-#          Audi magazine "Hands on": hydraulic power steering allowed wheels to become much smaller.
-TITLE = "Why Old Cars Had Giant Steering Wheels 🚗"
-HOOK_TEXT = "WHY WAS IT\nSO HUGE?"
+# Topic: Why is the bottom of a soda can a dome? (2026-12-08)
+# Sources: CSM 2005 "Now you know" (citing Henry Petroski): flat bottom - "The pressure would push it out, and the can would rock";
+#            "The concave bottom acts like an arch dam to resist the pressure".
+#          CSM 2015 "The surprising science behind the aluminum soda can": dome withstands greater pressure than flat; CO2;
+#            "up to 90 pounds per square inch (about six times regular atmospheric pressure)"; walls "less than a tenth of a millimeter thick";
+#            about 100 billion cans a year.
+#          Mashed (2023): handles higher pressures than a flat bottom; up to 90 psi; reduces metal needed; helps stacking.
+#          Food Republic (2024): withstands more pressure than a flat bottom; aluminum about 75 microns thick; stacking.
+#          99% Invisible: arched shape requires less material than a flat bottom, distributes loads like an architectural dome;
+#            500 billion+ cans a year.
+#          Hackaday (2015) comment by a can-company R&D engineer: flat bottom "will just bulge".
+TITLE = "Why Soda Cans Have a Dome on the Bottom 🥤"
+HOOK_TEXT = "WHY IS IT\nCURVED IN?"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why did old cars have such giant steering wheels?"),
-    ws("And no, it wasn't just for style."),
-    ws("Old cars had no power steering, so turning the front tires took pure muscle."),
-    ws("As cars got heavier, with wider tires, steering got even harder."),
-    ws("So carmakers made the wheels bigger, because a bigger wheel works like a longer lever."),
-    ws("Your hands move farther, but each turn takes way less force."),
-    [W("An"), W("engineer"), W("named"), W("Francis"), W("Davis"), W("built"), W("power"), W("steering"), W("back"), W("in"), W("the"), W("1920s,", "nineteen twenties,")],
-    [W("But"), W("it"), W("took"), W("until"), W("1951", "nineteen fifty-one"), W("to"), W("reach"), W("a"), W("car"), W("you"), W("could"), W("buy:"), W("the"), W("Chrysler"), W("Imperial.")],
-    ws("Now a hydraulic pump did the heavy lifting, so wheels could finally shrink."),
-    ws("And that's why old cars needed such giant steering wheels."),
+    ws("Why is the bottom of every soda can curved in like this?"),
+    ws("And no, it's not just so the cans can stack."),
+    ws("Soda is full of carbon dioxide, and that gas pushes out hard."),
+    [W("Inside"), W("a"), W("sealed"), W("can,"), W("that's"), W("up"), W("to"), W("90", "ninety"), W("pounds"), W("per"), W("square"), W("inch.")],
+    ws("About six times the air pressure around you."),
+    ws("And the walls are less than a tenth of a millimeter thick!"),
+    ws("A flat bottom would bulge out, and the can would rock."),
+    ws("To stay flat, the bottom would need way thicker metal."),
+    ws("But a dome pushes back like an arch, spreading the force around the curve."),
+    ws("So the can stays strong using less metal, across billions of cans a year."),
+    ws("And that's why the bottom of every soda can is curved in like this."),
 ]

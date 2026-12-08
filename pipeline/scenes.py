@@ -1,4 +1,4 @@
-"""Why Old Cars Had Giant Steering Wheels - scenes (steering wheel scenes at the bottom). Older: Why Is Almost Everything a Rectangle? - scenes (rectangle scenes at the bottom). Older: Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
+"""Why Soda Cans Have a Dome on the Bottom - scenes (soda can scenes at the bottom). Older: Why Old Cars Had Giant Steering Wheels - scenes (steering wheel scenes at the bottom). Older: Why Is Almost Everything a Rectangle? - scenes (rectangle scenes at the bottom). Older: Why School Buses Are Yellow - scenes (bus scenes at the bottom). Older: Why Pen Caps Have a Tiny Hole - scenes (pen cap scenes at the bottom). Older: Why Pringles Are Shaped Like a Saddle - scenes (Pringles scenes at the bottom). Older: Why Are Takis Rolled Up? - scenes (Takis scenes at the bottom). Older: Why Was the McFlurry Spoon Hollow? - scenes (McFlurry scenes at the bottom; helpers from earlier videos kept above).
 Old: Why Plastic Chairs Have a Tiny Hole - scenes (cartoon people kit, detailed 2.5D settings). Shared helpers first, Pocky scenes at the bottom."""
 import math
 import numpy as np
@@ -5571,7 +5571,7 @@ class Q8(Sc):
 class Q9(Sc):
     def events(self):
         return [(0.04, 'swipe', 0.3), (wx(self, 'crisps') - 0.05, 'ding', 0.4), (wx(self, 'every') - 0.05, 'pop', 0.35),
-                (wx(self, 'molded') - 0.05, 'whoosh' if False else 'riser', 0.3), (wx(self, 'into') - 0.05, 'pop', 0.4)]
+                (wx(self, 'molded') - 0.05, 'swipe' if False else 'riser', 0.3), (wx(self, 'into') - 0.05, 'pop', 0.4)]
     def shots(self):
         mo = wx(self, 'molded') - 0.05
         return [(0.0, 1.0, 1.05, CX, 1150), (mo, 1.0, 1.08, 640, 1180)]
@@ -8232,7 +8232,7 @@ class G3(Sc):
 class G4(Sc):
     def events(self):
         return [(0.03, 'swipe', 0.3), (ww(self, 'bigger') - 0.05, 'bigpop', 0.4), (ww(self, 'bigger', 1) - 0.05, 'pop', 0.3),
-                (ww(self, 'lever') - 0.08, 'whoosh' if False else 'riser', 0.3), (ww(self, 'lever') + 0.25, 'ding', 0.4)]
+                (ww(self, 'lever') - 0.08, 'swipe' if False else 'riser', 0.3), (ww(self, 'lever') + 0.25, 'ding', 0.4)]
     def shots(self):
         bg = ww(self, 'bigger') - 0.05
         lv = ww(self, 'longer') - 0.1
@@ -8465,3 +8465,804 @@ class G9(Sc):
 
 
 SCENES = [G0, G1, G2, G3, G4, G5, G6, G7, G8, G9]
+
+
+# ======================================================================================
+# Why Soda Cans Have a Dome on the Bottom (2026-12-08) - generic aluminum cans, no logos
+# ======================================================================================
+CTEAL = (40, 175, 190)
+CPINK = (238, 110, 160)
+CORNG = (245, 150, 50)
+CPURP = (140, 90, 210)
+CLIME = (120, 200, 80)
+SILV = (200, 205, 212)
+SODA = (120, 62, 30)
+SGIRL = dict(PRESETS['girl'], top=(240, 110, 160), bottom=(70, 100, 180))
+SBOY = dict(PRESETS['boy'], skin='medium', hat='cap', hat_color=(40, 170, 190), top=(250, 190, 60))
+SSCI = dict(PRESETS['scientist'], skin='brown', hair='short', hair_color=(30, 25, 20))
+SWORK = dict(PRESETS['worker'], skin='light', top=(240, 150, 60), hair_color=(150, 90, 40))
+SKID = dict(PRESETS['kid'], top=(120, 200, 240))
+SBOSS = dict(PRESETS['woman'], dress=False, top=(60, 70, 120), bottom=(40, 45, 60), hair='bun', hair_color=(60, 40, 30))
+
+_CAN = {}
+def can_sprite(w, col=CTEAL, L=None, tilt=0.28, end='lid'):
+    """Aluminum can seen slightly from one end. end='lid' -> upright can (lid on top);
+    end='dome' -> upside-down can showing its domed bottom on top. Returns RGBA sprite."""
+    L = int(L if L is not None else w * 1.55)
+    key = (w, col, L, round(tilt, 3), end)
+    if key in _CAN:
+        return _CAN[key]
+    R = w / 2.0
+    pad = 12
+    Wd = int(w + 2 * pad)
+    ry_top = R * tilt
+    Hd = int(L + 2 * ry_top + 2 * pad)
+    cx = Wd / 2.0
+    y_top = pad + ry_top
+    y_bot = y_top + L
+    if end == 'lid':
+        r_top, tap_top, r_bot, tap_bot = 0.80 * R, 0.16 * w, 0.86 * R, 0.08 * w
+    else:
+        r_top, tap_top, r_bot, tap_bot = 0.86 * R, 0.08 * w, 0.80 * R, 0.16 * w
+    Y, X = np.mgrid[0:Hd, 0:Wd].astype(np.float32)
+    yy = Y[:, 0]
+    hw = np.full(Hd, R, np.float32)
+    a = np.clip((yy - y_top) / tap_top, 0, 1)
+    hw = np.where(yy < y_top + tap_top, r_top + (R - r_top) * (a * (2 - a)), hw)
+    b = np.clip((y_bot - yy) / tap_bot, 0, 1)
+    hw = np.where(yy > y_bot - tap_bot, r_bot + (R - r_bot) * (b * (2 - b)), hw)
+    dx = X - cx
+    nx = dx / hw[:, None]
+    body = (np.abs(nx) <= 1) & (Y >= y_top) & (Y <= y_bot)
+    cap = ((dx / r_bot) ** 2 + ((Y - y_bot) / (r_bot * tilt)) ** 2 <= 1) & (Y > y_bot)
+    mask = body | cap
+    nxc = np.clip(nx, -1, 1)
+    nz = np.sqrt(np.clip(1 - nxc ** 2, 0, 1))
+    lam = 0.45 + 0.55 * nz * (0.8 - 0.35 * nxc)
+    spec = np.exp(-((nxc + 0.45) / 0.12) ** 2) * 0.9 + np.exp(-((nxc - 0.62) / 0.06) ** 2) * 0.35
+    silver_zone = (Y < y_top + tap_top + 4) | (Y > y_bot - tap_bot - 4)
+    base = np.array(col, np.float32)[None, None, :] * np.ones((Hd, Wd, 1), np.float32)
+    # generic design: white wave band + lighter bubbles
+    ymid = y_top + L * (0.55 if end == 'lid' else 0.45)
+    wave = ymid + L * 0.06 * np.sin(nxc * 3.2)
+    band = np.abs(Y - wave) < L * 0.045
+    base[band] = (250, 250, 248)
+    for (u, v, r) in ((-0.5, 0.25, 0.07), (0.1, 0.2, 0.05), (0.45, 0.3, 0.08), (-0.2, 0.78, 0.06), (0.35, 0.8, 0.045)):
+        vv = v if end == 'lid' else 1 - v
+        bb = (((nxc - u) * R) ** 2 + (Y - (y_top + L * vv)) ** 2) < (r * w) ** 2
+        base[bb] = base[bb] * 0.55 + 255 * 0.45
+    base[silver_zone] = SILV
+    rgb = base * lam[..., None] + 255 * spec[..., None] * 0.55
+    # lower cap a bit darker (underside)
+    rgb[cap & ~body] *= 0.75
+    rgb = np.clip(rgb, 0, 255)
+    alpha = mask.astype(np.float32) * 255
+    arr = np.dstack([rgb, alpha]).astype(np.uint8)
+    im = Image.fromarray(arr, 'RGBA')
+    im = im.filter(ImageFilter.GaussianBlur(0.6))
+    # end cap on top
+    erx, ery = r_top, r_top * tilt
+    if end == 'lid':
+        d = ImageDraw.Draw(im)
+        d.ellipse([cx - erx, y_top - ery, cx + erx, y_top + ery], fill=(225, 228, 234), outline=(150, 155, 165), width=max(2, int(w * 0.012)))
+        d.ellipse([cx - erx * 0.84, y_top - ery * 0.84, cx + erx * 0.84, y_top + ery * 0.84], fill=(190, 195, 204))
+        d.ellipse([cx - erx * 0.8, y_top - ery * 0.8, cx + erx * 0.8, y_top + ery * 0.76], fill=(212, 216, 223))
+        # tab + opening outline
+        d.rounded_rectangle([cx - erx * 0.25, y_top - ery * 0.62, cx + erx * 0.25, y_top - ery * 0.12], int(w * 0.02), outline=(150, 155, 165), width=max(2, int(w * 0.008)))
+        d.rounded_rectangle([cx - erx * 0.18, y_top - ery * 0.05, cx + erx * 0.18, y_top + ery * 0.55], int(w * 0.03), fill=(170, 175, 184), outline=(130, 135, 145), width=max(2, int(w * 0.008)))
+        d.ellipse([cx - erx * 0.06, y_top + ery * 0.05, cx + erx * 0.06, y_top + ery * 0.25], fill=(120, 125, 135))
+    else:
+        dome_cap(im, cx, y_top, erx, ery)
+    _CAN[key] = im
+    return im
+
+
+def dome_cap(im, cx, cy, rx, ry):
+    """Domed (concave) can bottom seen from below: standing ring + shaded dome + center stamp."""
+    x0, y0 = int(cx - rx - 2), int(cy - ry - 2)
+    w, h = int(2 * rx + 4), int(2 * ry + 4)
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = (X + x0 - cx) / rx
+    v = (Y + y0 - cy) / ry
+    r2 = u * u + v * v
+    inside = r2 <= 1
+    ring_in = 0.78
+    rgb = np.zeros((h, w, 3), np.float32)
+    # standing ring (outer annulus): bright rounded metal
+    rr = np.sqrt(r2)
+    t = np.clip((rr - ring_in) / (1 - ring_in), 0, 1)
+    ringL = 0.75 + 0.35 * np.sin(t * math.pi) - 0.15 * v
+    ring = np.array([214, 218, 225], np.float32)[None, None, :] * ringL[..., None]
+    # dome: concave surface z = -c(1 - r^2) inside ring_in
+    us, vs = u / ring_in, v / ring_in
+    c = 1.5
+    nx, ny, nz = -2 * c * us, -2 * c * vs, np.ones_like(us)
+    nn = np.sqrt(nx * nx + ny * ny + nz * nz)
+    L = np.array([-0.45, -0.55, 0.7])
+    L = L / np.linalg.norm(L)
+    dot = (nx * L[0] + ny * L[1] + nz * L[2]) / nn
+    domeL = 0.25 + 0.85 * np.clip(dot, 0, 1)
+    rd0 = np.sqrt(us * us + vs * vs)
+    # inner shadow cast by the ring onto the upper part of the hollow
+    domeL *= 1 - 0.5 * np.clip(-vs, 0, 1) * np.exp(-((rd0 - 0.9) / 0.22) ** 2)
+    dome = np.array([185, 190, 200], np.float32)[None, None, :] * domeL[..., None]
+    # concentric subtle rings
+    rd = np.sqrt(us * us + vs * vs)
+    for q in (0.32, 0.55):
+        dome *= (1 - 0.12 * np.exp(-((rd - q) / 0.025) ** 2))[..., None]
+    stamp = rd < 0.14
+    dome[stamp] *= 0.88
+    rgb = np.where((rr > ring_in)[..., None], ring, dome)
+    # dark crease between ring and dome
+    rgb *= (1 - 0.45 * np.exp(-((rr - ring_in) / 0.03) ** 2))[..., None]
+    rgb = np.clip(rgb, 0, 255)
+    alpha = (inside * 255).astype(np.float32)
+    arr = np.dstack([rgb, alpha]).astype(np.uint8)
+    cap = Image.fromarray(arr, 'RGBA').filter(ImageFilter.GaussianBlur(0.7))
+    im.alpha_composite(cap, (x0, y0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(140, 145, 155), width=max(2, int(rx * 0.02)))
+
+
+def put_can(img, w, cx, floor, col=CTEAL, L=None, tilt=0.28, end='lid', rot=0.0, shadow=True, sq=1.0):
+    sp = can_sprite(w, col, L, tilt, end)
+    if sq != 1.0:
+        sp = sp.resize((sp.width, max(1, int(sp.height * sq))), Image.BILINEAR)
+    if shadow:
+        floor_shadow(img, cx, floor + 10, w * 0.8, 0.45)
+    if rot:
+        big = Image.new('RGBA', (sp.width * 2, sp.height * 2), (0, 0, 0, 0))
+        big.alpha_composite(sp, (sp.width // 2, sp.height - sp.height + sp.height // 2 + sp.height // 2 - sp.height // 2))
+        # rotate about bottom center
+        big = Image.new('RGBA', (sp.width * 3, sp.height * 2), (0, 0, 0, 0))
+        big.alpha_composite(sp, (sp.width, 0))
+        big = big.rotate(rot, resample=Image.BICUBIC, center=(sp.width * 1.5 + (sp.width * 0.4 if rot < 0 else -sp.width * 0.4), sp.height))
+        paste_at(img, big, int(cx - big.width / 2), int(floor - sp.height))
+        return
+    paste_at(img, sp, int(cx - sp.width / 2), int(floor - sp.height))
+    return (cx, floor - sp.height)
+
+
+def ering(img, cx, cy, rx, ry, t, t0, col=(240, 40, 50), width=16):
+    if t < t0:
+        return
+    u = clamp01((t - t0) / 0.35)
+    k = (0.3 + 0.7 * ease_back(u, 2.2)) * (1 + 0.04 * math.sin((t - t0) * 7) * (u >= 1))
+    d = ImageDraw.Draw(img)
+    a, b = rx * k, ry * k
+    d.ellipse([cx - a, cy - b, cx + a, cy + b], outline=(255, 255, 255), width=width + 10)
+    d.ellipse([cx - a + 5, cy - b + 5, cx + a - 5, cy + b - 5], outline=col, width=width)
+
+
+def bubbles(img, x0, x1, y_top, y_bot, t, n=26, seed=3, r=12, col=(255, 230, 190)):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = ((k * 0.6180339 + seed * 0.13) % 1 + t * (0.35 + 0.25 * ((k * 7) % 5) / 5)) % 1
+        x = x0 + (x1 - x0) * ((k * 0.37 + seed * 0.21) % 1) + 8 * math.sin(t * 4 + k)
+        y = y_bot - (y_bot - y_top) * ph
+        rr = r * (0.5 + 0.6 * ((k * 3) % 4) / 4)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=col, width=3)
+
+
+def can_profile(w, mode='dome', bulge=0.0, thick=0.0, swell=0.0):
+    """Cross-section outline points (closed) in local coords: x centered, y=0 at the floor."""
+    h = w * 1.75
+    R = w / 2 * (1 + swell)
+    rn = w * 0.41
+    right = [(0.0, -h), (rn, -h)]
+    for k in range(1, 7):
+        a = k / 6
+        right.append((rn + (R - rn) * (a * (2 - a)), -h + w * 0.2 * a))
+    if mode == 'dome':
+        right.append((R, -w * 0.12))
+        for k in range(1, 6):
+            a = k / 5
+            right.append((R - (R - w * 0.36) * a, -w * 0.12 + w * 0.12 * (a * (2 - a))))
+        n = 10
+        for k in range(1, n + 1):
+            x = w * 0.36 * (1 - k / n)
+            q = (x / (w * 0.36)) ** 2
+            right.append((x, -w * 0.2 * (1 - q)))
+    else:
+        right.append((R, -thick))
+        n = 10
+        for k in range(0, n + 1):
+            x = R * (1 - k / n)
+            q = (x / R) ** 2
+            right.append((x, bulge * w * 0.16 * (1 - q)))
+    left = [(-x, y) for (x, y) in reversed(right[1:-1])]
+    return right + left, h
+
+
+def cut_can_sprite(w, mode='dome', bulge=0.0, thick=0.0, swell=0.0, fill=0.86, wall=10, paint=CTEAL):
+    """Cutaway can (cross-section). Returns (sprite, ox, oy) where (ox, oy) is the floor center in the sprite."""
+    pad = 60
+    pts, h = can_profile(w, mode, bulge, thick, swell)
+    Wd = int(w * (1 + swell) + 2 * pad)
+    Hd = int(h + w * 0.2 + 2 * pad + thick)
+    ox, oy = Wd / 2, h + pad
+    im, d = _ss(Wd, Hd)
+    P2 = [((x + ox) * SS, (y + oy) * SS) for (x, y) in pts]
+    # inside air (pale) then soda
+    d.polygon(P2, fill=(232, 236, 240))
+    soda = Image.new('L', im.size, 0)
+    ImageDraw.Draw(soda).polygon(P2, fill=255)
+    lim = Image.new('L', im.size, 0)
+    ImageDraw.Draw(lim).rectangle([0, (oy - h * fill) * SS, im.width, im.height], fill=255)
+    from PIL import ImageChops
+    m = ImageChops.multiply(soda, lim)
+    col = Image.new('RGBA', im.size, SODA + (255,))
+    im.paste(col, (0, 0), m)
+    d = ImageDraw.Draw(im)
+    # foam line
+    d.line([((ox - w * 0.48) * SS, (oy - h * fill) * SS), ((ox + w * 0.48) * SS, (oy - h * fill) * SS)], fill=(240, 220, 180), width=8 * SS)
+    # thick bottom slab
+    if thick > 0:
+        d.rectangle([(ox - w / 2) * SS, (oy - thick) * SS, (ox + w / 2) * SS, (oy + 2) * SS], fill=(105, 112, 124), outline=(40, 45, 55), width=6 * SS)
+        d.line([((ox - w / 2 + 14) * SS, (oy - thick + 14) * SS), ((ox + w / 2 - 14) * SS, (oy - thick + 14) * SS)], fill=(190, 196, 206), width=5 * SS)
+    # metal wall
+    d.line(P2 + [P2[0]], fill=(60, 70, 80), width=(wall + 14) * SS, joint='curve')
+    d.line(P2 + [P2[0]], fill=paint, width=(wall + 8) * SS, joint='curve')
+    d.line(P2 + [P2[0]], fill=(225, 229, 235), width=max(2, wall - 4) * SS, joint='curve')
+    # lid tab
+    d.rounded_rectangle([(ox - 20) * SS, (oy - h - 18) * SS, (ox + 40) * SS, (oy - h - 2) * SS], 6 * SS, fill=(190, 195, 204), outline=(110, 115, 125), width=3 * SS)
+    out = _down(im)
+    return out, ox, oy
+
+
+def put_cut(img, w, cx, floor, mode='dome', bulge=0.0, thick=0.0, swell=0.0, rot=0.0, shadow=True, paint=CTEAL):
+    sp, ox, oy = cut_can_sprite(w, mode, bulge, thick, swell, paint=paint)
+    if shadow:
+        floor_shadow(img, cx, floor + 10, w * 0.8, 0.4)
+    if rot:
+        # rotate around the floor contact point
+        sp = sp.rotate(rot, resample=Image.BICUBIC, center=(ox, oy))
+    paste_at(img, sp, int(cx - ox), int(floor - oy))
+    return cx - ox, floor - oy
+
+
+def push_arrows(img, cx, cy, rx, ry, t, t0, n=8, col=(240, 40, 50), L=120, w=20, stagger=0.05, a0=0):
+    for k in range(n):
+        a = a0 + k * 2 * math.pi / n
+        x0, y0 = cx + math.cos(a) * rx * 0.45, cy + math.sin(a) * ry * 0.45
+        x1, y1 = cx + math.cos(a) * (rx * 0.45 + L), cy + math.sin(a) * (ry * 0.45 + L)
+        arrow(img, x0, y0, x1, y1, t, t0 + k * stagger, col=col, w=w)
+
+
+def gauge(img, cx, cy, r, val, t):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r - 14, cy - r - 14, cx + r + 14, cy + r + 14], fill=(90, 95, 105))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(252, 250, 244), outline=(60, 62, 70), width=6)
+    for k in range(11):
+        a = math.radians(135 + k * 27)
+        l = 0.8 if k % 5 else 0.7
+        d.line([(cx + math.cos(a) * r * l, cy + math.sin(a) * r * l), (cx + math.cos(a) * r * 0.92, cy + math.sin(a) * r * 0.92)],
+               fill=(220, 50, 50) if k >= 9 else (50, 50, 60), width=8 if k % 5 == 0 else 5)
+    f = font(int(r * 0.2))
+    for k, s in ((0, '0'), (5, '50'), (10, '100')):
+        a = math.radians(135 + k * 27)
+        tw = f.getlength(s)
+        d.text((cx + math.cos(a) * r * 0.55 - tw / 2, cy + math.sin(a) * r * 0.55 - r * 0.13), s, font=f, fill=(50, 50, 60))
+    ft = font(int(r * 0.17))
+    d.text((cx - ft.getlength('PSI') / 2, cy + r * 0.35), 'PSI', font=ft, fill=(90, 90, 100))
+    a = math.radians(135 + 270 * val / 100 + 1.5 * math.sin(t * 30) * (val > 5))
+    d.line([(cx, cy), (cx + math.cos(a) * r * 0.82, cy + math.sin(a) * r * 0.82)], fill=(220, 40, 40), width=12)
+    d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=(60, 62, 70))
+
+
+# ---------------------------------------------------------------- settings
+@cached
+def cooler_plate():
+    """corner store: glass-door soda coolers full of generic cans, tiled floor."""
+    im = Image.new('RGBA', (PW, PH), (236, 232, 222))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 150], fill=(210, 214, 220))
+    for x in (100, 500, 900):
+        d.rounded_rectangle([x, 50, x + 280, 96], 10, fill=(255, 255, 245), outline=(200, 205, 210), width=4)
+    d.rectangle([0, 150, PW, 200], fill=(40, 150, 170))
+    d.rectangle([30, 220, PW - 30, 1720], fill=(70, 75, 85))
+    cols = [CTEAL, CPINK, CORNG, CPURP, CLIME, (230, 70, 70), (250, 210, 60)]
+    for door in range(3):
+        x0 = 50 + door * 400
+        d.rectangle([x0, 240, x0 + 380, 1700], fill=(205, 225, 235))
+        for row, y in enumerate((560, 880, 1200, 1520)):
+            d.rectangle([x0 + 10, y, x0 + 370, y + 16], fill=(150, 155, 165))
+            for j in range(4):
+                c = cols[(row * 3 + j + door * 2) % len(cols)]
+                sp = can_sprite(78, c, L=170, tilt=0.25)
+                paste_at(im, sp, int(x0 + 22 + j * 88), int(y - sp.height + 4))
+        d = ImageDraw.Draw(im)
+        # glass sheen + handle
+        ov = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.polygon([(x0 + 40, 240), (x0 + 140, 240), (x0 + 20, 900), (x0, 900)], fill=(255, 255, 255, 60))
+        od.polygon([(x0 + 220, 240), (x0 + 260, 240), (x0 + 120, 1100), (x0 + 80, 1100)], fill=(255, 255, 255, 45))
+        im.alpha_composite(ov)
+        d = ImageDraw.Draw(im)
+        d.rectangle([x0, 240, x0 + 380, 1700], outline=(160, 165, 175), width=14)
+        d.rounded_rectangle([x0 + 340, 800, x0 + 360, 1100], 8, fill=(220, 225, 232))
+    d.rectangle([0, 1720, PW, PH], fill=(228, 224, 214))
+    for k in range(-8, 10):
+        xb = CX + k * 150
+        d.line([(CX + (xb - CX) * 0.6, 1720), (CX + (xb - CX) * 1.8, PH)], fill=(200, 194, 184), width=4)
+    y, gap = 1720, 45
+    while y < PH:
+        d.line([(0, y), (PW, y)], fill=(200, 194, 184), width=4)
+        gap *= 1.3
+        y += gap
+    im = im.filter(ImageFilter.GaussianBlur(1.0))
+    return finish_plate(im, 0.33, 31)
+
+
+@cached
+def bridge_plate():
+    """park by a river with an old stone arch bridge."""
+    arr = vgrad(PW, PH, [(0, '#7EC8F0'), (0.42, '#D6F0FA'), (0.43, '#8CC86E'), (1, '#4E9A4A')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    for (cx, cy, s) in ((260, 230, 1.0), (980, 360, 0.8)):
+        for dx, dy, r in ((0, 0, 70), (60, -25, 60), (120, 5, 65), (-55, 15, 50)):
+            d.ellipse([cx + dx * s - r * s, cy + dy * s - r * s, cx + dx * s + r * s, cy + dy * s + r * s], fill=(255, 255, 255))
+    # far hills + trees
+    d.ellipse([-300, 820, 700, 1200], fill=(110, 170, 100))
+    d.ellipse([500, 850, 1600, 1250], fill=(100, 160, 95))
+    for k in range(9):
+        tx = 60 + k * 150
+        d.ellipse([tx - 60, 860 - (k % 3) * 30, tx + 60, 980], fill=(60, 120, 70))
+    # river
+    d.polygon([(0, 1500), (PW, 1430), (PW, 1700), (0, 1780)], fill=(80, 150, 200))
+    for k in range(8):
+        y = 1500 + k * 30
+        d.line([(80 + k * 90, y), (220 + k * 90, y - 6)], fill=(170, 215, 240), width=5)
+    # stone arch bridge
+    stone = (176, 160, 140)
+    bx0, bx1, deck = 100, 1200, 1000
+    d.rectangle([bx0, deck, bx1, 1520], fill=stone)
+    acx, acy, ar = 650, 1520, 360
+    d.pieslice([acx - ar, acy - ar, acx + ar, acy + ar], 180, 360, fill=(70, 110, 140))
+    # voussoir stones along the arch
+    for k in range(15):
+        a0 = math.radians(180 + k * 12)
+        a1 = math.radians(180 + (k + 1) * 12)
+        pts = [(acx + math.cos(a0) * ar, acy + math.sin(a0) * ar), (acx + math.cos(a0) * (ar + 90), acy + math.sin(a0) * (ar + 90)),
+               (acx + math.cos(a1) * (ar + 90), acy + math.sin(a1) * (ar + 90)), (acx + math.cos(a1) * ar, acy + math.sin(a1) * ar)]
+        d.polygon(pts, fill=(196, 182, 160) if k % 2 else (186, 170, 148), outline=(120, 108, 92))
+    for y in range(deck + 40, 1520, 60):
+        off = 0 if (y // 60) % 2 else 50
+        for x in range(bx0 + off, bx1, 100):
+            if math.hypot(x + 50 - acx, y + 30 - acy) > ar + 100:
+                d.rectangle([x, y, x + 96, y + 56], outline=(140, 126, 108), width=3)
+    d.rectangle([bx0 - 20, deck - 60, bx1 + 20, deck], fill=(150, 136, 118))
+    for x in range(bx0, bx1, 90):
+        d.rectangle([x, deck - 110, x + 40, deck - 60], fill=(150, 136, 118))
+    # grass bank front
+    d.polygon([(0, 1700), (PW, 1640), (PW, PH), (0, PH)], fill=(96, 170, 84))
+    for k in range(60):
+        x = (k * 97) % PW
+        y = 1760 + (k * 53) % 520
+        d.line([(x, y), (x + 8, y - 26)], fill=(70, 140, 64), width=5)
+    return finish_plate(im, 0.33, 41)
+
+
+@cached
+def low_counter_plate():
+    im = kitchen_plate()
+    table_front(im, 2040, (150, 105, 70), (215, 175, 125))
+    return im
+
+
+@cached
+def counter_kitchen_plate():
+    im = kitchen_plate()
+    table_front(im, 1760, (150, 105, 70), (215, 175, 125))
+    return im
+
+
+def put_scaled(img, sp, cx, cy, s):
+    sp2 = sp.resize((max(1, int(sp.width * s)), max(1, int(sp.height * s))), Image.BILINEAR)
+    paste_at(img, sp2, int(cx - sp2.width / 2), int(cy - sp2.height / 2))
+
+
+# ================================================================ scenes
+HERO_W = 760
+HERO_L = 760
+
+def hero_bottom(img, t, cx=540, floor=1880, col=CTEAL, rot=0.0):
+    """Big upside-down can standing on its lid: dome bottom faces the camera. Returns dome center + radii."""
+    sp = can_sprite(HERO_W, col, HERO_L, 0.6, 'dome')
+    floor_shadow(img, cx, floor + 10, HERO_W * 0.85, 0.5)
+    if rot:
+        sp = sp.rotate(rot, resample=Image.BICUBIC, expand=False, center=(sp.width / 2, sp.height))
+    paste_at(img, sp, int(cx - sp.width / 2), int(floor - sp.height))
+    R = HERO_W / 2
+    ytop = floor - sp.height + 12 + R * 0.6
+    return cx, ytop, 0.86 * R, 0.86 * R * 0.6
+
+
+# 0  Why is the bottom of every soda can curved in like this?
+class D0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'bottom') - 0.05, 'pop', 0.35), (ww(self, 'curved') - 0.06, 'riser', 0.3),
+                (ww(self, 'curved') + 0.1, 'ding', 0.4), (ww(self, 'this?') - 0.03, 'bloop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 600, 1230)]
+    def plate(self):
+        return low_counter_plate()
+    def dyn(self, img, t):
+        cv = ww(self, 'curved') - 0.05
+        cx, cy, rx, ry = hero_bottom(img, t, 520, 2090)
+        ering(img, cx, cy, rx * 0.86, ry * 0.86, t, 0.0, width=18)
+        if t >= cv:
+            arrow(img, cx - 470, cy + 330, cx - 150, cy + 60, t, cv, col=(255, 214, 60), w=26)
+        P(img, SGIRL, 1080, 2330, t, 'think' if t < cv else 'shocked', talk=talk_frame(t) if t > 0.05 else False,
+          arm_l=150 + 8 * math.sin(t * 7), arm_r=20 if t < cv else 165, scale=0.88, look_dir=-1)
+
+
+# 1  And no, it's not just so the cans can stack.
+class D1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'no,') - 0.03, 'buzzer', 0.3), (ww(self, 'cans') - 0.05, 'pop', 0.3),
+                (ww(self, 'stack.') - 0.08, 'thud', 0.35), (ww(self, 'stack.') + 0.05, 'thud', 0.3)]
+    def shots(self):
+        st = ww(self, 'cans') - 0.1
+        return [(0.0, 1.0, 1.04, CX, 1300), (st, 1.1, 1.14, 520, 1450)]
+    def plate(self):
+        return cooler_plate()
+    def dyn(self, img, t):
+        no = ww(self, 'no,') - 0.03
+        cn = ww(self, 'cans') - 0.05
+        sk = ww(self, 'stack.') - 0.1
+        d = ImageDraw.Draw(img)
+        # little display table
+        d.rounded_rectangle([140, 1880, 900, 1940], 14, fill=(200, 150, 100), outline=(140, 100, 60), width=6)
+        d.rectangle([180, 1940, 220, 2304], fill=(140, 100, 60))
+        d.rectangle([820, 1940, 860, 2304], fill=(140, 100, 60))
+        w, L = 230, 330
+        sp = can_sprite(w, CPINK, L, 0.28)
+        hgt = sp.height - int(w / 2 * 0.28) - 6
+        base = [(330, 1880), (560, 1880), (790, 1880)]
+        for (x, f) in base[:2] + base[2:]:
+            put_can(img, w, x, f, CPINK if x != 560 else CORNG, L, 0.28, shadow=False)
+        # top cans drop in and nest on the rims below
+        for k, x in enumerate((445, 675)):
+            t0 = sk + k * 0.12
+            if t < cn:
+                continue
+            u = clamp01((t - t0) / 0.25) if t >= t0 else 0
+            y = 1880 - hgt - 500 * (1 - ease_out(u)) if t >= t0 else None
+            if y is None:
+                continue
+            put_can(img, w, x, y, CTEAL, L, 0.28, shadow=False)
+        P(img, SBOY, 1080, 2330, t, 'smile' if t < no else ('wink' if t < sk else 'happy'), talk=talk_frame(t), arm_l=150 if t < sk else 120,
+          arm_r=20, scale=0.86, look_dir=-1)
+        if no <= t < sk:
+            red_x(img, 560, 1300, t, no + 0.05, 170)
+
+
+# 2  Soda is full of carbon dioxide, and that gas pushes out hard.
+class D2(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'carbon') - 0.05, 'sizzle', 0.35), (ww(self, 'gas') - 0.05, 'bloop', 0.3),
+                (ww(self, 'pushes') - 0.05, 'boom', 0.4), (ww(self, 'hard.') - 0.05, 'thud', 0.4)]
+    def shots(self):
+        ps = ww(self, 'pushes') - 0.1
+        return [(0.0, 1.0, 1.04, CX, 1250), (ps, 1.1, 1.14, 520, 1250)]
+    def plate(self):
+        return lab_plate()
+    def dyn(self, img, t):
+        cb = ww(self, 'carbon') - 0.05
+        ps = ww(self, 'pushes') - 0.05
+        sw = 0.0
+        if t >= ps:
+            u = t - ps
+            sw = 0.035 * clamp01(u / 0.2) + 0.012 * math.sin(u * 22) * math.exp(-u * 3)
+        w = 540
+        FL = 1930
+        x0, y0 = put_cut(img, w, 520, FL, 'dome', swell=sw)
+        h = w * 1.75
+        if t >= cb:
+            bubbles(img, 520 - w * 0.4, 520 + w * 0.4, FL - h * 0.84, FL - w * 0.25, t, n=30, seed=5, r=14)
+        if t >= ps:
+            push_arrows(img, 520, FL - h * 0.5, w * 0.9, h * 0.75, t, ps, n=8, L=150, w=22, stagger=0.03)
+        P(img, SSCI, 1080, 2330, t, 'happy' if t < ps else 'shocked', talk=talk_frame(t), arm_l=150 + 6 * math.sin(t * 6), arm_r=20,
+          scale=0.84, look_dir=-1)
+
+
+# 3  Inside a sealed can, that's up to 90 pounds per square inch.
+class D3(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'sealed') - 0.05, 'crack', 0.35), (ww(self, 'up') - 0.05, 'riser', 0.3),
+                (ww(self, '90') - 0.05, 'bigpop', 0.45), (ww(self, 'inch.') - 0.05, 'ding', 0.35)]
+    def shots(self):
+        n9 = ww(self, '90') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1250), (n9, 1.12, 1.16, 700, 1100)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        se = ww(self, 'sealed') - 0.05
+        up = ww(self, 'up') - 0.05
+        n9 = ww(self, '90') - 0.05
+        d = ImageDraw.Draw(img)
+        # workbench
+        d.rectangle([60, 1850, 1000, 1900], fill=(110, 115, 125))
+        d.rectangle([100, 1900, 140, 2304], fill=(90, 95, 105))
+        d.rectangle([920, 1900, 960, 2304], fill=(90, 95, 105))
+        put_can(img, 400, 420, 1850, CTEAL, 620, 0.3, shadow=False)
+        # sealing press coming down on the lid
+        lid_y = 1850 - can_sprite(400, CTEAL, 620, 0.3).height + 40
+        pu = 0.0
+        if t < se:
+            pu = 1.0
+        else:
+            q = t - se
+            pu = max(0.0, 1 - q / 0.12) if q < 0.12 else min(1.0, (q - 0.25) / 0.3) if q > 0.25 else 0.0
+        py = lid_y - 30 - 260 * pu
+        d.rectangle([395, 0, 445, py - 60], fill=(120, 125, 135))
+        d.rounded_rectangle([270, py - 70, 570, py], 16, fill=(90, 95, 105), outline=(50, 55, 65), width=6)
+        # hose from can to gauge + gauge
+        if t >= se + 0.15:
+            fluid_line(img, [(560, 1500), (700, 1500), (700, 1260)], t, col=(200, 220, 240), w=20, flow=False)
+        val = 0
+        if t >= up:
+            val = 90 * ease_out(clamp01((t - up) / max(0.2, n9 - up + 0.15)))
+        gauge(img, 720, 1080, 190, val, t)
+        P(img, SWORK, 1100, 2330, t, 'happy' if t < n9 else 'shocked', talk=talk_frame(t), arm_l=150 if t >= up else 30, arm_r=20,
+          scale=0.82, look_dir=-1)
+        chip_at(img, '90 PSI', 720, 780, t, n9, dot=(240, 60, 60))
+
+
+# 4  About six times the air pressure around you.
+class D4(Sc):
+    def events(self):
+        ev = [(0.03, 'swipe', 0.3)]
+        sx = ww(self, 'six') - 0.05
+        for k in range(6):
+            ev.append((sx + k * 0.1, 'pop', 0.25))
+        ev += [(ww(self, 'air') - 0.05, 'wind', 0.3), (ww(self, 'you.') - 0.03, 'ding', 0.35)]
+        return ev
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1250)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        sx = ww(self, 'six') - 0.05
+        ar = ww(self, 'air') - 0.05
+        # the can with six arrows pushing out of it
+        put_can(img, 330, 880, 1900, CPINK, 520, 0.28)
+        cx, cy = 880, 1900 - 300
+        for k in range(6):
+            a = math.radians(-90 + (k - 2.5) * 32)
+            arrow(img, cx + math.cos(a) * 120, cy - 120 + math.sin(a) * 120, cx + math.cos(a) * 330, cy - 120 + math.sin(a) * 330,
+                  t, sx + k * 0.1, col=(240, 50, 60), w=20)
+        # one gentle air arrow on the girl
+        a = P(img, SGIRL, 300, 2330, t, 'happy' if t < ar else 'shocked', talk=False, arm_l=20, arm_r=120 if t >= sx else 20,
+              scale=0.82, look_dir=1)
+        if t >= ar:
+            arrow(img, a['head'][0], a['head'][1] - 420, a['head'][0], a['head'][1] - 210, t, ar, col=(80, 170, 240), w=20)
+        chip_at(img, '× 6', 880, 1020, t, sx + 0.55, dot=(240, 60, 60))
+
+
+# 5  And the walls are less than a tenth of a millimeter thick!
+class D5(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'walls') - 0.05, 'swipe', 0.3), (ww(self, 'tenth') - 0.05, 'pop', 0.35),
+                (ww(self, 'thick!') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        wl = ww(self, 'walls') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1250), (wl, 1.08, 1.12, 640, 1050)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        wl = ww(self, 'walls') - 0.05
+        tn = ww(self, 'tenth') - 0.05
+        th = ww(self, 'thick!') - 0.05
+        d = ImageDraw.Draw(img)
+        d.rectangle([80, 1820, 1220, 1870], fill=(190, 140, 90))
+        d.rectangle([80, 1870, 1220, 1900], fill=(150, 105, 65))
+        put_can(img, 300, 300, 1820, CPURP, 460, 0.28, shadow=False)
+        # magnifier: zoomed cross-section of the can wall next to a 1 mm ruler
+        mx, my, mr = 700, 1000, 330
+        u = ease_back(clamp01((t - wl) / 0.35), 1.8) if t >= wl else 0
+        if u > 0:
+            r = mr * u
+            d.line([(mx - r * 0.7, my + r * 0.7), (mx - r * 1.25, my + r * 1.25)], fill=(60, 50, 45), width=int(40 * u) + 1)
+            d.ellipse([mx - r - 20, my - r - 20, mx + r + 20, my + r + 20], fill=(60, 62, 70))
+            d.ellipse([mx - r, my - r, mx + r, my + r], fill=(236, 246, 252))
+            if u > 0.8:
+                # ruler: 1 mm split into tenths
+                x0, x1 = mx - 250, mx + 250
+                d.rectangle([x0, my + 60, x1, my + 180], fill=(250, 225, 120), outline=(150, 120, 50), width=4)
+                for k in range(11):
+                    xx = x0 + (x1 - x0) * k / 10
+                    d.line([(xx, my + 60), (xx, my + (150 if k in (0, 10) else 110))], fill=(60, 50, 30), width=6 if k in (0, 10) else 3)
+                f = font(46)
+                d.text((x0 - 10, my + 125), '0', font=f, fill=(60, 50, 30))
+                d.text((x1 - 70, my + 125), '1 mm', font=f, fill=(60, 50, 30))
+                # the wall: a thin sliver, narrower than one tenth
+                if t >= tn:
+                    v = ease_out(clamp01((t - tn) / 0.3))
+                    wx0 = x0 + 6
+                    wwid = (x1 - x0) / 10 * 0.75
+                    d.rectangle([wx0, my - 230 + 220 * (1 - v), wx0 + wwid, my + 50], fill=(205, 210, 218), outline=(110, 115, 125), width=3)
+                    d.rectangle([wx0 + wwid, my - 230 + 220 * (1 - v), wx0 + wwid + 60, my + 50], fill=SODA)
+                    bracket(img, x0, x0 + (x1 - x0) / 10, my + 40, t, tn + 0.2, col=(230, 50, 60), h=-30)
+            ImageDraw.Draw(img).ellipse([mx - r, my - r, mx + r, my + r], outline=(40, 42, 50), width=int(18 * u) + 1)
+        P(img, SSCI, 1110, 2330, t, 'think' if t < th else 'shocked', talk=talk_frame(t), arm_l=150 if t >= wl else 20,
+          arm_r=20 if t < th else 160, scale=0.8, look_dir=-1)
+        chip_at(img, '< 0.1 mm', 700, 580, t, th, dot=(240, 60, 60))
+
+
+# 6  A flat bottom would bulge out, and the can would rock.
+class D6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'flat') - 0.05, 'pop', 0.3), (ww(self, 'bulge') - 0.05, 'squeak', 0.4),
+                (ww(self, 'rock.') - 0.05, 'rattle', 0.35), (ww(self, 'rock.') + 0.3, 'rattle', 0.3)]
+    def shots(self):
+        bg = ww(self, 'bulge') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1300), (bg, 1.1, 1.14, 520, 1550)]
+    def plate(self):
+        return counter_kitchen_plate()
+    def dyn(self, img, t):
+        bg = ww(self, 'bulge') - 0.05
+        rk = ww(self, 'rock.') - 0.1
+        b = 0.0
+        if t >= bg:
+            b = ease_back(clamp01((t - bg) / 0.35), 1.8)
+        rot = 0.0
+        if t >= rk:
+            rot = 9 * math.sin((t - rk) * 9)
+        w = 460
+        put_cut(img, w, 520, 1790, 'flat', bulge=b, rot=rot, shadow=True, paint=CPINK)
+        h = w * 1.75
+        if bg <= t:
+            for k in range(5):
+                x = 520 - w * 0.35 + k * w * 0.175
+                arrow(img, x, 1790 - 150, x, 1790 + 10 + 60 * b * (1 - ((x - 520) / (w / 2)) ** 2), t, bg + 0.05 * k, col=(240, 50, 60), w=16)
+        a = P(img, SGIRL, 1090, 2330, t, 'smile' if t < bg else ('shocked' if t < rk else 'nervous'), talk=talk_frame(t),
+              arm_l=150 if t >= bg else 20, arm_r=20 if t < rk else 160, scale=0.86, look_dir=-1)
+        if t >= rk:
+            sweat(img, a['head'][0] + 100, a['head'][1] - 160, t, rk)
+
+
+# 7  To stay flat, the bottom would need way thicker metal.
+class D7(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'flat,') - 0.05, 'pop', 0.3), (ww(self, 'thicker') - 0.05, 'boom', 0.45),
+                (ww(self, 'metal.') - 0.02, 'thud', 0.45)]
+    def shots(self):
+        tk = ww(self, 'thicker') - 0.1
+        return [(0.0, 1.0, 1.03, CX, 1300), (tk, 1.08, 1.12, 560, 1500)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        tk = ww(self, 'thicker') - 0.05
+        th = 0.0
+        if t >= tk:
+            th = 210 * ease_back(clamp01((t - tk) / 0.35), 1.6)
+        w = 470
+        sink = 10 * clamp01((t - tk) / 0.2) if t >= tk else 0
+        put_cut(img, w, 520, 1880 + sink, 'flat', thick=th)
+        if t >= tk:
+            size_arrow(img, 520 + w / 2 + 70, 1880 - th / 2, max(20, th / 2), t, tk + 0.1, col=YEL, ang=math.pi / 2, w=14)
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 1890, PW, 1915], fill=(80, 85, 95))
+        a = P(img, SWORK, 1080, 2330, t, 'happy' if t < tk else 'nervous', talk=talk_frame(t), arm_l=150 if t < tk else 165,
+              arm_r=20 if t < tk else 160, scale=0.86, look_dir=-1)
+        if t >= tk:
+            sweat(img, a['head'][0] + 100, a['head'][1] - 160, t, tk)
+
+
+# 8  But a dome pushes back like an arch, spreading the force around the curve.
+class D8(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'dome') - 0.05, 'pop', 0.35), (ww(self, 'pushes') - 0.05, 'thud', 0.4),
+                (ww(self, 'arch,') - 0.05, 'chime', 0.4), (ww(self, 'spreading') - 0.05, 'swipe', 0.35),
+                (ww(self, 'curve.') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        ac = ww(self, 'arch,') - 0.15
+        sp = ww(self, 'spreading') - 0.1
+        return [(0.0, 1.06, 1.1, 640, 1700), (ac, 1.0, 1.03, CX, 1250), (sp, 1.1, 1.14, 600, 1750)]
+    def plate(self):
+        return bridge_plate()
+    def dyn(self, img, t):
+        dm = ww(self, 'dome') - 0.05
+        pu = ww(self, 'pushes') - 0.05
+        ac = ww(self, 'arch,') - 0.05
+        sp = ww(self, 'spreading') - 0.05
+        d = ImageDraw.Draw(img)
+        # yellow trace along the bridge arch
+        if t >= ac:
+            u = ease_out(clamp01((t - ac) / 0.5))
+            a1 = 180 + 180 * u
+            d.arc([650 - 400, 1520 - 400, 650 + 400, 1520 + 400], 180, a1, fill=(255, 255, 255), width=34)
+            d.arc([650 - 400, 1520 - 400, 650 + 400, 1520 + 400], 180, a1, fill=YEL, width=22)
+        # giant cutaway of the can bottom on a stand in the foreground
+        cx, fy, w = 600, 2080, 980
+        d.rounded_rectangle([cx - w * 0.6, fy, cx + w * 0.6, fy + 40], 12, fill=(120, 95, 70))
+        sp_, ox, oy = cut_can_sprite(w, 'dome')
+        crop = sp_.crop((0, int(oy - w * 0.55), sp_.width, sp_.height))
+        paste_at(img, crop, int(cx - ox), int(fy - w * 0.55))
+        if t >= dm:
+            ering(img, cx, fy - w * 0.12, w * 0.4, w * 0.16, t, dm, col=(240, 50, 60), width=14)
+        if t >= pu:
+            for k in (-1, 0, 1):
+                arrow(img, cx + k * 120, fy - w * 0.55, cx + k * 110, fy - w * 0.22 + abs(k) * 12, t, pu + 0.05 * abs(k), col=(240, 50, 60), w=22)
+        if t >= sp:
+            for s in (-1, 1):
+                pts = []
+                for k in range(12):
+                    q = k / 11
+                    x = cx + s * w * 0.36 * q
+                    y = fy - w * 0.2 * (1 - q * q) - 34
+                    pts.append((x, y))
+                n = max(2, int(len(pts) * ease_out(clamp01((t - sp - 0.1 * (s > 0)) / 0.5))))
+                d.line(pts[:n], fill=(255, 255, 255), width=34, joint='curve')
+                d.line(pts[:n], fill=GRN, width=22, joint='curve')
+                if n == len(pts):
+                    arrow(img, pts[-2][0], pts[-2][1], pts[-1][0] + s * 30, pts[-1][1] + 50, t, sp + 0.5, col=GRN, w=22)
+        P(img, SSCI, 1110, 2400, t, 'happy' if t < ac else 'proud', talk=talk_frame(t), arm_l=150 + 6 * math.sin(t * 5), arm_r=20,
+          scale=0.8, look_dir=-1)
+
+
+# 9  So the can stays strong using less metal, across billions of cans a year.
+class D9(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'strong') - 0.05, 'chime', 0.35), (ww(self, 'less') - 0.05, 'pop', 0.3),
+                (ww(self, 'billions') - 0.05, 'riser', 0.3), (ww(self, 'billions') + 0.2, 'rattle', 0.35), (ww(self, 'year.') - 0.03, 'cash', 0.35)]
+    def shots(self):
+        bl = ww(self, 'billions') - 0.15
+        return [(0.0, 1.06, 1.1, 600, 1300), (bl, 1.0, 1.04, CX, 1250)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        sg = ww(self, 'strong') - 0.05
+        bl = ww(self, 'billions') - 0.05
+        cols = [CTEAL, CPINK, CORNG, CPURP, CLIME]
+        rows = 1 if t < bl else (2 if t < bl + 0.3 else 3)
+        for r in range(rows - 1, -1, -1):
+            y = 1700 + r * 220 - (rows - 1) * 120
+            sc_ = 1.0 - 0.18 * (rows - 1 - r) if rows > 1 else 1.0
+            conveyor(img, y, t, speed=220)
+            wcan = int(150 * (0.8 + 0.2 * r / 2))
+            off = (t * 220) % 200
+            for k in range(-1, 8):
+                x = -60 + k * 200 + off
+                put_can(img, wcan, x, y, cols[(k + r) % 5], int(wcan * 1.55), 0.25, shadow=False)
+        if t < bl:
+            # a single hero can with a green check
+            put_can(img, 340, 470, 1900, CTEAL, 520, 0.28)
+            if t >= sg:
+                d = ImageDraw.Draw(img)
+                u = ease_back(clamp01((t - sg) / 0.3), 2)
+                cx, cy = 700, 1150
+                d.ellipse([cx - 90 * u, cy - 90 * u, cx + 90 * u, cy + 90 * u], fill=(255, 255, 255), outline=(60, 160, 80), width=10)
+                if u > 0.7:
+                    d.line([(cx - 45, cy), (cx - 10, cy + 40), (cx + 50, cy - 40)], fill=(60, 170, 80), width=20, joint='curve')
+        P(img, SBOSS, 1110, 2400, t, 'happy' if t < bl else 'proud', talk=talk_frame(t), arm_l=150 if t >= bl else 20, arm_r=20,
+          scale=0.8, look_dir=-1)
+
+
+# 10  And that's why the bottom of every soda can is curved in like this.
+class D10(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'bottom') - 0.05, 'pop', 0.35), (ww(self, 'curved') - 0.05, 'ding', 0.4),
+                (ww(self, 'this.') - 0.03, 'bigpop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 600, 1230)]
+    def plate(self):
+        return low_counter_plate()
+    def dyn(self, img, t):
+        bt = ww(self, 'bottom') - 0.05
+        cv = ww(self, 'curved') - 0.05
+        cx, cy, rx, ry = hero_bottom(img, t, 520, 2090)
+        ering(img, cx, cy, rx * 0.86, ry * 0.86, t, bt, width=18)
+        if t >= cv:
+            arrow(img, cx - 470, cy + 330, cx - 150, cy + 60, t, cv, col=(255, 214, 60), w=26)
+            sparkle(img, cx - 260, cy - 80, 34, t)
+            sparkle(img, cx + 300, cy + 60, 26, t)
+        P(img, SGIRL, 1080, 2330, t, 'happy' if t < cv else 'proud', talk=talk_frame(t), arm_l=150 + 8 * math.sin(t * 7),
+          arm_r=20 if t < cv else 160, scale=0.88, look_dir=-1)
+
+
+SCENES = [D0, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]
