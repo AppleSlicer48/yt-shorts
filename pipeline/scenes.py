@@ -9266,3 +9266,761 @@ class D10(Sc):
 
 
 SCENES = [D0, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]
+
+
+# ======================================================================================
+# Why Plug Prongs Have Little Holes (2026-12-09) - generic US two-prong plugs, no logos
+# ======================================================================================
+PL_WHITE = (246, 245, 240)
+PL_BLACK = (55, 58, 66)
+METAL = (208, 212, 220)
+METAL_D = (110, 116, 128)
+BRASS = (222, 178, 80)
+BRASS_D = (150, 110, 40)
+PGIRL = dict(PRESETS['girl'], top=(150, 110, 230), bottom=(70, 100, 180), hair_color=(70, 40, 25))
+PBOY = dict(PRESETS['boy'], skin='medium', hat='cap', hat_color=(240, 150, 40), top=(60, 160, 200))
+PGRAN = dict(PRESETS['grandma'], top=(200, 120, 90))
+PELEC = dict(PRESETS['worker'], skin='brown', hat='hardhat', hat_color=(250, 200, 40), top=(240, 150, 50))
+PEXEC = dict(PRESETS['boss'], skin='tan', hair='side', hair_color=(40, 30, 25), glasses=True, top=(60, 80, 120), tie=(220, 170, 50))
+PWORK = dict(PRESETS['worker'], skin='light', hair_color=(150, 90, 40), top=(70, 120, 190))
+
+_PS = {}
+def prong_sprite(w, h, hole_r, hole_y, col=METAL):
+    """One flat blade, tip at the top, with a see-through hole. Sprite size (w+8, h+8)."""
+    key = (int(w), int(h), int(hole_r), int(hole_y), col)
+    if key in _PS:
+        return _PS[key]
+    im, d = _ss(w + 8, h + 8)
+    s = SS
+    x0, y0, x1, y1 = 4 * s, 4 * s, (w + 4) * s, (h + 4) * s
+    d.rounded_rectangle([x0, y0, x1, y1], int(w * 0.22 * s), fill=dk(col, 0.62))
+    e = max(2, w * 0.06) * s
+    d.rounded_rectangle([x0 + e, y0 + e, x1 - e, y1 - e], int(w * 0.18 * s), fill=col)
+    d.rectangle([x0 + w * 0.16 * s, y0 + 16 * s, x0 + w * 0.3 * s, y1 - 10 * s], fill=lt(col, 0.6))
+    d.rectangle([x1 - w * 0.22 * s, y0 + 16 * s, x1 - w * 0.08 * s, y1 - 10 * s], fill=dk(col, 0.85))
+    cx, cy = (w / 2 + 4) * s, (hole_y + 4) * s
+    r = hole_r * s
+    d.ellipse([cx - r - 7 * s, cy - r - 7 * s, cx + r + 7 * s, cy + r + 7 * s], fill=dk(col, 0.7))
+    out = _down(im)
+    # punch the hole: transparent so whatever is behind shows through
+    a = np.array(out)
+    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    rr = np.sqrt((X - (w / 2 + 4)) ** 2 + (Y - (hole_y + 4)) ** 2)
+    a[..., 3] = np.where(rr < hole_r - 0.5, 0, np.where(rr < hole_r + 0.5, (a[..., 3] * (rr - hole_r + 0.5)).astype(np.uint8), a[..., 3]))
+    out = Image.fromarray(a, 'RGBA')
+    _PS[key] = out
+    return out
+
+
+_PLG = {}
+def plug_sprite(s=1.0, body=PL_WHITE, cord=700):
+    """Front view of a US two-prong plug, prongs up. Returns (sprite, info) with hole centers and size."""
+    key = (round(s, 3), body, cord)
+    if key in _PLG:
+        return _PLG[key]
+    pw_n, pw_w, ph = 72 * s, 92 * s, 470 * s
+    gap = 230 * s
+    bw, bh = 460 * s, 400 * s
+    hole_y = 112 * s
+    hr = 25 * s
+    Wd = int(bw + 60 * s)
+    Hd = int(ph + bh + 150 * s + cord * s)
+    cx = Wd / 2
+    top_body = ph - 30 * s
+    im = Image.new('RGBA', (Wd, Hd), (0, 0, 0, 0))
+    # cord (behind body)
+    cl, cd = _ss(Wd, Hd)
+    S2 = SS
+    cy0 = top_body + bh + 100 * s
+    pts = [(cx, cy0)]
+    for k in range(1, 13):
+        q = k / 12
+        pts.append((cx + 40 * s * math.sin(q * 2.2), cy0 + (Hd - cy0) * q))
+    cd.line([(x * S2, y * S2) for x, y in pts], fill=dk(body, 0.55), width=int(70 * s * S2), joint='curve')
+    cd.line([(x * S2, y * S2) for x, y in pts], fill=dk(body, 0.85), width=int(54 * s * S2), joint='curve')
+    cd.line([((x - 12 * s) * S2, y * S2) for x, y in pts], fill=lt(body, 0.4) if body != PL_WHITE else (255, 255, 255), width=int(10 * s * S2), joint='curve')
+    # strain relief
+    cd.polygon([((cx - 110 * s) * S2, (top_body + bh - 10 * s) * S2), ((cx + 110 * s) * S2, (top_body + bh - 10 * s) * S2),
+                ((cx + 52 * s) * S2, (cy0 + 30 * s) * S2), ((cx - 52 * s) * S2, (cy0 + 30 * s) * S2)], fill=dk(body, 0.8))
+    for k in range(4):
+        yy = top_body + bh + (10 + k * 30) * s
+        hw_ = 105 * s - k * 14 * s
+        cd.line([((cx - hw_) * S2, yy * S2), ((cx + hw_) * S2, yy * S2)], fill=dk(body, 0.65), width=int(6 * s * S2))
+    im.alpha_composite(_down(cl))
+    # prongs
+    hx = []
+    for k, (xc, pw) in enumerate(((cx - gap / 2, pw_n), (cx + gap / 2, pw_w))):
+        sp = prong_sprite(pw, ph, hr, hole_y)
+        im.alpha_composite(sp, (int(xc - sp.width / 2), 0))
+        hx.append((xc, hole_y + 4))
+    # body
+    bl, bd = _ss(Wd, Hd)
+    x0, x1 = (cx - bw / 2) * S2, (cx + bw / 2) * S2
+    y0, y1 = top_body * S2, (top_body + bh) * S2
+    bd.rounded_rectangle([x0, y0 + 10 * s * S2, x1, y1 + 10 * s * S2], int(80 * s * S2), fill=dk(body, 0.55))
+    bd.rounded_rectangle([x0, y0, x1, y1], int(80 * s * S2), fill=dk(body, 0.78))
+    bd.rounded_rectangle([x0 + 14 * s * S2, y0 + 8 * s * S2, x1 - 14 * s * S2, y1 - 26 * s * S2], int(70 * s * S2), fill=body)
+    bd.rounded_rectangle([x0 + 40 * s * S2, y0 + 24 * s * S2, x0 + 110 * s * S2, y1 - 60 * s * S2], int(30 * s * S2), fill=lt(body, 0.5) if body != PL_WHITE else (255, 255, 255))
+    # grip ridges on both sides
+    for k in range(6):
+        yy = y0 + (120 + k * 34) * s * S2
+        for sx in (-1, 1):
+            xa = cx * S2 + sx * (bw / 2 - 30 * s) * S2
+            bd.line([(xa - 18 * s * S2, yy), (xa + 18 * s * S2, yy)], fill=dk(body, 0.8), width=int(8 * s * S2))
+    im.alpha_composite(_down(bl))
+    info = {'holes': hx, 'w': Wd, 'h': Hd, 'tip': 4, 'hr': hr, 'body_top': top_body, 'body_bot': top_body + bh}
+    _PLG[key] = (im, info)
+    return im, info
+
+
+def put_plug(img, s, cx, top, body=PL_WHITE, rot=0, cord=700, shadow=False):
+    """Paste plug with prong tips at y=top (rot=0). rot=90 -> prongs point LEFT, (cx, top) = left tip center.
+    Returns the hole centers in image coordinates."""
+    sp, info = plug_sprite(s, body, cord)
+    if rot == 0:
+        x0, y0 = int(cx - sp.width / 2), int(top)
+        paste_at(img, sp, x0, y0)
+        return [(x0 + hx, y0 + hy) for hx, hy in info['holes']]
+    r = sp.rotate(90, expand=True)  # prongs now point left
+    # after CCW rotation: new_x = y, new_y = W - x
+    x0, y0 = int(cx), int(top - r.height / 2)
+    paste_at(img, r, x0, y0)
+    return [(x0 + hy, y0 + (sp.width - hx)) for hx, hy in info['holes']]
+
+
+def plug_in_hand(img, hand, s, body=PL_WHITE, rot=90):
+    sp, info = plug_sprite(s, body, 220)
+    if rot == 90:
+        # hold by the body: body center sits at the hand
+        bx = (info['body_top'] + info['body_bot']) / 2
+        return put_plug(img, s, hand[0] - bx, hand[1], body, 90, 220)
+    by = (info['body_top'] + info['body_bot']) / 2
+    return put_plug(img, s, hand[0], hand[1] - by, body, 0, 220)
+
+
+_OUT = {}
+def outlet_sprite(w=260, old=False):
+    key = (w, old)
+    if key in _OUT:
+        return _OUT[key]
+    h = int(w * 1.6)
+    im, d = _ss(w + 20, h + 20)
+    s = SS
+    plate = (120, 70, 40) if old else (250, 250, 246)
+    d.rounded_rectangle([10 * s, 16 * s, (w + 10) * s, (h + 16) * s], 22 * s, fill=(0, 0, 0, 70))
+    d.rounded_rectangle([6 * s, 6 * s, (w + 6) * s, (h + 6) * s], 22 * s, fill=dk(plate, 0.8))
+    d.rounded_rectangle([10 * s, 8 * s, (w + 2) * s, (h + 0) * s], 20 * s, fill=plate)
+    cx = (w / 2 + 6) * s
+    for k, fy in enumerate((0.3, 0.72)):
+        y = (h * fy + 6) * s
+        if old:
+            r = w * 0.3 * s
+            d.ellipse([cx - r, y - r, cx + r, y + r], fill=dk(plate, 0.85))
+            d.ellipse([cx - r + 6 * s, y - r + 4 * s, cx + r - 6 * s, y + r - 8 * s], fill=lt(plate, 0.08))
+            for sx in (-1, 1):
+                d.rounded_rectangle([cx + sx * w * 0.12 * s - 7 * s, y - w * 0.11 * s, cx + sx * w * 0.12 * s + 7 * s, y + w * 0.11 * s], 4 * s, fill=(30, 20, 15))
+        else:
+            fw, fh = w * 0.62 * s, w * 0.56 * s
+            d.rounded_rectangle([cx - fw / 2, y - fh / 2, cx + fw / 2, y + fh / 2], int(w * 0.12 * s), fill=(236, 236, 230), outline=(205, 205, 198), width=3 * s)
+            d.rounded_rectangle([cx - w * 0.15 * s - 7 * s, y - w * 0.15 * s, cx - w * 0.15 * s + 7 * s, y + w * 0.06 * s], 4 * s, fill=(40, 40, 45))
+            d.rounded_rectangle([cx + w * 0.15 * s - 8 * s, y - w * 0.17 * s, cx + w * 0.15 * s + 8 * s, y + w * 0.06 * s], 4 * s, fill=(40, 40, 45))
+            gr = w * 0.07 * s
+            d.chord([cx - gr, y + w * 0.08 * s, cx + gr, y + w * 0.08 * s + 2.2 * gr], 180, 360, fill=(40, 40, 45))
+            d.rectangle([cx - gr, y + w * 0.08 * s + 1.1 * gr, cx + gr, y + w * 0.08 * s + 1.6 * gr], fill=(40, 40, 45))
+    # center screw
+    y = (h * 0.51 + 6) * s
+    r = w * 0.06 * s
+    d.ellipse([cx - r, y - r, cx + r, y + r], fill=(205, 205, 200) if not old else (180, 150, 110), outline=(120, 120, 120), width=2 * s)
+    d.line([(cx - r * 0.7, y), (cx + r * 0.7, y)], fill=(110, 110, 110), width=3 * s)
+    out = _down(im)
+    _OUT[key] = out
+    return out
+
+
+def put_outlet(img, cx, cy, w=260, old=False):
+    sp = outlet_sprite(w, old)
+    paste_at(img, sp, int(cx - sp.width / 2), int(cy - sp.height / 2))
+
+
+def xray(img, cx, cy, R, ins, mode, t, t_click=None, squeeze=0.0, u_open=1.0, ghost=False):
+    """Magnifier showing the inside of an outlet slot. Plug enters from the right (prongs point left).
+    mode 'bump': a brass bump that snaps into the prong hole; mode 'clip': springy clips squeezing the blade."""
+    if u_open <= 0:
+        return
+    D = int(2 * R)
+    can = Image.new('RGBA', (D, D), (236, 240, 246, 255))
+    d = ImageDraw.Draw(can)
+    face_x = D * 0.56
+    # outlet inside (cavity) left of the face
+    d.rectangle([0, 0, face_x, D], fill=(78, 82, 92))
+    for k in range(9):
+        d.line([(0, k * D / 8 - 40), (face_x, k * D / 8 + 40)], fill=(70, 74, 84), width=10)
+    # wall / plate edge
+    d.rectangle([face_x - 26, 0, face_x + 18, D], fill=(250, 250, 246) if mode != 'old' else (120, 70, 40))
+    d.rectangle([face_x + 18, 0, face_x + 26, D], fill=(200, 200, 195))
+    s = D / 900
+    sp, info = plug_sprite(s * 1.0, PL_WHITE, 400)
+    r = sp.rotate(90, expand=True)
+    gap = 230 * s
+    yc = D / 2
+    # prong tips land at x_tip_full when fully in
+    x_tip_full = D * 0.08
+    x_tip = x_tip_full + (1 - ins) * D * 0.4
+    holes = []
+    # slot openings in the plate
+    for sg in (-1, 1):
+        y = yc + sg * gap / 2
+        d.rectangle([face_x - 26, y - 62 * s, face_x + 26, y + 62 * s], fill=(50, 52, 60))
+    # contacts
+    clip_col = BRASS
+    for sg in (-1, 1):
+        y = yc + sg * gap / 2
+        pw = (72 if sg < 0 else 92) * s
+        if mode in ('bump', 'old'):
+            d.rectangle([D * 0.08, y - pw / 2 - 26, face_x - 30, y - pw / 2 - 8], fill=clip_col, outline=BRASS_D, width=3)
+            d.rectangle([D * 0.08, y + pw / 2 + 8, face_x - 30, y + pw / 2 + 26], fill=clip_col, outline=BRASS_D, width=3)
+        else:
+            bow = 16 * (1 - squeeze)
+            for side in (-1, 1):
+                yy = y + side * (pw / 2 + 10 + bow * (ins > 0.3))
+                pts = []
+                for k in range(13):
+                    q = k / 12
+                    x = D * 0.1 + (face_x - 40 - D * 0.1) * q
+                    pts.append((x, yy + side * (34 * math.sin(math.pi * q) ** 2 * (1 - 0.6 * squeeze))))
+                d.line(pts, fill=BRASS_D, width=22, joint='curve')
+                d.line(pts, fill=clip_col, width=14, joint='curve')
+    # prong body of the plug
+    hp = put_plug(can, s * 1.0, x_tip, yc, PL_WHITE, 90, 400)
+    hole_full = None
+    if mode in ('bump', 'old'):
+        # bump fixed on the front contact plate where the hole ends up when fully in
+        for (hx, hy) in hp:
+            bx = hx - (x_tip - x_tip_full)
+            br = info['hr'] * 0.95
+            seated = ins >= 0.999
+            if seated:
+                d.ellipse([bx - br, hy - br, bx + br, hy + br], fill=BRASS_D)
+                d.ellipse([bx - br * 0.8, hy - br * 0.85, bx + br * 0.7, hy + br * 0.6], fill=BRASS)
+                d.ellipse([bx - br * 0.5, hy - br * 0.6, bx - br * 0.05, hy - br * 0.15], fill=(255, 235, 170))
+            else:
+                # bump pressed flat against the blade, sliding over its surface
+                d.ellipse([bx - br, hy - br, bx + br, hy + br], fill=(BRASS[0], BRASS[1], BRASS[2]), outline=BRASS_D, width=4)
+            holes.append((bx, hy))
+    if mode == 'clip' and ghost:
+        for (hx, hy) in hp:
+            d.ellipse([hx - 30, hy - 30, hx + 30, hy + 30], outline=(255, 255, 255), width=4)
+    # click flash
+    if t_click is not None and t >= t_click and t < t_click + 0.4:
+        q = (t - t_click) / 0.4
+        for (bx, by) in holes:
+            for k in range(8):
+                a = k * math.pi / 4
+                r0, r1 = 40 + 40 * q, 70 + 60 * q
+                d.line([(bx + math.cos(a) * r0, by + math.sin(a) * r0), (bx + math.cos(a) * r1, by + math.sin(a) * r1)], fill=(255, 220, 60), width=8)
+    # squeeze arrows
+    if mode == 'clip' and squeeze > 0:
+        for sg in (-1, 1):
+            y = yc + sg * gap / 2
+            for side in (-1, 1):
+                x = D * 0.3
+                y1 = y + side * (60 * s + 30)
+                y0 = y1 + side * 70 * squeeze
+                d.line([(x, y0), (x, y1 + side * 12)], fill=(240, 50, 60), width=12)
+                d.polygon([(x - 18, y1 + side * 20), (x + 18, y1 + side * 20), (x, y1 - side * 6)], fill=(240, 50, 60))
+    # mask to circle and frame
+    m = Image.new('L', (D, D), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, D - 1, D - 1], fill=255)
+    can.putalpha(m)
+    k = ease_back(clamp01(u_open), 1.8)
+    if k < 0.999:
+        can = can.resize((max(1, int(D * k)), max(1, int(D * k))), Image.BILINEAR)
+    dd = ImageDraw.Draw(img)
+    rr = R * k
+    dd.ellipse([cx - rr - 22, cy - rr - 16, cx + rr + 22, cy + rr + 28], fill=(0, 0, 0, 60))
+    dd.ellipse([cx - rr - 20, cy - rr - 20, cx + rr + 20, cy + rr + 20], fill=(52, 56, 66))
+    paste_at(img, can, int(cx - can.width / 2), int(cy - can.height / 2))
+    dd.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(255, 255, 255), width=8)
+    return [(cx - R + x * k, cy - R + y * k) for x, y in holes]
+
+
+@cached
+def laundry_plate():
+    """basement laundry room: brick wall, shelves, washer + dryer on a concrete floor."""
+    im = basement_plate()
+    d = ImageDraw.Draw(im)
+    return im
+
+
+def washer(img, x0, y0, w=430, h=560, t=0.0, col=(244, 244, 240)):
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0 + 14, y0 + 20, x0 + w + 14, y0 + h + 20], 22, fill=(0, 0, 0, 60))
+    d.rounded_rectangle([x0, y0, x0 + w, y0 + h], 22, fill=dk(col, 0.8))
+    d.rounded_rectangle([x0 + 6, y0 + 4, x0 + w - 6, y0 + h - 10], 20, fill=col)
+    d.rectangle([x0 + 6, y0 + 4, x0 + w - 6, y0 + 110], fill=(225, 228, 232))
+    d.ellipse([x0 + w - 120, y0 + 30, x0 + w - 60, y0 + 90], fill=(190, 195, 205), outline=(120, 125, 135), width=4)
+    for k in range(3):
+        d.rounded_rectangle([x0 + 40 + k * 70, y0 + 48, x0 + 90 + k * 70, y0 + 72], 8, fill=(120, 200, 230) if k == 0 else (200, 205, 212))
+    r = w * 0.32
+    cx, cy = x0 + w / 2, y0 + 110 + (h - 110) / 2
+    d.ellipse([cx - r - 18, cy - r - 18, cx + r + 18, cy + r + 18], fill=(170, 175, 185))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(80, 120, 160))
+    d.ellipse([cx - r * 0.8, cy - r * 0.8, cx + r * 0.8, cy + r * 0.8], fill=(110, 160, 200))
+    d.arc([cx - r * 0.7, cy - r * 0.7, cx + r * 0.7, cy + r * 0.7], 200, 260, fill=(220, 240, 255), width=10)
+
+
+def zip_tie(img, h1, h2, u, t, t_tag=None):
+    """Plastic tie threaded through both holes (h1, h2 are hole centers), with a hanging warning tag."""
+    if u <= 0:
+        return
+    d = ImageDraw.Draw(img)
+    (x1, y1), (x2, y2) = h1, h2
+    # band drawn progressively from hole 1 to hole 2, looping around the outsides
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    dx, dy = x2 - x1, y2 - y1
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    nx, ny = -uy, ux
+    pts = []
+    for k in range(41):
+        q = k / 40
+        a = math.pi * 2 * q
+        # elongated loop through both holes
+        px = mx + ux * math.cos(a) * (L / 2 + 40) + nx * math.sin(a) * 26
+        py = my + uy * math.cos(a) * (L / 2 + 40) + ny * math.sin(a) * 26
+        pts.append((px, py))
+    n = max(2, int(len(pts) * clamp01(u)))
+    d.line(pts[:n], fill=(20, 20, 24), width=22, joint='curve')
+    d.line(pts[:n], fill=(60, 62, 70), width=14, joint='curve')
+    if u >= 1 and t_tag is not None and t >= t_tag:
+        # lock head + tail + swinging tag
+        hx, hy = pts[30]
+        d.rectangle([hx - 22, hy - 18, hx + 22, hy + 18], fill=(40, 42, 48))
+        sw = math.sin((t - t_tag) * 6) * math.exp(-(t - t_tag) * 1.2) * 0.5
+        ln = 150 * ease_out(clamp01((t - t_tag) / 0.3))
+        ex, ey = hx + math.sin(sw) * ln, hy + math.cos(sw) * ln
+        d.line([(hx, hy), (ex, ey)], fill=(40, 42, 48), width=8)
+        if ln > 100:
+            tw, th = 230, 150
+            tag = Image.new('RGBA', (tw + 10, th + 10), (0, 0, 0, 0))
+            td = ImageDraw.Draw(tag)
+            td.rounded_rectangle([5, 5, tw + 5, th + 5], 16, fill=(255, 210, 40), outline=(40, 40, 40), width=6)
+            td.ellipse([tw / 2 - 8, 14, tw / 2 + 8, 30], fill=(40, 40, 40))
+            f = font(42)
+            for k, s_ in enumerate(('DO NOT', 'PLUG IN')):
+                td.text((tw / 2 + 5 - f.getlength(s_) / 2, 40 + k * 48), s_, font=f, fill=(30, 30, 30))
+            tag = tag.rotate(-math.degrees(sw), resample=Image.BICUBIC, expand=True)
+            paste_at(img, tag, int(ex - tag.width / 2), int(ey - 20))
+
+
+def ring_at(img, x, y, r, t, t0, col=(240, 40, 50)):
+    ering(img, x, y, r, r, t, t0, col=col, width=14)
+
+
+def check(img, cx, cy, t, t0, r=90):
+    if t < t0:
+        return
+    d = ImageDraw.Draw(img)
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    d.ellipse([cx - r * u, cy - r * u, cx + r * u, cy + r * u], fill=(255, 255, 255), outline=(60, 160, 80), width=10)
+    if u > 0.7:
+        d.line([(cx - r * 0.5, cy), (cx - r * 0.1, cy + r * 0.42), (cx + r * 0.55, cy - r * 0.42)], fill=(60, 170, 80), width=20, joint='curve')
+
+
+# ================================================================ scenes
+HS = 1.25  # hero plug scale
+
+def hero_plug(img, t, cx=520, top=760, wob=True):
+    yb = 4 * math.sin(t * 3) if wob else 0
+    floor_shadow(img, cx, 2250, 600, 0.3)
+    return put_plug(img, HS, cx, top + yb, PL_WHITE, 0, 900)
+
+
+# 0  Why do plug prongs have little holes in them?
+class Q0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'prongs') - 0.05, 'pop', 0.35), (ww(self, 'holes') - 0.05, 'ding', 0.4),
+                (ww(self, 'them?') - 0.03, 'bloop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.12, 600, 1200)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        ho = ww(self, 'holes') - 0.05
+        hs = hero_plug(img, t)
+        for k, (x, y) in enumerate(hs):
+            ring_at(img, x, y, 70, t, -0.4 + 0.08 * k)
+        if t >= ho:
+            arrow(img, hs[0][0] - 330, hs[0][1] + 330, hs[0][0] - 90, hs[0][1] + 90, t, ho, col=(255, 214, 60), w=26)
+        P(img, PGIRL, 1090, 2330, t, 'think' if t < ho else 'shocked', talk=talk_frame(t) if t > 0.05 else False,
+          arm_l=120 + 8 * math.sin(t * 7), arm_r=20 if t < ho else 160, scale=0.9, look_dir=-1)
+
+
+# 1  Most people think they click onto little bumps inside the outlet, so the plug won't fall out.
+class Q1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'click') - 0.03, 'tick', 0.5), (ww(self, 'bumps') - 0.08, 'bigpop', 0.35),
+                (ww(self, 'outlet,') - 0.03, 'tick', 0.55), (ww(self, 'outlet,') + 0.05, 'thud', 0.3),
+                (ww(self, 'fall') - 0.05, 'rattle', 0.3), (ww(self, 'out.') + 0.05, 'ding', 0.35)]
+    def shots(self):
+        lb = ww(self, 'little') - 0.15
+        return [(0.0, 1.0, 1.05, CX, 1350), (lb, 1.12, 1.18, 560, 1180)]
+    def plate(self):
+        return counter_kitchen_plate()
+    def dyn(self, img, t):
+        cl = ww(self, 'click') - 0.05
+        lb = ww(self, 'little') - 0.1
+        ol = ww(self, 'outlet,') - 0.05
+        fa = ww(self, 'fall') - 0.05
+        put_outlet(img, 250, 1480, 230)
+        # boy holds a plug and pushes it toward the outlet
+        push = ease_in_out(clamp01((t - cl) / 0.5)) if t >= cl else 0
+        a = P(img, PBOY, 1040, 2330, t, 'smile' if t < lb else ('happy' if t < fa else 'proud'), talk=talk_frame(t),
+              arm_l=60 + 30 * push, arm_r=20, scale=0.88, look_dir=-1)
+        if t < lb:
+            plug_in_hand(img, a['hand_l'], 0.38)
+        # x-ray of the slot
+        if t >= lb:
+            ins = ease_out(clamp01((t - lb - 0.15) / max(0.2, ol - lb - 0.15)))
+            if t >= fa:
+                ins = 1 - 0.06 * abs(math.sin((t - fa) * 14)) * math.exp(-(t - fa) * 2.5)
+            xray(img, 560, 1120, 400, ins, 'bump', t, t_click=ol, u_open=(t - lb) / 0.3)
+
+
+# 2  And old outlets really did have bumps like that.
+class Q2(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'old') - 0.05, 'pop', 0.35), (ww(self, 'bumps') - 0.05, 'tick', 0.5),
+                (ww(self, 'that.') - 0.03, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1250)]
+    def plate(self):
+        return counter_plate(0)
+    def dyn(self, img, t):
+        od = ww(self, 'old') - 0.05
+        bp_ = ww(self, 'bumps') - 0.05
+        th = ww(self, 'that.') - 0.05
+        put_outlet(img, 260, 1250, 250, old=True)
+        if t >= od:
+            ring_at(img, 260, 1250, 240, t, od, col=(255, 214, 60))
+        if t >= bp_:
+            xray(img, 660, 980, 330, 1.0, 'old', t, t_click=bp_ + 0.05, u_open=(t - bp_) / 0.3)
+        P(img, PGRAN, 1080, 2330, t, 'happy' if t < th else 'proud', talk=talk_frame(t), arm_l=120 + 6 * math.sin(t * 6), arm_r=20,
+          scale=0.86, look_dir=-1)
+        check(img, 960, 640, t, th)
+
+
+# 3  But most outlets today just use springy metal clips that squeeze the prongs.
+class Q3(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'today') - 0.05, 'buzzer', 0.25), (ww(self, 'springy') - 0.05, 'squeak', 0.4),
+                (ww(self, 'clips') - 0.05, 'tick', 0.45), (ww(self, 'squeeze') - 0.05, 'thud', 0.4), (ww(self, 'prongs.') - 0.02, 'pop', 0.3)]
+    def shots(self):
+        sp = ww(self, 'springy') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1300), (sp, 1.1, 1.16, 600, 1150)]
+    def plate(self):
+        return kitchen_plate()
+    def dyn(self, img, t):
+        td = ww(self, 'today') - 0.05
+        sp = ww(self, 'springy') - 0.05
+        sq = ww(self, 'squeeze') - 0.05
+        d = ImageDraw.Draw(img)
+        put_outlet(img, 200, 1400, 220)
+        ins = ease_out(clamp01((t - sp) / 0.6)) if t >= sp else 0.0
+        squeeze = ease_out(clamp01((t - sq) / 0.3)) if t >= sq else 0.0
+        if t >= td:
+            xray(img, 580, 1100, 410, ins, 'clip', t, squeeze=squeeze, u_open=(t - td) / 0.3)
+        a = P(img, PELEC, 1090, 2330, t, 'smile' if t < sq else 'proud', talk=talk_frame(t), arm_l=130 + 8 * math.sin(t * 6),
+              arm_r=20, scale=0.86, look_dir=-1)
+
+
+# 4  So if the outlet doesn't need them, why keep the holes?
+class Q4(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'need') - 0.05, 'buzzer', 0.25), (ww(self, 'why') - 0.05, 'riser', 0.3),
+                (ww(self, 'holes?') - 0.05, 'bloop', 0.4)]
+    def shots(self):
+        wy = ww(self, 'why') - 0.1
+        return [(0.0, 1.0, 1.04, CX, 1300), (wy, 1.25, 1.32, 780, 1000)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        nd = ww(self, 'need') - 0.05
+        wy = ww(self, 'why') - 0.05
+        ho = ww(self, 'holes?') - 0.05
+        put_outlet(img, 220, 1500, 200)
+        if t >= nd:
+            red_x(img, 220, 1500, t, nd, 120)
+        a = P(img, PGIRL, 700, 2330, t, 'think' if t < ho else 'shocked', talk=talk_frame(t), arm_l=20, arm_r=150,
+              scale=0.92, look_dir=1)
+        hs = plug_in_hand(img, (a['hand_r'][0], a['hand_r'][1] - 40), 0.62, rot=0)
+        for k, (x, y) in enumerate(hs):
+            ring_at(img, x, y, 44, t, ho + 0.06 * k)
+
+
+def doc_page(img, cx, cy, w, h, t, t_opt, t_man):
+    d = ImageDraw.Draw(img)
+    x0, y0 = cx - w / 2, cy - h / 2
+    d.rectangle([x0 + 14, y0 + 18, x0 + w + 14, y0 + h + 18], fill=(0, 0, 0, 60))
+    d.rectangle([x0, y0, x0 + w, y0 + h], fill=(252, 252, 248), outline=(190, 190, 185), width=4)
+    f = font(46)
+    d.text((x0 + 40, y0 + 30), 'PLUG STANDARD', font=f, fill=(40, 50, 90))
+    d.line([(x0 + 40, y0 + 100), (x0 + w - 40, y0 + 100)], fill=(40, 50, 90), width=5)
+    for k in range(4):
+        d.line([(x0 + 40, y0 + 140 + k * 34), (x0 + w - 40 - (k % 2) * 120, y0 + 140 + k * 34)], fill=(200, 200, 205), width=10)
+    # blueprint of a blade with a dashed hole
+    bx, by, bw, bh = cx - 70, y0 + 320, 140, 380
+    d.rectangle([bx, by, bx + bw, by + bh], outline=(40, 90, 170), width=6)
+    hx, hy, hr = cx, by + 100, 36
+    for k in range(12):
+        a0 = k * 30
+        d.arc([hx - hr, hy - hr, hx + hr, hy + hr], a0, a0 + 18, fill=(40, 90, 170), width=6)
+    d.line([(bx - 60, hy), (bx - 12, hy)], fill=(40, 90, 170), width=4)
+    d.line([(bx + bw + 12, by), (bx + bw + 60, by)], fill=(40, 90, 170), width=4)
+    d.line([(bx + bw + 36, by), (bx + bw + 36, by + bh)], fill=(40, 90, 170), width=4)
+    for k in range(3):
+        d.line([(x0 + 40, y0 + h - 160 + k * 34), (x0 + w - 40 - k * 80, y0 + h - 160 + k * 34)], fill=(200, 200, 205), width=10)
+    if t >= t_opt:
+        u = clamp01((t - t_opt) / 0.18)
+        sc_ = 1.8 - 0.8 * ease_out(u)
+        st = text_img('OPTIONAL', int(64 * sc_), fill=(220, 40, 50))
+        bx_ = Image.new('RGBA', (st.width + 40, st.height + 30), (0, 0, 0, 0))
+        ImageDraw.Draw(bx_).rounded_rectangle([4, 4, bx_.width - 4, bx_.height - 4], 12, outline=(220, 40, 50), width=int(8 * sc_))
+        bx_.alpha_composite(st, (20, 12))
+        bx_ = bx_.rotate(12, resample=Image.BICUBIC, expand=True)
+        paste_at(img, bx_, int(hx + 40 - bx_.width / 2 + 120), int(hy - bx_.height / 2 - 20))
+    if t >= t_man:
+        u = ease_out(clamp01((t - t_man) / 0.4))
+        yy = y0 + 140 + 3 * 34
+        d.rectangle([x0 + 34, yy - 22, x0 + 34 + (w - 120) * u, yy + 22], fill=(255, 230, 80))
+        ft = font(36)
+        d.text((x0 + 44, yy - 24), 'FOR MANUFACTURING', font=ft, fill=(40, 40, 40))
+    return hx, hy
+
+
+# 5  The plug standard says they're optional, and they're for manufacturing.
+class Q5(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'standard') - 0.05, 'rustle', 0.45), (ww(self, 'optional,') - 0.02, 'thud', 0.5),
+                (ww(self, 'manufacturing.') - 0.05, 'scratch', 0.35)]
+    def shots(self):
+        op = ww(self, 'optional,') - 0.15
+        mf = ww(self, 'manufacturing.') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1250), (op, 1.12, 1.15, 600, 1150), (mf, 1.14, 1.18, 560, 1000)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        stn = ww(self, 'standard') - 0.05
+        op = ww(self, 'optional,') - 0.05
+        mf = ww(self, 'manufacturing.') - 0.05
+        d = ImageDraw.Draw(img)
+        # desk
+        d.rectangle([0, 1820, PW, 1880], fill=(150, 105, 70))
+        d.rectangle([0, 1880, PW, 1920], fill=(110, 75, 50))
+        u = ease_out(clamp01((t - stn) / 0.3)) if t >= stn else 0
+        yoff = 260 * (1 - u)
+        doc_page(img, 560, 1150 + yoff, 700, 900, t, op, mf)
+        P(img, PEXEC, 1110, 2380, t, 'think' if t < op else ('shocked' if t < mf else 'happy'), talk=talk_frame(t),
+          arm_l=140 if t >= op else 30, arm_r=20, scale=0.82, look_dir=-1)
+
+
+def mold_scene(img, t, pin_in, fill, open_, pin_out, cx=560):
+    """Cutaway of a plug mold: two blades held still by a pin through their holes, plastic poured around them."""
+    d = ImageDraw.Draw(img)
+    s = 1.05
+    gap = 230 * s
+    blade_top = 900
+    ph = 470 * s
+    hole_y = 112 * s
+    cav_top, cav_bot = blade_top + ph - 30 * s, blade_top + ph - 30 * s + 400 * s
+    bw = 460 * s
+    # machine housing + frame
+    d.rectangle([cx - 490, 740, cx + 490, 1910], fill=(200, 206, 216), outline=(120, 126, 136), width=8)
+    for k in range(14):
+        d.line([(cx - 470, 830 + k * 75), (cx + 470, 830 + k * 75)], fill=(212, 218, 228), width=4)
+    d.rectangle([cx - 470, 760, cx + 470, 800], fill=(90, 95, 105))
+    d.rectangle([cx - 470, 1860, cx + 470, 1900], fill=(90, 95, 105))
+    for sx in (-1, 1):
+        d.rectangle([cx + sx * 450 - 20, 760, cx + sx * 450 + 20, 1900], fill=(110, 115, 125))
+    # mold halves (cutaway steel), split apart when open
+    o = 170 * ease_out(clamp01(open_))
+    for sx in (-1, 1):
+        x_in = cx + sx * (bw / 2 + 4) + sx * o
+        x_out = cx + sx * 430
+        xa, xb = min(x_in, x_out), max(x_in, x_out)
+        d.rectangle([xa, cav_top - 60, xb, cav_bot + 50], fill=(150, 158, 170), outline=(80, 86, 96), width=6)
+        for k in range(6):
+            y = cav_top - 40 + k * 90
+            d.line([(xa + 10, y), (xb - 10, y + 50)], fill=(170, 178, 190), width=6)
+    # bottom of mold
+    d.rectangle([cx - bw / 2 - 4 - o * 0, cav_bot, cx + bw / 2 + 4, cav_bot + 50], fill=(150, 158, 170), outline=(80, 86, 96), width=6)
+    # cavity background
+    if open_ <= 0:
+        d.rectangle([cx - bw / 2, cav_top, cx + bw / 2, cav_bot], fill=(60, 64, 74))
+    # pin (behind the blades so it shows through the holes)
+    py = blade_top + hole_y + 4
+    if pin_out < 1:
+        x_end = cx - 480 + (gap + 520) * ease_out(clamp01(pin_in)) - 900 * ease_out(clamp01(pin_out))
+        x_end = max(cx - 500, x_end)
+        d.rectangle([cx - 520, py - 18, x_end, py + 18], fill=(70, 74, 84))
+        d.rectangle([cx - 520, py - 10, x_end, py - 2], fill=(180, 186, 196))
+        d.ellipse([x_end - 18, py - 18, x_end + 18, py + 18], fill=(90, 94, 104))
+    # blades
+    for xc, pw in ((cx - gap / 2, 72 * s), (cx + gap / 2, 92 * s)):
+        sp = prong_sprite(pw, ph, 25 * s, hole_y)
+        paste_at(img, sp, int(xc - sp.width / 2), int(blade_top))
+    # plastic filling the cavity / finished body
+    if fill > 0:
+        if open_ > 0:
+            # finished body
+            bl, bd = _ss(bw + 20, 400 * s + 20)
+            bd.rounded_rectangle([10 * SS, 10 * SS, (bw + 10) * SS, (400 * s + 10) * SS], int(80 * s * SS), fill=PL_WHITE, outline=dk(PL_WHITE, 0.75), width=6 * SS)
+            bd.rounded_rectangle([40 * SS, 30 * SS, 110 * SS, (400 * s - 60) * SS], 30 * SS, fill=(255, 255, 255))
+            paste_at(img, _down(bl), int(cx - bw / 2 - 10), int(cav_top - 10))
+        else:
+            lvl = cav_bot - (cav_bot - cav_top) * clamp01(fill)
+            d.rectangle([cx - bw / 2, lvl, cx + bw / 2, cav_bot], fill=(240, 238, 228))
+            for k in range(5):
+                wx_ = cx - bw / 2 + k * bw / 5
+                d.arc([wx_, lvl - 14, wx_ + bw / 5, lvl + 14], 180, 360, fill=(255, 255, 250), width=6)
+    # nozzle pouring
+    if 0 < fill < 1 and open_ <= 0:
+        d.rectangle([cx + 170, 640, cx + 230, 820], fill=(90, 95, 105))
+        d.polygon([(cx + 160, 820), (cx + 240, 820), (cx + 215, 860), (cx + 185, 860)], fill=(70, 74, 84))
+        lvl = cav_bot - (cav_bot - cav_top) * clamp01(fill)
+        d.rectangle([cx + 192, 860, cx + 208, lvl], fill=(240, 238, 228))
+    return [(cx - gap / 2, py), (cx + gap / 2, py)]
+
+
+# 6  At the factory, the holes can help hold the metal prongs perfectly still while the plastic part of the plug is molded around them.
+class Q6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'holes') - 0.05, 'whoosh' if False else 'swipe', 0.35), (ww(self, 'hold') - 0.02, 'tick', 0.5),
+                (ww(self, 'still') - 0.03, 'thud', 0.4), (ww(self, 'plastic') - 0.05, 'sizzle', 0.35),
+                (ww(self, 'molded') - 0.05, 'crack', 0.35), (ww(self, 'them.') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        ho = ww(self, 'holes') - 0.15
+        pl = ww(self, 'plastic') - 0.15
+        md = ww(self, 'molded') - 0.15
+        return [(0.0, 1.0, 1.03, CX, 1300), (ho, 1.15, 1.2, 560, 1080), (pl, 1.05, 1.09, 600, 1300), (md, 1.0, 1.04, CX, 1300)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        ho = ww(self, 'holes') - 0.05
+        st = ww(self, 'still') - 0.05
+        pl = ww(self, 'plastic') - 0.05
+        md = ww(self, 'molded') - 0.05
+        th = ww(self, 'them.') - 0.05
+        pin_in = clamp01((t - ho) / 0.6) if t >= ho else 0
+        fill = clamp01((t - pl) / max(0.3, md - pl)) if t >= pl else 0
+        open_ = clamp01((t - md - 0.3) / 0.35) if t >= md + 0.3 else 0
+        pin_out = clamp01((t - th) / 0.4) if t >= th else 0
+        hs = mold_scene(img, t, pin_in, fill, open_, pin_out)
+        if ho <= t < pl:
+            for k, (x, y) in enumerate(hs):
+                ring_at(img, x, y, 60, t, ho + 0.1 * k, col=(255, 214, 60))
+        if st <= t < pl:
+            d = ImageDraw.Draw(img)
+            for sx in (-1, 1):
+                d.rounded_rectangle([560 + sx * 330 - 40, 1010, 560 + sx * 330 + 40, 1090], 12, fill=(70, 200, 110), outline=(30, 110, 60), width=6)
+        if t >= th:
+            sparkle(img, 300, 1300, 40, t)
+            sparkle(img, 830, 1250, 30, t)
+        P(img, PWORK, 1130, 2380, t, 'happy' if t < md else 'proud', talk=talk_frame(t), arm_l=140 + 10 * math.sin(t * 5), arm_r=20,
+          scale=0.78, look_dir=-1)
+
+
+# 7  And here's the sneaky part.
+class Q7(Sc):
+    punch = 0.12
+    def events(self):
+        return [(0.03, 'whoosh' if False else 'swipe', 0.35), (ww(self, 'sneaky') - 0.05, 'riser', 0.35), (ww(self, 'part.') - 0.02, 'bloop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.2, 640, 1250)]
+    def plate(self):
+        return hallway_plate()
+    def dyn(self, img, t):
+        sn = ww(self, 'sneaky') - 0.05
+        a = P(img, PBOY, 600, 1950, t, 'smile' if t < sn else 'wink', talk=talk_frame(t), arm_l=20, arm_r=150, scale=1.05, look_dir=0.5)
+        plug_in_hand(img, (a['hand_r'][0], a['hand_r'][1] - 30), 0.5, rot=0)
+        if t >= sn:
+            sparkle(img, a['head'][0] - 260, a['head'][1] - 200, 40, t)
+            sparkle(img, a['head'][0] + 280, a['head'][1] - 120, 30, t)
+
+
+# 8  Makers can loop a tiny plastic tie with a warning tag through them, and as long as it's there, the plug can't go into the wall.
+class Q8(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'loop') - 0.05, 'tape', 0.45), (ww(self, 'tie') - 0.02, 'tick', 0.5),
+                (ww(self, 'tag') - 0.05, 'pop', 0.35), (ww(self, 'long') - 0.1, 'swipe', 0.3),
+                (ww(self, "can't") - 0.05, 'thud', 0.45), (ww(self, 'wall.') - 0.05, 'buzzer', 0.35), (ww(self, 'wall.') + 0.25, 'thud', 0.35)]
+    def shots(self):
+        lg = ww(self, 'long') - 0.15
+        return [(0.0, 1.45, 1.5, 760, 1720), (lg, 1.0, 1.04, CX, 1450)]
+    def plate(self):
+        return basement_plate()
+    def dyn(self, img, t):
+        lp = ww(self, 'loop') - 0.05
+        tg = ww(self, 'tag') - 0.05
+        lg = ww(self, 'long') - 0.1
+        pl = ww(self, 'plug') - 0.05
+        ct = ww(self, "can't") - 0.05
+        washer(img, 760, 1100, 440, 580, t)
+        put_outlet(img, 200, 1500, 170)
+        # attempt to plug in: push toward the outlet, bounce back off the tie
+        push = 0.0
+        if t >= pl:
+            q = t - pl
+            push = ease_in_out(clamp01(q / 0.35))
+            if t >= ct:
+                q2 = t - ct
+                push = max(0.55, 1 - 0.45 * clamp01(q2 / 0.15)) if q2 < 0.6 else 0.55 + 0.1 * math.sin(q2 * 20) * math.exp(-q2 * 4)
+                push = min(push, 1.0)
+        bx = 760 - 430 * push
+        a = P(img, PBOY, 1060, 2330, t, 'smile' if t < pl else ('nervous' if t >= ct else 'happy'), talk=False,
+              arm_l=70 + 25 * push, arm_r=20, scale=0.86, look_dir=-1)
+        hand = (min(a['hand_l'][0], bx + 200), a['hand_l'][1])
+        hand = (bx + 200, a['hand_l'][1])
+        hs = plug_in_hand(img, hand, 0.45)
+        u = clamp01((t - lp) / max(0.3, tg - lp)) if t >= lp else 0
+        zip_tie(img, hs[0], hs[1], u, t, t_tag=tg)
+        if t >= ct + 0.1:
+            sweat(img, a['head'][0] + 90, a['head'][1] - 150, t, ct)
+            red_x(img, 300, 1500, t, ct + 0.15, 90)
+
+
+# 9  So the holes are for the makers, not the outlet. That's why plug prongs have little holes in them.
+class Q9(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'makers,') - 0.05, 'chime', 0.4), (ww(self, 'outlet.') - 0.05, 'buzzer', 0.25),
+                (ww(self, "That's") - 0.08, 'swipe', 0.35), (ww(self, 'holes', 'nth') if False else ww(self, 'little') - 0.05, 'pop', 0.35),
+                (ww(self, 'them.') - 0.03, 'bigpop', 0.35)]
+    def shots(self):
+        ts = ww(self, "That's") - 0.08
+        return [(0.0, 1.0, 1.04, CX, 1300), (ts, 1.0, 1.12, 600, 1200)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        mk = ww(self, 'makers,') - 0.05
+        ou = ww(self, 'outlet.') - 0.05
+        ts = ww(self, "That's") - 0.08
+        lt_ = ww(self, 'little') - 0.05
+        if t < ts:
+            put_outlet(img, 1120, 1480, 200)
+            hs = put_plug(img, 0.95, 620, 820, PL_WHITE, 0, 900)
+            for k, (x, y) in enumerate(hs):
+                ring_at(img, x, y, 55, t, 0.1 + 0.08 * k, col=(255, 214, 60))
+            P(img, PWORK, 200, 2330, t, 'happy' if t < mk else 'proud', talk=talk_frame(t), arm_l=20, arm_r=150 if t >= mk else 30,
+              scale=0.8, look_dir=1)
+            check(img, 620, 690, t, mk, 80)
+            if t >= ou:
+                red_x(img, 1120, 1480, t, ou, 110)
+        else:
+            hs = hero_plug(img, t)
+            for k, (x, y) in enumerate(hs):
+                ring_at(img, x, y, 70, t, lt_ + 0.08 * k)
+            P(img, PGIRL, 1090, 2330, t, 'happy', talk=talk_frame(t), arm_l=120 + 8 * math.sin(t * 7), arm_r=160, scale=0.9, look_dir=-1)
+
+
+SCENES = [Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9]

@@ -26,7 +26,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why everything is a rectangle (1.7M, JuzKun) - done 2026-12-06 (told with tiling, pixel grid and pizza-box reasons; no single-source claims)
 - [x] Why old cars had huge steering wheels (967K, 27x, Crosswind) - done 2026-12-07 (Chrysler one-finger ad claim and bus-wheel claim left out: single-source)
 - [x] Why the bottom of a soda can is a dome (37K, 17x, Whysembly) - done 2026-12-08 (stacking kept as "not just"; dome-reversal and lid claims left out)
-- [ ] Why plug prongs have holes (15K, 23x, Factonomous Films)
+- [x] Why plug prongs have holes (15K, 23x, Factonomous Films) - done 2026-12-09 (told as myth vs truth; metal-savings theory left out)
 - [ ] Why bathroom stall doors have a gap at the bottom (BigDanBabys)
 - [ ] Why nuts and bolts have six sides (148K, ExplainForge)
 - [ ] Why manhole covers are round (31K, 19x, ShortCuts)
