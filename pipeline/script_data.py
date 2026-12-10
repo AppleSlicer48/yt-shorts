@@ -1,31 +1,29 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why do plug prongs have holes? (2026-12-09) - "the story everyone knows vs the truth"
-# Sources: HowStuffWorks "Why Do Electrical Prongs Have Holes in Them?": bumps on outlet contacts fit into the holes (older design);
-#            factory-sealed / locked-out with a plastic tie through the holes; maybe small metal savings (left out).
-#          Mental Floss "Why do electrical plugs have holes in the prongs": modern outlets "typically no longer have the bumps",
-#            "use friction and pressure"; ANSI/NEMA: hole "optional", "intended for manufacturing purposes only";
-#            a rod run through the holes while the prongs are encased in plastic; lock or zip-tie through the holes for factory-sealing.
-#          SlashGear (2025): most outlets "do not have a bump", prongs held by friction; NEMA quote "Hole in flat blade is optional,
-#            and is intended for manufacturing purposes only"; UL expert (via Straight Dope): holes used "to hold the prongs in place
-#            while the plastic part of the plug is molded around them"; plastic band + label through holes.
-#          BGR (2026): modern outlets keep plugs in with friction and pressure; plastic tie in the holes -> "the device cannot be plugged in".
-TITLE = "Why Plug Prongs Have Little Holes 🔌"
-HOOK_TEXT = "WHY ARE THESE\nHOLES HERE?"
+# Topic: Why do bathroom stall doors have a gap at the bottom? (2026-12-10)
+# Sources: Mental Floss (Jake Rossen, 2021): emergencies (others notice someone having a problem, responders pull them out
+#            without breaking the door), cost (one-size doors, no custom measuring), easier floor cleaning, ventilation/odors, loitering.
+#          One Point Partitions (manufacturer blog, 2018): hose down/powerwash, emergency crawl-through, cheaper (not custom made),
+#            air circulation "one of the top reasons", see if a stall is vacant, ADA 9" minimum toe space.
+#          ScienceInsights (2026): mops/hoses, airflow, emergency access, cheaper than custom floor-to-ceiling, ADA toe clearance
+#            9 in min. 2010 ADA Standards 604.8.1.4: toe clearance at front + one side partition 9 in min above floor (wheelchair stalls).
+#          Upworthy (2024): emergencies, cleaning, cheaper; vacant-stall check (via One Point Partitions).
+# Left out: graffiti/loitering/deterrence, toilet paper sharing, jammed-lock escape, Frank Lloyd Wright origin (single-source).
+TITLE = "Why Bathroom Stall Doors Don't Reach the Floor 🚪"
+HOOK_TEXT = "WHY IS THIS\nGAP HERE?"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why do plug prongs have little holes in them?"),
-    ws("Most people think they click onto little bumps inside the outlet, so the plug won't fall out."),
-    ws("And old outlets really did have bumps like that."),
-    ws("But most outlets today just use springy metal clips that squeeze the prongs."),
-    ws("So if the outlet doesn't need them, why keep the holes?"),
-    ws("The plug standard says they're optional, and they're for manufacturing."),
-    ws("At the factory, the holes can help hold the metal prongs perfectly still while the plastic part of the plug is molded around them."),
-    ws("And here's the sneaky part."),
-    ws("Makers can loop a tiny plastic tie with a warning tag through them, and as long as it's there, the plug can't go into the wall."),
-    ws("So the holes are for the makers, not the outlet. That's why plug prongs have little holes in them."),
+    ws("Why do bathroom stall doors stop so far above the floor?"),
+    ws("It's not because they ran out of door."),
+    ws("First, cleaning. A janitor can mop or hose the whole floor at once."),
+    ws("Second, air. Fresh air flows in under the door, so smells don't get trapped."),
+    ws("Plus, you can spot feet and know a stall is taken, no knocking."),
+    ws("Here's the twist. If someone inside ever needs help, people outside can notice fast."),
+    ws("And short doors are cheaper. One standard size fits almost anywhere."),
+    [W("The"), W("biggest"), W("surprise?"), W("In"), W("wheelchair"), W("stalls,"), W("U.S.", "U-S"), W("rules"), W("usually"), W("require"), W("a"), W("gap"), W("of"), W("at"), W("least"), W("9", "nine"), W("inches"), W("under"), W("the"), W("walls,"), W("so"), W("feet"), W("and"), W("footrests"), W("fit.")],
+    ws("That's why bathroom stall doors stop so far above the floor."),
 ]

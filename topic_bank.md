@@ -27,7 +27,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why old cars had huge steering wheels (967K, 27x, Crosswind) - done 2026-12-07 (Chrysler one-finger ad claim and bus-wheel claim left out: single-source)
 - [x] Why the bottom of a soda can is a dome (37K, 17x, Whysembly) - done 2026-12-08 (stacking kept as "not just"; dome-reversal and lid claims left out)
 - [x] Why plug prongs have holes (15K, 23x, Factonomous Films) - done 2026-12-09 (told as myth vs truth; metal-savings theory left out)
-- [ ] Why bathroom stall doors have a gap at the bottom (BigDanBabys)
+- [x] Why bathroom stall doors have a gap at the bottom (BigDanBabys) - done 2026-12-10 (deterrence/graffiti, toilet-paper sharing and Frank Lloyd Wright origin left out: single-source)
 - [ ] Why nuts and bolts have six sides (148K, ExplainForge)
 - [ ] Why manhole covers are round (31K, 19x, ShortCuts)
 - [ ] Why the bottom of highway walls is slanted (202K, 59x, Fantastic Architecture)

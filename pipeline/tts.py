@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'footrests': 'fˈʊtɹˌɛsts', 'janitor': 'ʤˈænəɾəɹ',
     'orange-red': 'ˈɔɹᵊnʤ ɹˈɛd', 'yellow-orange': 'jˈɛlO ˈɔɹᵊnʤ', 'horse-drawn': 'hˈɔɹs dɹˈɔn',
     'pringles': 'pɹˈɪŋɡᵊlz', 'procter': 'pɹˈɑktəɹ', 'bagged': 'bˈæɡd', 'regulators': 'ɹˈɛɡjəlˌAɾəɹz', 'fifties': 'fˈɪftiz', 'seventy-five': 'sˈɛvᵊnti fˈIv', 'molded': 'mˈOldɪd',
     'copying': 'kˈɑpiɪŋ', 'takis': 'tˈɑkˌiz', 'taki': 'tˈɑkˌi', 'taquis': 'tˈɑkˌiz', 'taquito': 'tɑkˈitO', 'barcel': 'bɑɹsˈɛl', 'fuego': 'fwˈAɡO', 'tortilla': 'tɔɹtˈijə', 'ninety-nine': 'nˈInti nˈIn', 'q-u': 'kjˈu jˈu', "they're": 'ðˈɛɹ', "here's": 'hˈɪɹz', "weren't": 'wˈɜɹᵊnt',

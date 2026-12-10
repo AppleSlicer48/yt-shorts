@@ -10024,3 +10024,636 @@ class Q9(Sc):
 
 
 SCENES = [Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9]
+
+
+# ======================================================================================
+# Why Bathroom Stall Doors Don't Reach the Floor (2026-12-10) - generic public restroom, no logos
+# ======================================================================================
+INK = (40, 30, 35)
+ST_COL = (78, 158, 170)       # powder-coated partition
+ST_EDGE = (52, 112, 122)
+ST_HI = (128, 196, 204)
+CHROME = (205, 210, 218)
+CHROME_D = (120, 126, 138)
+BGIRL = dict(PRESETS['girl'], top=(240, 110, 150), bottom=(70, 100, 180), hair_color=(80, 45, 28))
+BFRIEND = dict(PRESETS['girl'], skin='brown', hair='curly', hair_color=(30, 20, 15), top=(250, 190, 60), bottom=(60, 70, 120))
+BJAN = dict(PRESETS['worker'], skin='medium', hat='cap', hat_color=(60, 90, 150), top=(90, 120, 160), bottom=(50, 60, 80))
+BBOY = dict(PRESETS['boy'], skin='tan', hat='cap', hat_color=(60, 170, 120), top=(240, 150, 50))
+BINSP = dict(PRESETS['scientist'], skin='tan', hair='side', hair_color=(60, 40, 30), coat=False, top=(70, 90, 140), tie=(220, 170, 50))
+BBUILD = dict(PRESETS['worker'], skin='light', hair_color=(150, 90, 40), top=(240, 150, 50), hat_color=(250, 200, 40))
+BWOMAN = dict(PRESETS['woman'], top=(60, 160, 130))
+
+HZ = 1880       # back-wall / floor line seen through the gaps
+FRONT = 2040    # where the stall fronts meet the floor
+
+
+def rest_wall(d, y1, base=(236, 232, 222), grout=(205, 198, 186), tw=108, th=108, accent_row=True):
+    d.rectangle([0, 0, PW, y1], fill=base)
+    for y in range(0, y1, th):
+        for x in range(0, PW, tw):
+            d.rectangle([x + 3, y + 3, x + tw - 3, y + th - 3], fill=lt(base, 0.25), outline=grout, width=3)
+    if accent_row:
+        ya = y1 - th * 3
+        for x in range(0, PW, tw):
+            d.rectangle([x + 3, ya + 3, x + tw - 3, ya + th - 3], fill=(120, 190, 200), outline=grout, width=3)
+
+
+def rest_floor(d, y0, y1, cx=CX, a=(225, 225, 230), b=(160, 165, 178)):
+    """Checkerboard floor in perspective from y0 (far) to y1 (near)."""
+    rows = 9
+    for r in range(rows):
+        q0, q1 = r / rows, (r + 1) / rows
+        ya = y0 + (y1 - y0) * q0 ** 1.6
+        yb = y0 + (y1 - y0) * q1 ** 1.6
+        for k in range(-14, 15):
+            def X(q, kk):
+                sc = 0.35 + 1.65 * q
+                return cx + kk * 150 * sc
+            pts = [(X(q0 ** 1.6, k), ya), (X(q0 ** 1.6, k + 1), ya), (X(q1 ** 1.6, k + 1), yb), (X(q1 ** 1.6, k), yb)]
+            d.polygon(pts, fill=a if (k + r) % 2 == 0 else b)
+
+
+def ceiling_glow(im, xs, y=0):
+    for x in xs:
+        g = Image.new('RGBA', (700, 500), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse([50, -200, 650, 300], fill=(255, 250, 225, 90))
+        g = g.filter(ImageFilter.GaussianBlur(60))
+        im.alpha_composite(g, (int(x - 350), y))
+        ImageDraw.Draw(im).rounded_rectangle([x - 180, y, x + 180, y + 26], 10, fill=(255, 252, 235), outline=(200, 200, 190), width=3)
+
+
+@cached
+def restroom_plate(variant=0):
+    """Front view of a row of stalls: tiled back wall, floor, light fixtures. Doors are drawn in dyn."""
+    im = Image.new('RGBA', (PW, PH), (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    wall = [(236, 232, 222), (226, 236, 240), (240, 230, 236)][variant % 3]
+    rest_wall(d, HZ, wall)
+    rest_floor(d, HZ, PH, a=(228, 228, 232), b=[(150, 160, 175), (140, 175, 180), (175, 150, 165)][variant % 3])
+    # baseboard
+    d.rectangle([0, HZ - 26, PW, HZ], fill=dk(wall, 0.7))
+    ceiling_glow(im, [300, 1000])
+    return finish_plate(im, 0.42, 31 + variant)
+
+
+def door_panel(w, h, col=ST_COL, latch='free', seed=0):
+    im, d = _ss(w, h)
+    s = SS
+    d.rounded_rectangle([0, 0, w * s - 1, h * s - 1], 14 * s, fill=dk(col, 0.72))
+    d.rounded_rectangle([5 * s, 5 * s, (w - 5) * s, (h - 5) * s], 12 * s, fill=col)
+    # soft vertical sheen
+    d.rectangle([w * 0.12 * s, 14 * s, w * 0.2 * s, (h - 14) * s], fill=lt(col, 0.18))
+    d.rectangle([w * 0.82 * s, 14 * s, w * 0.86 * s, (h - 14) * s], fill=dk(col, 0.9))
+    # coat hook bump + latch with indicator
+    lx, ly = (w - 90) * s, h * 0.47 * s
+    d.rounded_rectangle([lx - 46 * s, ly - 60 * s, lx + 46 * s, ly + 60 * s], 12 * s, fill=CHROME, outline=CHROME_D, width=3 * s)
+    ic = (220, 60, 60) if latch == 'busy' else (70, 180, 90)
+    d.rounded_rectangle([lx - 30 * s, ly - 40 * s, lx + 30 * s, ly - 8 * s], 6 * s, fill=ic)
+    d.ellipse([lx - 14 * s, ly + 10 * s, lx + 14 * s, ly + 38 * s], fill=CHROME_D)
+    # hinges
+    for hy in (0.12, 0.85):
+        d.rounded_rectangle([0, h * hy * s, 22 * s, (h * hy + 70) * s], 6 * s, fill=CHROME, outline=CHROME_D, width=2 * s)
+    return _down(im)
+
+
+def pilaster(img, x, w, top, bot, col=ST_COL):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x - w / 2, top, x + w / 2, bot - 70], fill=dk(col, 0.86), outline=dk(col, 0.6), width=4)
+    d.rectangle([x - w / 2 + 6, top, x - w / 2 + 16, bot - 70], fill=lt(col, 0.2))
+    # chrome shoe at the floor
+    d.rounded_rectangle([x - w / 2 - 6, bot - 80, x + w / 2 + 6, bot], 6, fill=CHROME, outline=CHROME_D, width=3)
+    d.line([(x - w / 2, bot - 40), (x + w / 2, bot - 40)], fill=lt(CHROME, 0.5), width=4)
+
+
+def door_shadow(img, x0, x1, ybot, a=0.32):
+    sh = Image.new('RGBA', (int(x1 - x0 + 160), 160), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([80, 50, sh.width - 80, 110], fill=(0, 0, 0, int(255 * a)))
+    sh = sh.filter(ImageFilter.GaussianBlur(22))
+    paste_at(img, sh, int(x0 - 80), int(ybot - 20))
+
+
+def gap_shade(img, xa, xb, y0, y1, a=150):
+    h = int(y1 - y0)
+    if h <= 0:
+        return
+    g = np.zeros((h, int(xb - xa), 4), np.uint8)
+    g[..., 3] = (a * (1 - 0.55 * np.linspace(0, 1, h)) ** 1.0).astype(np.uint8)[:, None]
+    img.alpha_composite(Image.fromarray(g, 'RGBA'), (int(xa), int(y0)))
+
+
+def stall_row(img, x0, pitch, n, top, dbot, floor, latch=None, swing=None, col=ST_COL, pw=70, before=None):
+    """Front view of n stalls starting at x0 (left pilaster centre). Door bottom at dbot, pilasters reach floor."""
+    latch = latch or {}
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        gap_shade(img, max(0, x0 + k * pitch), min(PW, x0 + (k + 1) * pitch), dbot - 40, floor - 60)
+    if before:
+        before(img)
+    # top rail
+    d.rectangle([x0 - pw, top - 36, x0 + pitch * n + pw, top - 12], fill=CHROME, outline=CHROME_D, width=3)
+    for k in range(n):
+        xa = x0 + k * pitch + pw / 2
+        xb = x0 + (k + 1) * pitch - pw / 2
+        door_shadow(img, xa, xb, floor - 30)
+        dp = door_panel(int(xb - xa - 8), int(dbot - top), col, latch.get(k, 'free'))
+        sw = (swing or {}).get(k, 0.0)
+        if sw:
+            dp = dp.resize((max(4, int(dp.width * (1 - 0.75 * sw))), dp.height), Image.BILINEAR)
+        paste_at(img, dp, int(xa + 4), int(top))
+    for k in range(n + 1):
+        pilaster(img, x0 + k * pitch, pw, top - 12, floor, col)
+
+
+def sneakers(img, cx, y, col=(240, 90, 120), s=1.0, tap=0.0):
+    d = ImageDraw.Draw(img)
+    for k, dx in enumerate((-70 * s, 70 * s)):
+        lift = tap if k == 1 else 0
+        x = cx + dx
+        d.ellipse([x - 70 * s, y - 20 * s - lift, x + 70 * s, y + 18 * s - lift], fill=(250, 250, 250))
+        d.rounded_rectangle([x - 62 * s, y - 70 * s - lift, x + 52 * s, y - 6 * s - lift], 30 * s, fill=col)
+        d.rectangle([x - 40 * s, y - 92 * s - lift, x + 10 * s, y - 60 * s - lift], fill=(70, 90, 150))
+        d.line([(x - 30 * s, y - 50 * s - lift), (x + 20 * s, y - 50 * s - lift)], fill=(255, 255, 255), width=int(6 * s))
+
+
+def toilet_base(img, cx, floor):
+    d = ImageDraw.Draw(img)
+    d.polygon([(cx - 70, floor - 150), (cx + 70, floor - 150), (cx + 45, floor), (cx - 45, floor)], fill=(225, 226, 232), outline=(150, 155, 165))
+    d.ellipse([cx - 60, floor - 14, cx + 60, floor + 10], fill=(200, 202, 210))
+
+
+def hero_stall(img, t, latch='free', feet=False, tap=0.0, before=None):
+    """One huge stall door centred, neighbours cut off at the edges. Returns gap centre."""
+    top, dbot = 600, 1700
+    floor_y = 2080
+    pitch = 860
+    x0 = CX - pitch / 2
+    def inside(im):
+        toilet_base(im, CX + 40, 1880)
+        if feet:
+            sneakers(im, CX - 20, 1960, tap=tap)
+        if before:
+            before(im)
+    stall_row(img, x0 - pitch, pitch, 3, top, dbot, floor_y, latch={1: latch}, pw=90, before=inside)
+    return CX, (dbot + floor_y) / 2
+
+
+def mop(img, hand, ang, L=620, t=0.0):
+    hx, hy = hand
+    a = math.radians(ang)
+    ex, ey = hx + math.sin(a) * L, hy + math.cos(a) * L
+    d = ImageDraw.Draw(img)
+    d.line([(hx - math.sin(a) * 120, hy - math.cos(a) * 120), (ex, ey)], fill=(200, 150, 80), width=18)
+    for k in range(-6, 7):
+        wig = 8 * math.sin(t * 14 + k)
+        d.line([(ex, ey), (ex + k * 16 + wig, ey + 70)], fill=(235, 235, 225), width=14)
+    return ex, ey + 60
+
+
+def bucket(img, cx, floor):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, cx, floor, 220, 0.3)
+    d.polygon([(cx - 110, floor - 210), (cx + 110, floor - 210), (cx + 90, floor), (cx - 90, floor)], fill=(250, 200, 40), outline=(180, 140, 20))
+    d.ellipse([cx - 110, floor - 230, cx + 110, floor - 190], fill=(130, 190, 230), outline=(180, 140, 20), width=5)
+    d.arc([cx - 90, floor - 320, cx + 90, floor - 150], 200, 340, fill=(90, 90, 100), width=8)
+    for k in range(4):
+        d.ellipse([cx - 150 + k * 18, floor + 10, cx - 120 + k * 18, floor + 30], fill=(40, 40, 40, 255))
+
+
+def wet_sign(img, cx, floor, t=0.0):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, cx, floor, 200, 0.25)
+    d.polygon([(cx - 110, floor), (cx - 30, floor - 330), (cx + 30, floor - 330), (cx + 110, floor)], fill=(255, 210, 40), outline=(160, 120, 10))
+    d.polygon([(cx - 40, floor - 210), (cx, floor - 280), (cx + 40, floor - 210)], fill=(30, 30, 30))
+    d.text((cx - 6, floor - 262), '!', font=font(56), fill=(255, 210, 40))
+
+
+def water_spray(img, x0, y0, x1, y1, t, t0, dur=99):
+    if t < t0 or t > t0 + dur:
+        return
+    d = ImageDraw.Draw(img)
+    pud = Image.new('RGBA', (800, 140), (0, 0, 0, 0))
+    ImageDraw.Draw(pud).ellipse([20, 20, 780, 120], fill=(185, 225, 250, int(150 * clamp01((t - t0) / 0.6))))
+    img.alpha_composite(pud.filter(ImageFilter.GaussianBlur(6)), (int(x1 - 400), int(y1 - 50)))
+    for k in range(40):
+        ph = ((k * 0.37 + (t - t0) * 2.2) % 1)
+        q = ph
+        x = x0 + (x1 - x0) * q + 30 * math.sin(k * 3.1)
+        y = y0 + (y1 - y0) * q - 180 * math.sin(math.pi * q) + 20 * math.cos(k * 2.3)
+        r = 14 + 8 * ((k * 5) % 3)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(170, 215, 245))
+    for k in range(5):
+        u = ((t - t0) * 0.8 + k * 0.2) % 1
+        x = x1 - 300 + 600 * k / 4
+        d.ellipse([x - 120 * u, y1 + 20 - 20 * u, x + 120 * u, y1 + 20 + 20 * u], outline=(190, 225, 250), width=5)
+
+
+def air_wisp(img, pts, t, col=(120, 200, 255), w=16, speed=1.0, n=3, alpha=255):
+    """Animated dashes running along a polyline."""
+    d = ImageDraw.Draw(img)
+    seg = []
+    for i in range(len(pts) - 1):
+        seg.append((pts[i], pts[i + 1], math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])))
+    L = sum(s[2] for s in seg)
+    def at(q):
+        dist = q * L
+        for a, b, l in seg:
+            if dist <= l:
+                u = dist / max(1, l)
+                return a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u
+            dist -= l
+        return pts[-1]
+    for k in range(n):
+        q0 = ((t * 0.45 * speed) + k / n) % 1
+        ps = [at(min(1, q0 + j * 0.012)) for j in range(14)]
+        d.line(ps, fill=col + (alpha,) if len(col) == 3 else col, width=w, joint='curve')
+        if q0 + 0.17 < 1:
+            x, y = ps[-1]
+            x2, y2 = ps[-3]
+            ang = math.atan2(y - y2, x - x2)
+            d.polygon([(x + 22 * math.cos(ang), y + 22 * math.sin(ang)), (x - 18 * math.cos(ang - 1.2), y - 18 * math.sin(ang - 1.2)),
+                       (x - 18 * math.cos(ang + 1.2), y - 18 * math.sin(ang + 1.2))], fill=col)
+
+
+def stink(img, cx, cy, t, s=1.0, col=(150, 200, 90), a=1.0):
+    if a <= 0:
+        return
+    d = ImageDraw.Draw(img)
+    for k in range(3):
+        pts = []
+        for j in range(12):
+            q = j / 11
+            pts.append((cx + (k - 1) * 70 * s + 22 * s * math.sin(q * 8 + t * 5 + k), cy - q * 220 * s))
+        d.line(pts, fill=col + (int(255 * a),), width=int(14 * s), joint='curve')
+
+
+def side_stall(img, x0, x1, top, floor, gap, col=ST_COL, door_open=0.0):
+    """Side cutaway of one stall: back wall, toilet, front partition with gap underneath (gap px)."""
+    d = ImageDraw.Draw(img)
+    # stall interior box (cutaway)
+    d.rectangle([x0, top, x1, floor - gap], fill=dk(col, 0.95), outline=dk(col, 0.6), width=6)
+    d.rectangle([x0 + 18, top + 18, x1 - 18, floor - gap - 18], fill=lt(col, 0.55))
+    # toilet (simple generic shape) at the back
+    tx = x0 + 120
+    d.rounded_rectangle([x0 + 30, floor - 430, x0 + 110, floor - 230], 14, fill=(250, 250, 252), outline=(170, 175, 185), width=4)
+    d.rounded_rectangle([tx - 20, floor - 250, tx + 170, floor - 190], 26, fill=(250, 250, 252), outline=(170, 175, 185), width=4)
+    d.polygon([(tx + 10, floor - 190), (tx + 120, floor - 190), (tx + 80, floor), (tx + 30, floor)], fill=(240, 240, 244), outline=(170, 175, 185))
+    # legs/shoes of partition
+    for x in (x0, x1):
+        d.rounded_rectangle([x - 16, floor - gap - 4, x + 16, floor], 6, fill=CHROME, outline=CHROME_D, width=3)
+
+
+# ---------------------------------------------------------------- scenes
+# 0  Why do bathroom stall doors stop so far above the floor?
+class R0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'stall') - 0.05, 'pop', 0.35), (ww(self, 'stop') - 0.05, 'ding', 0.4),
+                (ww(self, 'floor?') - 0.03, 'bloop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 560, 1300), (ww(self, 'above') - 0.1, 1.18, 1.26, 600, 1600)]
+    def plate(self):
+        return restroom_plate(0)
+    def dyn(self, img, t):
+        sp = ww(self, 'stop') - 0.05
+        gx, gy = hero_stall(img, t)
+        ering(img, gx - 40, gy, 380, 150, t, -0.4, col=(240, 40, 50), width=16)
+        if t >= sp:
+            arrow(img, gx - 360, gy - 360, gx - 150, gy - 120, t, sp, col=(255, 214, 60), w=26)
+        P(img, BGIRL, 1080, 2330, t, 'think' if t < sp else 'shocked', talk=talk_frame(t) if t > 0.05 else False,
+          arm_l=125 + 8 * math.sin(t * 7), arm_r=20 if t < sp else 160, scale=0.92, look_dir=-1)
+
+
+def warehouse_doors_plate():
+    im = warehouse_plate()
+    return im
+
+
+@cached
+def partition_shop_plate():
+    """Partition factory floor: corrugated wall, high windows, racks of coloured panels, concrete floor."""
+    im = Image.new('RGBA', (PW, PH), (175, 182, 190))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 36):
+        d.rectangle([x, 0, x + 18, 1500], fill=(160, 168, 178))
+    for k in range(3):
+        x = 80 + k * 420
+        d.rectangle([x, 120, x + 330, 380], fill=(170, 215, 240), outline=(90, 96, 108), width=12)
+        d.line([(x + 165, 120), (x + 165, 380)], fill=(90, 96, 108), width=8)
+    ceiling_glow(im, [300, 1000], 0)
+    # racks with panels standing on edge
+    cols = [ST_COL, (230, 150, 170), (120, 140, 200), (240, 200, 90), (150, 190, 120)]
+    for r, (x0, x1) in enumerate(((40, 600), (700, 1260))):
+        d.rectangle([x0, 560, x1, 1460], fill=(120, 126, 138))
+        for k in range(14):
+            x = x0 + 20 + k * 38
+            if x + 30 > x1:
+                break
+            c = cols[(k + r * 2) % 5]
+            d.rectangle([x, 620 + (k % 3) * 10, x + 30, 1440], fill=c, outline=dk(c, 0.6), width=3)
+        d.rectangle([x0 - 10, 540, x1 + 10, 575], fill=(240, 140, 40))
+        d.rectangle([x0 - 10, 1440, x1 + 10, 1475], fill=(240, 140, 40))
+    d.rectangle([0, 1500, PW, PH], fill=(150, 152, 156))
+    for y in (1700, 2000):
+        d.line([(0, y), (PW, y)], fill=(130, 132, 136), width=4)
+    d.line([(0, 1560), (PW, 1560)], fill=(250, 210, 50), width=14)
+    return finish_plate(im, 0.4, 83)
+
+
+# 1  It's not because they ran out of door.
+class R1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'ran') - 0.05, 'rattle', 0.35), (ww(self, 'door.') - 0.02, 'buzzer', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.07, CX, 1350)]
+    def plate(self):
+        return partition_shop_plate()
+    def dyn(self, img, t):
+        rn = ww(self, 'ran') - 0.05
+        dr = ww(self, 'door.') - 0.05
+        # stack of spare stall doors leaning on the wall
+        for k in range(6):
+            dp = door_panel(330, 900, [ST_COL, (230, 150, 170), (120, 140, 200)][k % 3])
+            dp = dp.rotate(4 - k * 1.2, resample=Image.BICUBIC, expand=True)
+            paste_at(img, dp, 90 + k * 34, 1200 - k * 8)
+        floor_shadow(img, 300, 2140, 420, 0.35)
+        sq = ease_out(clamp01((t - rn) / 0.4)) if t >= rn else 0
+        a = P(img, BBUILD, 930, 2330, t, 'smile' if t < rn else ('happy' if t < dr else 'wink'), talk=talk_frame(t),
+              arm_l=95 + 70 * sq + 6 * math.sin(t * 8), arm_r=95 + 70 * sq - 6 * math.sin(t * 8), scale=0.9, look_dir=-1)
+        if t >= dr:
+            red_x(img, 330, 1650, t, dr, 230)
+
+
+# 2  First, cleaning. A janitor can mop or hose the whole floor at once.
+class R2(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'cleaning.') - 0.05, 'ding', 0.35), (ww(self, 'mop') - 0.05, 'swipe', 0.45),
+                (ww(self, 'hose') - 0.05, 'sizzle', 0.4), (ww(self, 'once.') - 0.03, 'chime', 0.35)]
+    def shots(self):
+        hs = ww(self, 'hose') - 0.12
+        return [(0.0, 1.0, 1.05, CX, 1350), (hs, 1.12, 1.18, 600, 1600)]
+    def plate(self):
+        return restroom_plate(1)
+    def dyn(self, img, t):
+        mp = ww(self, 'mop') - 0.05
+        hs = ww(self, 'hose') - 0.05
+        stall_row(img, -40, 520, 3, 640, 1650, 2010, pw=70)
+        wet_sign(img, 160, 2250)
+        if t < hs:
+            u = (t - mp) if t >= mp else 0
+            sw = 22 * math.sin(u * 5.5)
+            a = P(img, BJAN, 820 + 120 * math.sin(u * 2.0), 2330, t, 'happy', talk=talk_frame(t), arm_l=150 + sw * 0.4, arm_r=120 + sw * 0.4,
+                  scale=0.88, look_dir=-1)
+            hx = (a['hand_l'][0] + a['hand_r'][0]) / 2
+            hy = (a['hand_l'][1] + a['hand_r'][1]) / 2
+            # mop head reaches far under the doors
+            ex, ey = mop(img, (hx, hy), -58 + sw, 640, t)
+            bucket(img, 1150, 2260)
+        else:
+            a = P(img, BJAN, 1000, 2330, t, 'proud', talk=talk_frame(t), arm_l=120, arm_r=20, scale=0.88, look_dir=-1)
+            d = ImageDraw.Draw(img)
+            hx, hy = a['hand_l']
+            d.line([(hx, hy), (hx + 120, hy + 400), (1296, 2200)], fill=(60, 140, 80), width=22, joint='curve')
+            d.rounded_rectangle([hx - 50, hy - 25, hx + 20, hy + 25], 10, fill=(200, 60, 60))
+            water_spray(img, hx - 50, hy, 560, 1990, t, hs)
+        # shine on the floor under the doors after cleaning
+        if t >= ww(self, 'whole') - 0.05:
+            for k, x in enumerate((180, 520, 860)):
+                sparkle(img, x, 1930, 34, t + k * 0.3)
+
+
+# 3  Second, air. Fresh air flows in under the door, so smells don't get trapped.
+class R3(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'air.') - 0.05, 'wind', 0.45), (ww(self, 'flows') - 0.05, 'wind', 0.35),
+                (ww(self, 'smells') - 0.05, 'bloop', 0.35), (ww(self, 'trapped.') - 0.03, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1300)]
+    def plate(self):
+        return restroom_plate(2)
+    def dyn(self, img, t):
+        ar = ww(self, 'air.') - 0.05
+        fl = ww(self, 'flows') - 0.05
+        sm = ww(self, 'smells') - 0.05
+        gx, gy = hero_stall(img, t)
+        a_st = 1.0 - clamp01((t - sm - 0.3) / 0.9) if t >= sm else 1.0
+        stink(img, 560, 560, t, 1.1, a=a_st)
+        # fresh air: in along the floor, under the door, up and out over the top
+        if t >= ar:
+            sp = 1.3 if t >= fl else 0.7
+            for k in range(3):
+                air_wisp(img, [(-40, 2230 - k * 50), (250, 2000 - k * 35), (520, 1860 - k * 25)], t + k * 0.33, speed=sp, w=24)
+            if t >= fl:
+                for k in range(2):
+                    air_wisp(img, [(420 + k * 200, 640), (440 + k * 200, 420), (520 + k * 200, 200)], t + k * 0.5, col=(150, 215, 255), speed=1.0, n=2, w=20)
+        if t >= sm + 0.7:
+            check(img, 900, 900, t, sm + 0.7, 80)
+        P(img, BBOY, 1090, 2330, t, 'nervous' if t < ar else ('smile' if t < sm else 'happy'), talk=talk_frame(t),
+          arm_l=150 + 10 * math.sin(t * 6), arm_r=20, scale=0.85, look_dir=-1)
+
+
+# 4  Plus, you can spot feet and know a stall is taken, no knocking.
+class R4(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'feet') - 0.05, 'pop', 0.45), (ww(self, 'taken,') - 0.05, 'buzzer', 0.25),
+                (ww(self, 'knocking.') - 0.05, 'tick', 0.5)]
+    def shots(self):
+        ft = ww(self, 'feet') - 0.12
+        return [(0.0, 1.0, 1.04, CX, 1350), (ft, 1.15, 1.2, 520, 1600)]
+    def plate(self):
+        return restroom_plate(0)
+    def dyn(self, img, t):
+        ft = ww(self, 'feet') - 0.05
+        tk = ww(self, 'taken,') - 0.05
+        stall_row(img, -60, 560, 3, 640, 1650, 2010, latch={0: 'busy'}, pw=70,
+                  before=lambda im: sneakers(im, 230, 1915, col=(90, 170, 240), s=0.85, tap=12 * max(0, math.sin(t * 9))))
+        if t >= ft:
+            ering(img, 230, 1880, 210, 110, t, ft, col=(255, 200, 40))
+        walk = ease_in_out(clamp01(t / 0.9))
+        P(img, BFRIEND, 1300 - 260 * walk, 2330, t, 'smile' if t < tk else 'proud', talk=talk_frame(t),
+          arm_l=20 if t < tk else 120, arm_r=20, scale=0.88, look_dir=-1)
+        if t >= tk:
+            check_mark(img, 790, 1250, t, tk + 0.25, 90)
+
+
+# 5  Here's the twist. If someone inside ever needs help, people outside can notice fast.
+class R5(Sc):
+    def events(self):
+        return [(0.03, 'riser', 0.3), (ww(self, 'twist.') - 0.05, 'bigpop', 0.4), (ww(self, 'help,') - 0.05, 'rattle', 0.35),
+                (ww(self, 'notice') - 0.05, 'ding', 0.4), (ww(self, 'fast.') - 0.05, 'swipe', 0.4)]
+    def shots(self):
+        hp = ww(self, 'help,') - 0.12
+        return [(0.0, 1.06, 1.1, CX, 1350), (hp, 1.0, 1.06, CX, 1350)]
+    def plate(self):
+        return restroom_plate(1)
+    def dyn(self, img, t):
+        tw = ww(self, 'twist.') - 0.05
+        hp = ww(self, 'help,') - 0.05
+        nt = ww(self, 'notice') - 0.05
+        fs = ww(self, 'fast.') - 0.05
+        gx, gy = hero_stall(img, t, latch='busy')
+        d = ImageDraw.Draw(img)
+        if t >= hp:
+            # a waving hand under the gap
+            u = ease_out(clamp01((t - hp) / 0.3))
+            wav = 14 * math.sin(t * 12)
+            hx, hy = gx - 160 + wav, 2010 - 90 * u
+            d.rounded_rectangle([hx - 60, hy - 30, hx + 60, hy + 90], 34, fill=(226, 170, 125), outline=INK, width=5)
+            for k in range(4):
+                d.rounded_rectangle([hx - 58 + k * 31, hy - 95, hx - 34 + k * 31, hy - 10], 12, fill=(226, 170, 125), outline=INK, width=4)
+            d.rounded_rectangle([hx + 50, hy - 10, hx + 95, hy + 20], 12, fill=(226, 170, 125), outline=INK, width=4)
+            if t >= hp + 0.15:
+                ering(img, hx, hy, 190, 150, t, hp + 0.15, col=(255, 200, 40))
+        run = ease_in_out(clamp01((t - nt) / 0.6)) if t >= nt else 0
+        P(img, BWOMAN, 1150 - 250 * run, 2330, t, 'think' if t < hp else ('shocked' if t < fs else 'proud'),
+          talk=talk_frame(t), arm_l=150 if t >= nt else 20, arm_r=20 if t < hp else 140, scale=0.9, look_dir=-1)
+
+
+# 6  And short doors are cheaper. One standard size fits almost anywhere.
+def coin_stack(img, cx, base, n, t, t0):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        tk = t0 + k * 0.05
+        if t < tk:
+            break
+        y = base - k * 30
+        d.ellipse([cx - 70, y - 20, cx + 70, y + 20], fill=(250, 200, 60), outline=(170, 120, 20), width=4)
+
+
+class R6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'cheaper.') - 0.05, 'cash', 0.45), (ww(self, 'standard') - 0.05, 'pop', 0.4),
+                (ww(self, 'fits') - 0.05, 'tick', 0.45), (ww(self, 'anywhere.') - 0.05, 'chime', 0.4)]
+    def shots(self):
+        st = ww(self, 'standard') - 0.12
+        return [(0.0, 1.0, 1.05, CX, 1300), (st, 1.0, 1.05, CX, 1300)]
+    def plate(self):
+        return partition_shop_plate()
+    def dyn(self, img, t):
+        ch = ww(self, 'cheaper.') - 0.05
+        st = ww(self, 'standard') - 0.05
+        ft = ww(self, 'fits') - 0.05
+        d = ImageDraw.Draw(img)
+        if t < st:
+            # tall custom full-height door vs short standard door, with coin stacks
+            floor_shadow(img, 330, 2150, 400, 0.3)
+            paste_at(img, door_panel(360, 1350, (200, 120, 150)), 150, 790)
+            floor_shadow(img, 830, 2150, 400, 0.3)
+            paste_at(img, door_panel(360, 1000, ST_COL), 650, 840)
+            if t >= ch:
+                coin_stack(img, 330, 760, 12, t, ch)
+                coin_stack(img, 830, 810, 3, t, ch)
+                check_mark(img, 1060, 700, t, ch + 0.5, 80)
+        else:
+            # the same panel drops into three different bathrooms
+            for k, (x, c) in enumerate(((220, (240, 230, 236)), (650, (226, 236, 240)), (1080, (236, 232, 222)))):
+                d.rounded_rectangle([x - 190, 820, x + 190, 1400], 20, fill=c, outline=(120, 110, 100), width=8)
+                rest_floor(d, 1320, 1400, x, (228, 228, 232), (150, 160, 175)) if False else None
+                d.rectangle([x - 182, 1320, x + 182, 1392], fill=(170, 175, 188))
+                u = ease_out(clamp01((t - st - k * 0.25) / 0.35))
+                dp = door_panel(220, 380, ST_COL)
+                paste_at(img, dp, int(x - 110), int(560 + 300 * u))
+                if t >= ft + k * 0.2:
+                    check_mark(img, x + 140, 800, t, ft + k * 0.2, 54)
+            P(img, BINSP, 650, 2330, t, 'proud', talk=talk_frame(t), arm_l=130 + 8 * math.sin(t * 6), arm_r=130 - 8 * math.sin(t * 6),
+              scale=0.8)
+        if t < st:
+            P(img, BBUILD, 1130, 2330, t, 'smile' if t < ch else 'happy', talk=talk_frame(t), arm_l=110 + 8 * math.sin(t * 6), arm_r=20,
+              scale=0.8, look_dir=-1)
+
+
+# 7  The biggest surprise? In wheelchair stalls, U.S. rules usually require a gap of at least nine inches under the walls, so feet and footrests fit.
+def wheelchair(img, cx, floor, t, s=1.0, roll=0.0):
+    d = ImageDraw.Draw(img)
+    R = 190 * s
+    wx_, wy = cx - 40 * s, floor - R
+    floor_shadow(img, cx + 60 * s, floor + 10, 360 * s, 0.3)
+    # frame + seat + back
+    d.line([(wx_ - 60 * s, wy - 260 * s), (wx_ - 40 * s, wy - 20 * s)], fill=(60, 64, 74), width=int(18 * s))
+    d.rounded_rectangle([wx_ - 70 * s, wy - 120 * s, wx_ + 170 * s, wy - 80 * s], 12, fill=(40, 90, 160))
+    d.rounded_rectangle([wx_ - 80 * s, wy - 300 * s, wx_ - 40 * s, wy - 110 * s], 12, fill=(40, 90, 160))
+    # leg rest + footrest reaching forward
+    fx, fy = wx_ + 290 * s, floor - 40 * s
+    d.line([(wx_ + 160 * s, wy - 100 * s), (fx - 20 * s, fy)], fill=(60, 64, 74), width=int(16 * s))
+    d.rounded_rectangle([fx - 50 * s, fy - 12 * s, fx + 60 * s, fy + 12 * s], 6, fill=(30, 32, 38))
+    # caster
+    d.line([(wx_ + 170 * s, wy - 80 * s), (wx_ + 190 * s, floor - 40 * s)], fill=(60, 64, 74), width=int(12 * s))
+    d.ellipse([wx_ + 160 * s, floor - 60 * s, wx_ + 220 * s, floor], fill=(40, 40, 46))
+    # big wheel with spokes
+    d.ellipse([wx_ - R, wy - R, wx_ + R, wy + R], outline=(40, 40, 46), width=int(26 * s))
+    d.ellipse([wx_ - R + 26 * s, wy - R + 26 * s, wx_ + R - 26 * s, wy + R - 26 * s], outline=(190, 195, 205), width=int(8 * s))
+    for k in range(8):
+        a = roll + k * math.pi / 8
+        d.line([(wx_ - math.cos(a) * (R - 30 * s), wy - math.sin(a) * (R - 30 * s)),
+                (wx_ + math.cos(a) * (R - 30 * s), wy + math.sin(a) * (R - 30 * s))], fill=(170, 175, 185), width=int(5 * s))
+    d.ellipse([wx_ - 20 * s, wy - 20 * s, wx_ + 20 * s, wy + 20 * s], fill=(120, 125, 135))
+    return fx + 60 * s, fy
+
+
+class R7(Sc):
+    def events(self):
+        return [(0.03, 'riser', 0.35), (ww(self, 'surprise?') - 0.05, 'bigpop', 0.45), (ww(self, 'wheelchair') - 0.05, 'swipe', 0.4),
+                (ww(self, 'require') - 0.05, 'tape', 0.35), (ww(self, '9') - 0.05, 'ding', 0.5),
+                (ww(self, 'footrests') - 0.05, 'tick', 0.5), (ww(self, 'fit.') - 0.03, 'chime', 0.4)]
+    def shots(self):
+        wc = ww(self, 'wheelchair') - 0.12
+        nn = ww(self, '9') - 0.12
+        return [(0.0, 1.08, 1.12, CX, 1300), (wc, 1.0, 1.04, CX, 1300), (nn, 1.14, 1.2, 760, 1650)]
+    def plate(self):
+        return restroom_plate(2)
+    def dyn(self, img, t):
+        wc = ww(self, 'wheelchair') - 0.05
+        rq = ww(self, 'require') - 0.05
+        nn = ww(self, '9') - 0.05
+        fr = ww(self, 'footrests') - 0.05
+        d = ImageDraw.Draw(img)
+        floor = 2080
+        gap_top = 1780
+        # side partition of the big accessible stall (seen edge-on) with the toe-clearance gap
+        px0, px1 = 860, 1296
+        d.rectangle([px0, 560, px1, gap_top], fill=ST_COL, outline=ST_EDGE, width=6)
+        d.rectangle([px0 + 14, 580, px0 + 30, gap_top - 20], fill=ST_HI)
+        d.rounded_rectangle([px0 - 8, gap_top - 10, px0 + 30, floor], 6, fill=CHROME, outline=CHROME_D, width=3)
+        # accessibility symbol plaque replaced by a simple blue sign with a wheel (generic)
+        d.rounded_rectangle([1020, 760, 1200, 940], 16, fill=(40, 90, 170))
+        d.ellipse([1060, 820, 1160, 920], outline=(255, 255, 255), width=12)
+        d.ellipse([1090, 775, 1120, 805], fill=(255, 255, 255))
+        roll_in = ease_out(clamp01((t - wc) / 1.6)) if t >= wc else 0.0
+        cx = -420 + 1060 * roll_in
+        fx, fy = wheelchair(img, cx, floor, t, 1.0, roll=-roll_in * 6)
+        if t < wc:
+            P(img, BGIRL, 560, 2330, t, 'shocked', talk=talk_frame(t), arm_l=150, arm_r=150, scale=0.85)
+        else:
+            P(img, BINSP, 170, 2330, t, 'smile' if t < nn else 'proud', talk=talk_frame(t),
+              arm_l=20, arm_r=120 + 8 * math.sin(t * 6), scale=0.85, look_dir=1)
+        if t >= rq:
+            # measuring bracket for the gap
+            u = ease_out(clamp01((t - rq) / 0.5))
+            yb = floor - (floor - gap_top) * u
+            d.line([(1150, floor), (1150, yb)], fill=(255, 214, 60), width=14)
+            d.line([(1110, floor), (1190, floor)], fill=(255, 214, 60), width=12)
+            if u >= 1:
+                d.line([(1110, gap_top), (1190, gap_top)], fill=(255, 214, 60), width=12)
+        if t >= nn:
+            chip_at(img, 'AT LEAST 9 INCHES', 880, 1250, t, nn, dot=(255, 200, 40))
+        if t >= fr:
+            ering(img, fx - 40, fy - 10, 130, 80, t, fr, col=(60, 190, 90))
+
+
+# 8  That's why bathroom stall doors stop so far above the floor.
+class R8(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'bathroom') - 0.05, 'pop', 0.35), (ww(self, 'floor.') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.18, 1.0, 600, 1500)]
+    def plate(self):
+        return restroom_plate(0)
+    def dyn(self, img, t):
+        ab = ww(self, 'above') - 0.05
+        gx, gy = hero_stall(img, t)
+        if t >= ab:
+            ering(img, gx - 40, gy, 380, 150, t, ab, col=(240, 40, 50), width=16)
+        P(img, BGIRL, 1080, 2330, t, 'happy' if t < ab else 'think', talk=talk_frame(t), arm_l=125 + 8 * math.sin(t * 7),
+          arm_r=20, scale=0.92, look_dir=-1)
+
+
+SCENES = [R0, R1, R2, R3, R4, R5, R6, R7, R8]
