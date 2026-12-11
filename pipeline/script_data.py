@@ -1,29 +1,31 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why do bathroom stall doors have a gap at the bottom? (2026-12-10)
-# Sources: Mental Floss (Jake Rossen, 2021): emergencies (others notice someone having a problem, responders pull them out
-#            without breaking the door), cost (one-size doors, no custom measuring), easier floor cleaning, ventilation/odors, loitering.
-#          One Point Partitions (manufacturer blog, 2018): hose down/powerwash, emergency crawl-through, cheaper (not custom made),
-#            air circulation "one of the top reasons", see if a stall is vacant, ADA 9" minimum toe space.
-#          ScienceInsights (2026): mops/hoses, airflow, emergency access, cheaper than custom floor-to-ceiling, ADA toe clearance
-#            9 in min. 2010 ADA Standards 604.8.1.4: toe clearance at front + one side partition 9 in min above floor (wheelchair stalls).
-#          Upworthy (2024): emergencies, cleaning, cheaper; vacant-stall check (via One Point Partitions).
-# Left out: graffiti/loitering/deterrence, toilet paper sharing, jammed-lock escape, Frank Lloyd Wright origin (single-source).
-TITLE = "Why Bathroom Stall Doors Don't Reach the Floor 🚪"
-HOOK_TEXT = "WHY IS THIS\nGAP HERE?"
+# Topic: Why do nuts and bolts have six sides? (2026-12-11)
+# Sources: Monroe Engineering blog "The Reason Bolts and Nuts Are Hexagonal": turn a hex just one-sixth of the way to reach the
+#            next flat; square needs 90 degrees; hexagon is a universal standard.
+#          Wikipedia "Nut (hardware)": square nuts/bolt heads were the first shape, much easier to make by hand; one sixth of a
+#            rotation to the next side; six sides good in tight spots; fewer sides need more room to move the spanner; more
+#            (smaller) corners vulnerable to being rounded off / don't give the grip.
+#          Polytechforum metalworking thread: square needs 90 degrees before repositioning, hex 60; octagon rounds off / strips.
+#          Straight Dope thread (via eHow): early bolts square because hand made and squares easier; extra angles crucial in tight spaces.
+#          Hagerty: cramped engine compartments limit wrench swing.
+#          Fire hydrants: EngineerFix (five-sided nut chosen to prevent unauthorized access; standard wrenches made for hex/square),
+#            AboutMechanics (hydrants often have pentagon bolt, hard/impossible with traditional tools), Mueller tamper-proof nut page.
+TITLE = "Why Nuts and Bolts Have Six Sides 🔩"
+HOOK_TEXT = "WHY SIX\nSIDES?"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why do bathroom stall doors stop so far above the floor?"),
-    ws("It's not because they ran out of door."),
-    ws("First, cleaning. A janitor can mop or hose the whole floor at once."),
-    ws("Second, air. Fresh air flows in under the door, so smells don't get trapped."),
-    ws("Plus, you can spot feet and know a stall is taken, no knocking."),
-    ws("Here's the twist. If someone inside ever needs help, people outside can notice fast."),
-    ws("And short doors are cheaper. One standard size fits almost anywhere."),
-    [W("The"), W("biggest"), W("surprise?"), W("In"), W("wheelchair"), W("stalls,"), W("U.S.", "U-S"), W("rules"), W("usually"), W("require"), W("a"), W("gap"), W("of"), W("at"), W("least"), W("9", "nine"), W("inches"), W("under"), W("the"), W("walls,"), W("so"), W("feet"), W("and"), W("footrests"), W("fit.")],
-    ws("That's why bathroom stall doors stop so far above the floor."),
+    ws("Why do almost all nuts and bolts have exactly six sides?"),
+    ws("It's not just because hexagons look cool."),
+    ws("Picture a wrench in a tight spot, with barely any room to swing."),
+    ws("With six sides, you only turn one sixth of a circle, then grab the next flat."),
+    ws("Early bolts were often square, because squares were easier to make by hand."),
+    ws("But a square needs a whole quarter turn before you can grab it again."),
+    ws("So why not eight sides? The corners get too flat, and the wrench slips."),
+    ws("The biggest surprise? Many fire hydrants use a five sided nut on purpose, so regular wrenches won't fit."),
+    ws("That's why almost all nuts and bolts have exactly six sides."),
 ]

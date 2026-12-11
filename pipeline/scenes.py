@@ -10657,3 +10657,980 @@ class R8(Sc):
 
 
 SCENES = [R0, R1, R2, R3, R4, R5, R6, R7, R8]
+
+
+# ======================================================================================
+# Why Nuts and Bolts Have Six Sides (2026-12-11) - generic hardware, no logos
+# ======================================================================================
+STEEL = (180, 186, 196)
+STEEL_D = (92, 98, 110)
+STEEL_L = (232, 236, 242)
+HOT = (255, 130, 40)
+NGIRL = dict(PRESETS['girl'], top=(250, 120, 160), bottom=(70, 100, 180), hair_color=(80, 45, 28))
+NFRIEND = dict(PRESETS['girl'], skin='brown', hair='curly', hair_color=(30, 20, 15), top=(120, 200, 170), bottom=(60, 70, 120))
+NPLUMB = dict(PRESETS['worker'], skin='medium', hat='cap', hat_color=(40, 90, 160), top=(60, 110, 180), bottom=(50, 60, 80), mustache=True)
+NSMITH = dict(PRESETS['worker'], skin='light', hat=None, hair='short', hair_color=(120, 70, 40), top=(200, 190, 170), bottom=(70, 55, 45),
+              apron=(120, 80, 50), mustache=True)
+NMECH = dict(PRESETS['worker'], skin='tan', hat='cap', hat_color=(230, 90, 40), top=(90, 100, 110), bottom=(50, 55, 65))
+NFIRE = dict(PRESETS['worker'], skin='brown', hat='hardhat', hat_color=(210, 40, 40), top=(40, 45, 55), bottom=(40, 45, 55))
+NBOY = dict(PRESETS['boy'], skin='tan', hat='cap', hat_color=(60, 170, 120), top=(240, 150, 50))
+
+
+def mixc(a, b, u):
+    return tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+
+
+def glint(d, x, y, r, col=(255, 255, 255)):
+    d.polygon([(x, y - r), (x + r * 0.22, y - r * 0.22), (x + r, y), (x + r * 0.22, y + r * 0.22), (x, y + r),
+               (x - r * 0.22, y + r * 0.22), (x - r, y), (x - r * 0.22, y - r * 0.22)], fill=col)
+
+
+def nverts(n, cx, cy, R, rot):
+    return [(cx + math.cos(math.radians(rot + k * 360 / n)) * R, cy + math.sin(math.radians(rot + k * 360 / n)) * R) for k in range(n)]
+
+
+_NUT = {}
+def poly_nut(n, R, rot=0.0, worn=0.0, col=STEEL, hole=True, hot=0.0):
+    """Face-on nut sprite (n sides, circumradius R, vertex at angle rot). Sprite centre = nut centre."""
+    key = (n, int(R), round(rot % (360 / n), 1), round(worn, 2), col, hole, round(hot, 2))
+    if key in _NUT:
+        return _NUT[key]
+    pad = 40
+    sz = int(2 * R + 2 * pad)
+    im, d = _ss(sz, sz)
+    s = SS
+    c = sz * s / 2
+    rr = R * s
+    V = nverts(n, c, c, rr, rot)
+    base = mixc(col, HOT, hot)
+    # bevel facets (shade by facet normal, light from upper-left)
+    for k in range(n):
+        a = math.radians(rot + (k + 0.5) * 360 / n)
+        b = 0.5 + 0.5 * math.cos(a - math.radians(225))
+        fc = mixc(dk(base, 0.55), lt(base, 0.55), b)
+        d.polygon([(c, c), V[k], V[(k + 1) % n]], fill=fc)
+    # flat top face
+    Vi = nverts(n, c, c, rr * 0.86, rot)
+    d.polygon(Vi, fill=base)
+    ins = rr * 0.86 * math.cos(math.pi / n)
+    d.ellipse([c - ins, c - ins, c + ins, c + ins], fill=lt(base, 0.12), outline=dk(base, 0.82), width=3 * s)
+    # soft sheen
+    d.ellipse([c - ins * 0.8, c - ins * 0.9, c - ins * 0.05, c - ins * 0.35], fill=lt(base, 0.32))
+    if hole:
+        h = rr * 0.4
+        d.ellipse([c - h, c - h, c + h, c + h], fill=dk(base, 0.42))
+        for k in range(4):
+            q = h * (0.92 - k * 0.12)
+            d.arc([c - q, c - q, c + q, c + q], 200, 340, fill=dk(base, 0.7), width=3 * s)
+            d.arc([c - q, c - q, c + q, c + q], 20, 160, fill=lt(base, 0.1), width=3 * s)
+        q = h * 0.5
+        d.ellipse([c - q, c - q, c + q, c + q], fill=(28, 28, 34))
+    d.polygon(V, outline=dk(base, 0.4), width=4 * s)
+    im = _down(im)
+    if worn > 0:
+        m = Image.new('L', im.size, 0)
+        r2 = R * (1 - 0.075 * worn)
+        ImageDraw.Draw(m).ellipse([sz / 2 - r2, sz / 2 - r2, sz / 2 + r2, sz / 2 + r2], fill=255)
+        a = np.minimum(np.array(im.split()[3]), np.array(m))
+        im.putalpha(Image.fromarray(a.astype(np.uint8)))
+        dd = ImageDraw.Draw(im)
+        for k in range(n):
+            ang = math.radians(rot + k * 360 / n)
+            x, y = sz / 2 + math.cos(ang) * r2 * 0.97, sz / 2 + math.sin(ang) * r2 * 0.97
+            for j in range(3):
+                dx, dy = -math.sin(ang) * (j - 1) * 9, math.cos(ang) * (j - 1) * 9
+                dd.line([(x + dx - math.cos(ang) * 18, y + dy - math.sin(ang) * 18), (x + dx, y + dy)], fill=(245, 245, 250), width=3)
+    # drop shadow
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    al = np.array(im.split()[3]).astype(np.float32) * 0.45
+    sh.putalpha(Image.fromarray(al.astype(np.uint8)))
+    sh = sh.filter(ImageFilter.GaussianBlur(14))
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out.alpha_composite(sh, (0, 0))
+    out = out.transform(out.size, Image.AFFINE, (1, 0, -14, 0, 1, -22))
+    out.alpha_composite(im)
+    if len(_NUT) > 300:
+        _NUT.clear()
+    _NUT[key] = out
+    return out
+
+
+def put_nut(img, n, cx, cy, R, rot=0.0, **kw):
+    sp = poly_nut(n, R, rot, **kw)
+    img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2)))
+
+
+def nut_flat(n, R):
+    return 2 * R * math.cos(math.pi / n) if n % 2 == 0 else R * (1 + math.cos(math.pi / n))
+
+
+_WR = {}
+def wrench_base(F, L, col=(196, 202, 212)):
+    key = (int(F), int(L), col)
+    if key in _WR:
+        return _WR[key]
+    Rh = 0.85 * F
+    half = int(L + 0.6 * F + 40)
+    sz = 2 * half
+    im, d = _ss(sz, sz)
+    s = SS
+    c = half * s
+    hw = 0.3 * F
+    od = dk(col, 0.5)
+    # ring end
+    re_ = 0.55 * F
+    d.ellipse([c - (L + re_) * s, c - re_ * s, c - (L - re_) * s, c + re_ * s], fill=col, outline=od, width=4 * s)
+    # handle (slightly tapered)
+    d.polygon([(c - L * s, c - hw * 0.85 * s), (c - 0.8 * F * s, c - hw * s), (c - 0.8 * F * s, c + hw * s), (c - L * s, c + hw * 0.85 * s)],
+              fill=col, outline=od)
+    d.line([(c - L * s, c - hw * 0.85 * s), (c - 0.8 * F * s, c - hw * s)], fill=od, width=4 * s)
+    d.line([(c - L * s, c + hw * 0.85 * s), (c - 0.8 * F * s, c + hw * s)], fill=od, width=4 * s)
+    if L - re_ * 1.1 > 1.3 * F + 20:
+        d.rounded_rectangle([c - (L - re_ * 1.1) * s, c - hw * 0.35 * s, c - 1.3 * F * s, c + hw * 0.35 * s], int(hw * 0.35 * s),
+                            fill=dk(col, 0.86))
+    d.line([(c - (L - re_) * s, c - hw * 0.62 * s), (c - 1.0 * F * s, c - hw * 0.72 * s)], fill=lt(col, 0.6), width=5 * s)
+    # head
+    hc = c - 0.25 * F * s
+    d.ellipse([hc - Rh * s, c - Rh * s, hc + Rh * s, c + Rh * s], fill=col, outline=od, width=4 * s)
+    d.arc([hc - Rh * 0.8 * s, c - Rh * 0.8 * s, hc + Rh * 0.8 * s, c + Rh * 0.8 * s], 200, 300, fill=lt(col, 0.6), width=6 * s)
+    im = _down(im)
+    # cut slot + ring hole
+    m = Image.new('L', im.size, 255)
+    md = ImageDraw.Draw(m)
+    md.rectangle([half - 0.62 * F, half - F / 2, half + 2 * F, half + F / 2], fill=0)
+    md.ellipse([half - L - 0.32 * F, half - 0.32 * F, half - L + 0.32 * F, half + 0.32 * F], fill=0)
+    a = np.minimum(np.array(im.split()[3]), np.array(m))
+    im.putalpha(Image.fromarray(a.astype(np.uint8)))
+    dd = ImageDraw.Draw(im)
+    dd.line([(half - 0.62 * F, half - F / 2), (half - 0.62 * F, half + F / 2)], fill=od, width=4)
+    for sy in (-1, 1):
+        x1 = half - 0.25 * F + math.sqrt(max(0, Rh ** 2 - (F / 2) ** 2))
+        dd.line([(half - 0.62 * F, half + sy * F / 2), (x1, half + sy * F / 2)], fill=od, width=4)
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    sh.putalpha(Image.fromarray((np.array(im.split()[3]).astype(np.float32) * 0.4).astype(np.uint8)))
+    sh = sh.filter(ImageFilter.GaussianBlur(12)).transform(im.size, Image.AFFINE, (1, 0, -12, 0, 1, -20))
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out.alpha_composite(sh)
+    out.alpha_composite(im)
+    _WR[key] = out
+    return out
+
+
+_WRR = {}
+def put_wrench(img, cx, cy, F, L, ang, col=(196, 202, 212), scale=1.0):
+    """Jaw centre at (cx, cy); the handle points along angle ang+180 (degrees, clockwise on screen)."""
+    key = (int(F), int(L), col, round(ang * 2) / 2)
+    if key not in _WRR:
+        if len(_WRR) > 120:
+            _WRR.clear()
+        _WRR[key] = wrench_base(F, L, col).rotate(-key[3], resample=Image.BICUBIC)
+    sp = _WRR[key]
+    if scale != 1.0:
+        sp = sp.resize((int(sp.width * scale), int(sp.height * scale)), Image.BILINEAR)
+    img.alpha_composite(sp, (int(cx - sp.width / 2), int(cy - sp.height / 2)))
+
+
+def handle_end(cx, cy, L, ang):
+    a = math.radians(ang + 180)
+    return cx + math.cos(a) * L, cy + math.sin(a) * L
+
+
+def wedge(img, cx, cy, r, a0, a1, col=(255, 210, 50), alpha=110, outline=True):
+    ov = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    lo, hi = min(a0, a1), max(a0, a1)
+    if hi - lo < 0.5:
+        return
+    d.pieslice([cx - r, cy - r, cx + r, cy + r], lo, hi, fill=col + (alpha,))
+    if outline:
+        d.pieslice([cx - r, cy - r, cx + r, cy + r], lo, hi, outline=(255, 255, 255, 230), width=8)
+    img.alpha_composite(ov)
+
+
+def trace_edges(img, n, cx, cy, R, rot, t, t0, dt, col=(255, 214, 60), w=18):
+    if t < t0:
+        return 0
+    V = nverts(n, cx, cy, R, rot)
+    d = ImageDraw.Draw(img)
+    done = 0
+    for k in range(n):
+        tk = t0 + k * dt
+        if t < tk:
+            break
+        u = clamp01((t - tk) / max(0.01, dt))
+        a, b = V[k], V[(k + 1) % n]
+        e = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+        d.line([a, e], fill=(255, 255, 255), width=w + 10)
+        d.line([a, e], fill=col, width=w)
+        done += 1
+    return done
+
+
+def P_hold(img, look, x, floor, target, t, side='l', expr='happy', talk=False, other=20, scale=0.9, look_dir=0.0, rng=(20, 160)):
+    """Draw a person whose hand lands on target by picking the best arm angle; the small residual moves the body."""
+    best = None
+    for a in range(rng[0], rng[1] + 1, 4):
+        al, ar = (a, other) if side == 'l' else (other, a)
+        spr, anc = person(**look, expr=expr, talk=talk, arm_l=al, arm_r=ar, scale=scale, look=look_dir)
+        fx, fy = anc['feet']
+        hx, hy = anc['hand_' + side]
+        px, py = x + hx - fx, floor + hy - fy
+        dd = (px - target[0]) ** 2 + (py - target[1]) ** 2
+        if best is None or dd < best[0]:
+            best = (dd, spr, anc, px, py)
+    _, spr, anc, px, py = best
+    dx, dy = target[0] - px, target[1] - py
+    ox, oy = paste_person(img, spr, anc, x + dx, floor + dy)
+    return {k: (v[0] + ox, v[1] + oy) for k, v in anc.items() if k != 'height'}
+
+
+def fist(img, x, y, r=40, skin=(196, 135, 95)):
+    d = ImageDraw.Draw(img)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=skin, outline=dk(skin, 0.7), width=4)
+    for k in range(3):
+        d.arc([x - r * 0.9, y - r * 0.6 + k * r * 0.4, x + r * 0.3, y - r * 0.1 + k * r * 0.4], 300, 60, fill=dk(skin, 0.7), width=4)
+
+
+def bang(img, x, y, t, t0, r=90, col=(255, 230, 80)):
+    if t < t0 or t > t0 + 0.45:
+        return
+    u = (t - t0) / 0.45
+    rr = r * (0.6 + 0.6 * ease_out(u))
+    d = ImageDraw.Draw(img)
+    pts = []
+    for k in range(16):
+        a = math.radians(k * 22.5)
+        q = rr if k % 2 == 0 else rr * 0.5
+        pts.append((x + math.cos(a) * q, y + math.sin(a) * q))
+    d.polygon(pts, fill=col, outline=(255, 255, 255))
+    for k in range(6):
+        a = math.radians(k * 60 + 20)
+        d.line([(x + math.cos(a) * rr * 1.1, y + math.sin(a) * rr * 1.1), (x + math.cos(a) * rr * 1.5, y + math.sin(a) * rr * 1.5)],
+               fill=(255, 255, 255), width=8)
+
+
+def sparks(img, x, y, t, t0, n=14, spread=320):
+    if t < t0 or t > t0 + 0.6:
+        return
+    u = t - t0
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        a = math.radians(190 + 160 * ((k * 0.618) % 1))
+        v = spread * (0.6 + 0.6 * ((k * 7) % 5) / 5)
+        px = x + math.cos(a) * v * u * 2.2
+        py = y + math.sin(a) * v * u * 2.2 + 700 * u * u
+        d.line([(px, py), (px - math.cos(a) * 22, py - math.sin(a) * 22)], fill=(255, 220, 90), width=6)
+
+
+def sunglasses(img, head, r):
+    hx, hy = head
+    d = ImageDraw.Draw(img)
+    ey = hy - r * 0.02
+    for sx in (-1, 1):
+        d.rounded_rectangle([hx + sx * r * 0.42 - r * 0.33, ey - r * 0.2, hx + sx * r * 0.42 + r * 0.33, ey + r * 0.22], int(r * 0.12),
+                            fill=(25, 25, 35), outline=(10, 10, 15), width=4)
+        d.line([(hx + sx * r * 0.3 - r * 0.15, ey - r * 0.1), (hx + sx * r * 0.3, ey - r * 0.16)], fill=(150, 150, 170), width=5)
+    d.line([(hx - r * 0.1, ey - r * 0.1), (hx + r * 0.1, ey - r * 0.1)], fill=(10, 10, 15), width=8)
+
+
+def bolt_side(d, x, y, w, L, col=STEEL, ang=0):
+    """Bolt lying on a surface seen from the side: hex head at x, shank to the right."""
+    hh = w * 0.95
+    d.rectangle([x, y - hh / 2, x + w * 0.45, y + hh / 2], fill=col, outline=dk(col, 0.5), width=3)
+    d.line([(x + w * 0.15, y - hh / 2), (x + w * 0.15, y + hh / 2)], fill=dk(col, 0.7), width=3)
+    d.line([(x + w * 0.3, y - hh / 2), (x + w * 0.3, y + hh / 2)], fill=lt(col, 0.5), width=3)
+    sw = w * 0.52
+    d.rectangle([x + w * 0.45, y - sw / 2, x + w * 0.45 + L, y + sw / 2], fill=dk(col, 0.92), outline=dk(col, 0.5), width=3)
+    for k in range(int(L * 0.45 / 14), int(L / 14)):
+        xx = x + w * 0.45 + k * 14
+        d.line([(xx, y - sw / 2), (xx + 8, y + sw / 2)], fill=dk(col, 0.6), width=3)
+
+
+# ---------------------------------------------------------------- settings
+@cached
+def bench_plate(variant=0):
+    """Home workshop: painted wall, pegboard with tools, shelf of jars of nuts, hanging lamp, wooden bench."""
+    wall = [(92, 128, 122), (118, 110, 150), (150, 120, 92)][variant % 3]
+    im = Image.new('RGBA', (PW, PH), wall + (255,))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1560, 90):
+        d.line([(0, y), (PW, y)], fill=dk(wall, 0.94), width=3)
+    # lamp
+    d.line([(CX, 0), (CX, 120)], fill=(40, 40, 45), width=8)
+    d.polygon([(CX - 150, 260), (CX + 150, 260), (CX + 60, 120), (CX - 60, 120)], fill=(230, 80, 60), outline=(150, 50, 40))
+    ceiling_glow(im, [CX], 250)
+    # pegboard
+    d.rectangle([60, 640, PW - 60, 1460], fill=(196, 156, 104), outline=(150, 112, 70), width=10)
+    for i in range(22):
+        for j in range(15):
+            d.ellipse([92 + i * 52, 668 + j * 52, 100 + i * 52, 676 + j * 52], fill=(150, 112, 72))
+    # wrenches in a row, small to big
+    for k in range(7):
+        x = 140 + k * 70
+        Lw = 240 + k * 30
+        d.line([(x, 720), (x, 720 + Lw)], fill=(170, 176, 186), width=20 + k * 2)
+        d.ellipse([x - 26 - k * 2, 690 - k * 2, x + 26 + k * 2, 742 + k * 2], fill=(170, 176, 186))
+        d.rectangle([x - 9 - k, 680 - k * 2, x + 9 + k, 712], fill=(196, 156, 104))
+        d.ellipse([x - 18, 720 + Lw - 18, x + 18, 720 + Lw + 18], outline=(170, 176, 186), width=12)
+    # hammer, pliers, screwdrivers
+    d.line([(760, 700), (760, 1060)], fill=(170, 115, 60), width=26)
+    d.rounded_rectangle([690, 680, 830, 740], 10, fill=(80, 84, 94))
+    for k, c in enumerate([(220, 60, 60), (60, 120, 210), (240, 190, 50)]):
+        x = 900 + k * 80
+        d.rounded_rectangle([x - 18, 700, x + 18, 860], 14, fill=c)
+        d.line([(x, 860), (x, 1060)], fill=(190, 195, 205), width=10)
+    d.line([(1150, 700), (1100, 1050)], fill=(220, 60, 60), width=22)
+    d.line([(1150, 700), (1200, 1050)], fill=(220, 60, 60), width=22)
+    d.ellipse([1125, 680, 1175, 730], fill=(150, 155, 165))
+    # shelf of jars full of nuts
+    d.rectangle([60, 1200, PW - 60, 1230], fill=(120, 80, 48))
+    for k in range(6):
+        x = 120 + k * 180
+        d.rounded_rectangle([x, 1060, x + 130, 1200], 18, fill=(215, 230, 235), outline=(170, 185, 190), width=4)
+        d.rectangle([x + 6, 1036, x + 124, 1066], fill=[(220, 70, 60), (60, 130, 200), (240, 180, 50)][k % 3])
+        for j in range(9):
+            px, py = x + 22 + (j % 3) * 42, 1110 + (j // 3) * 30
+            d.polygon(nverts(6, px, py, 16, j * 13), fill=(160, 166, 176), outline=(100, 106, 116))
+    # bench
+    d.polygon([(0, 1600), (PW, 1600), (PW, 1760), (0, 1760)], fill=(196, 146, 92))
+    for k in range(9):
+        y = 1610 + k * 17
+        d.line([(0, y), (PW, y + 6 * math.sin(k))], fill=(180, 130, 80), width=3)
+    d.rectangle([0, 1760, PW, 1810], fill=(140, 95, 55))
+    d.rectangle([0, 1810, PW, PH], fill=(118, 80, 48))
+    for x in (40, 450, 860):
+        d.rectangle([x, 1850, x + 390, 2080], fill=(132, 90, 55), outline=(95, 62, 36), width=6)
+        d.rounded_rectangle([x + 150, 1950, x + 240, 1975], 8, fill=(200, 200, 205))
+    return finish_plate(im, 0.42, 51 + variant)
+
+
+def bench_props(img, x0=80):
+    d = ImageDraw.Draw(img)
+    bolt_side(d, x0, 1690, 70, 220)
+    bolt_side(d, x0 + 820, 1720, 60, 160)
+    for k, (x, y) in enumerate(((x0 + 380, 1700), (x0 + 470, 1720), (x0 + 1050, 1690))):
+        d.ellipse([x - 34, y - 14, x + 34, y + 14], fill=(160, 166, 176), outline=(90, 96, 108), width=3)
+        d.ellipse([x - 12, y - 5, x + 12, y + 5], fill=(60, 60, 66))
+
+
+@cached
+def hexroom_plate():
+    """Teen bedroom: pastel wall with hexagon shelves, window, string lights, desk, rug."""
+    im = Image.new('RGBA', (PW, PH), (205, 196, 236, 255))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 64):
+        d.line([(x, 0), (x, 1640)], fill=(198, 188, 230), width=26)
+    # window with sky + curtains
+    d.rectangle([700, 640, 1180, 1160], fill=(250, 250, 250))
+    d.rectangle([724, 664, 1156, 1136], fill=(150, 205, 245))
+    d.ellipse([760, 900, 980, 1000], fill=(255, 255, 255))
+    d.line([(940, 664), (940, 1136)], fill=(250, 250, 250), width=16)
+    d.polygon([(660, 620), (760, 620), (730, 1220), (650, 1220)], fill=(250, 150, 180))
+    d.polygon([(1120, 620), (1220, 620), (1230, 1220), (1150, 1220)], fill=(250, 150, 180))
+    # string lights
+    for k in range(16):
+        x = 20 + k * 82
+        y = 640 + 40 * math.sin(k * 0.8) - 60
+        d.line([(x, y), (x + 82, 640 + 40 * math.sin((k + 1) * 0.8) - 60)], fill=(90, 80, 90), width=3)
+        d.ellipse([x - 12, y, x + 12, y + 28], fill=[(255, 230, 120), (255, 170, 200), (170, 230, 255)][k % 3])
+    # hexagon shelves on the left wall
+    for (hx, hy) in ((190, 820), (370, 820), (280, 980), (460, 980), (190, 1140)):
+        V = nverts(6, hx, hy, 100, 30)
+        d.polygon(V, fill=(250, 240, 225), outline=(200, 160, 110))
+        Vi = nverts(6, hx, hy, 82, 30)
+        d.polygon(Vi, fill=(232, 215, 195))
+    d.rectangle([160, 840, 220, 900], fill=(110, 180, 120))
+    d.ellipse([150, 790, 230, 850], fill=(90, 170, 100))
+    for k in range(4):
+        d.rectangle([330 + k * 18, 790 + (k % 2) * 8, 344 + k * 18, 870], fill=[(230, 90, 90), (90, 140, 220), (240, 200, 60), (160, 110, 200)][k])
+    d.ellipse([250, 950, 310, 1010], fill=(255, 200, 80))
+    # desk
+    d.rectangle([520, 1500, 1296, 1540], fill=(240, 240, 245))
+    d.rectangle([540, 1540, 570, 1700], fill=(220, 220, 228))
+    d.rectangle([1240, 1540, 1270, 1700], fill=(220, 220, 228))
+    d.rounded_rectangle([900, 1340, 1120, 1500], 14, fill=(60, 60, 70))
+    d.rounded_rectangle([912, 1352, 1108, 1488], 10, fill=(120, 190, 230))
+    # floor + rug
+    d.rectangle([0, 1640, PW, PH], fill=(215, 175, 130))
+    for k in range(-10, 11):
+        d.line([(CX + k * 120, 1640), (CX + k * 260, PH)], fill=(195, 155, 112), width=4)
+    d.ellipse([60, 1900, 1240, 2260], fill=(250, 200, 215), outline=(255, 230, 238), width=16)
+    return finish_plate(im, 0.36, 61)
+
+
+@cached
+def sink_plate():
+    """Kitchen: tiled wall, countertop with sink and faucet, open cabinet below with pipes inside."""
+    im = Image.new('RGBA', (PW, PH), (240, 238, 230, 255))
+    d = ImageDraw.Draw(im)
+    subway_wall(d, 1060, base=(238, 240, 236), line=(200, 205, 200))
+    d.rectangle([0, 0, PW, 420], fill=(150, 185, 170))
+    d.rectangle([0, 400, PW, 430], fill=(120, 150, 138))
+    for x in (40, 680):
+        d.rectangle([x + 10, 0, x + 570, 390], fill=(170, 205, 190), outline=(120, 150, 138), width=6)
+        d.rounded_rectangle([x + 270, 300, x + 310, 360], 8, fill=(220, 200, 150))
+    # window
+    d.rectangle([380, 520, 920, 980], fill=(250, 250, 250))
+    d.rectangle([400, 540, 900, 960], fill=(160, 210, 245))
+    d.polygon([(400, 860), (560, 760), (720, 840), (900, 740), (900, 960), (400, 960)], fill=(130, 190, 120))
+    d.line([(650, 540), (650, 960)], fill=(250, 250, 250), width=14)
+    # counter + faucet
+    d.rectangle([0, 1040, PW, 1110], fill=(70, 70, 78))
+    d.rectangle([0, 1028, PW, 1046], fill=(110, 110, 118))
+    d.rounded_rectangle([430, 860, 470, 1040], 14, fill=CHROME, outline=CHROME_D, width=3)
+    d.arc([430, 820, 610, 960], 180, 360, fill=CHROME, width=34)
+    d.rounded_rectangle([580, 880, 610, 940], 8, fill=CHROME_D)
+    for x in (1000, 1110):
+        d.rounded_rectangle([x, 900, x + 70, 1030], 18, fill=[(240, 170, 60), (110, 190, 220)][x == 1110])
+    # cabinet box
+    d.rectangle([0, 1110, PW, 2110], fill=(225, 200, 160))
+    d.rectangle([60, 1150, 900, 2060], fill=(52, 42, 36))
+    d.polygon([(60, 1150), (900, 1150), (820, 1220), (140, 1220)], fill=(40, 32, 28))
+    d.polygon([(60, 1150), (140, 1220), (140, 1990), (60, 2060)], fill=(62, 50, 42))
+    d.polygon([(900, 1150), (820, 1220), (820, 1990), (900, 2060)], fill=(62, 50, 42))
+    d.rectangle([140, 1220, 820, 1990], fill=(86, 70, 58))
+    d.polygon([(60, 2060), (900, 2060), (820, 1990), (140, 1990)], fill=(110, 90, 72))
+    # supply valves + braided hoses
+    for x in (240, 700):
+        d.line([(x, 1700), (x, 1230)], fill=(190, 190, 196), width=14)
+        d.ellipse([x - 26, 1680, x + 26, 1732], fill=CHROME, outline=CHROME_D, width=3)
+        d.rounded_rectangle([x - 12, 1650, x + 12, 1690], 4, fill=[(60, 120, 220), (220, 60, 60)][x == 700])
+    # drain: tailpiece + P-trap to the wall
+    pc, po = (245, 245, 240), (180, 180, 176)
+    d.line([(450, 1150), (450, 1420)], fill=po, width=58)
+    d.line([(450, 1150), (450, 1420)], fill=pc, width=46)
+    d.arc([450 - 23 - 0, 1320, 650 + 23, 1520], 0, 180, fill=po, width=58)
+    d.arc([450 - 23 + 6, 1326, 650 + 17, 1514], 0, 180, fill=pc, width=46)
+    d.line([(650, 1420), (650, 1330)], fill=po, width=58)
+    d.line([(650, 1420), (650, 1330)], fill=pc, width=46)
+    d.line([(650, 1330), (820, 1330)], fill=po, width=58)
+    d.line([(650, 1330), (820, 1330)], fill=pc, width=46)
+    # bracket plate where the bolt goes
+    d.rounded_rectangle([290, 1560, 510, 1760], 16, fill=(150, 150, 158), outline=(100, 100, 108), width=6)
+    # cleaning bottles + bucket inside
+    d.rounded_rectangle([170, 1840, 240, 1990], 16, fill=(90, 190, 220))
+    d.rounded_rectangle([250, 1870, 310, 1990], 14, fill=(240, 120, 160))
+    d.polygon([(600, 1880), (780, 1880), (760, 1990), (620, 1990)], fill=(250, 190, 50))
+    # open doors
+    d.polygon([(0, 1150), (60, 1150), (60, 2060), (0, 2110)], fill=(240, 220, 185))
+    d.polygon([(900, 1150), (1060, 1110), (1060, 2150), (900, 2060)], fill=(240, 220, 185), outline=(200, 175, 135))
+    d.rounded_rectangle([1010, 1500, 1030, 1620], 8, fill=CHROME_D)
+    # floor
+    d.rectangle([0, 2110, PW, PH], fill=(200, 160, 120))
+    for k in range(-8, 9):
+        d.line([(CX + k * 150, 2110), (CX + k * 260, PH)], fill=(180, 140, 102), width=4)
+    return finish_plate(im, 0.42, 71)
+
+
+@cached
+def forge_plate():
+    """Old blacksmith shop: stone wall, glowing forge + hood, tool rack, anvil, dirt floor."""
+    im = Image.new('RGBA', (PW, PH), (88, 72, 64, 255))
+    d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(9)
+    y = 0
+    while y < 1600:
+        x = -rng.uniform(0, 80)
+        h = rng.uniform(70, 110)
+        while x < PW:
+            w = rng.uniform(110, 190)
+            c = int(rng.integers(-14, 14))
+            d.rounded_rectangle([x + 4, y + 4, x + w - 4, y + h - 4], 18, fill=(112 + c, 96 + c, 86 + c))
+            x += w
+        y += h
+    # forge
+    d.polygon([(40, 300), (520, 300), (440, 900), (120, 900)], fill=(70, 60, 56))
+    d.rectangle([60, 900, 520, 1300], fill=(98, 84, 76), outline=(60, 50, 46), width=8)
+    d.rectangle([110, 930, 470, 1080], fill=(40, 24, 18))
+    g = Image.new('RGBA', (700, 600), (0, 0, 0, 0))
+    ImageDraw.Draw(g).ellipse([100, 120, 600, 480], fill=(255, 140, 40, 200))
+    g = g.filter(ImageFilter.GaussianBlur(70))
+    im.alpha_composite(g, (-60, 700))
+    for k in range(9):
+        x = 130 + k * 38
+        d.ellipse([x, 1010 - (k % 3) * 14, x + 46, 1060], fill=[(255, 120, 30), (255, 200, 60), (230, 70, 30)][k % 3])
+    # tools on the wall
+    d.rectangle([640, 560, 1240, 590], fill=(90, 60, 40))
+    for k in range(6):
+        x = 690 + k * 95
+        d.line([(x, 590), (x, 900 + (k % 2) * 60)], fill=(60, 58, 60), width=14)
+        if k % 2 == 0:
+            d.ellipse([x - 30, 870, x + 30, 930], outline=(60, 58, 60), width=12)
+        else:
+            d.rectangle([x - 34, 940, x + 34, 980], fill=(60, 58, 60))
+    # water barrel
+    d.rounded_rectangle([1040, 1180, 1270, 1560], 30, fill=(130, 90, 55), outline=(90, 60, 36), width=8)
+    for yy in (1250, 1480):
+        d.rectangle([1040, yy, 1270, yy + 22], fill=(70, 70, 76))
+    # floor
+    d.rectangle([0, 1560, PW, PH], fill=(120, 96, 72))
+    for k in range(60):
+        x, yy = rng.uniform(0, PW), rng.uniform(1580, PH)
+        d.ellipse([x, yy, x + rng.uniform(10, 40), yy + rng.uniform(4, 12)], fill=(100, 80, 60))
+    # anvil (centre)
+    ac = (60, 62, 70)
+    Y = 1745
+    d.polygon([(250, Y), (820, Y), (900, Y + 40), (820, Y + 100), (250, Y + 100), (170, Y + 40)], fill=ac)
+    d.polygon([(170, Y + 40), (50, Y + 25), (250, Y + 60)], fill=ac)
+    d.rectangle([380, Y + 100, 700, Y + 200], fill=dk(ac, 0.85))
+    d.polygon([(320, Y + 200), (760, Y + 200), (820, Y + 280), (260, Y + 280)], fill=ac)
+    d.line([(250, Y + 6), (820, Y + 6)], fill=(120, 124, 134), width=8)
+    d.rectangle([260, Y + 280, 820, Y + 400], fill=(110, 75, 45))
+    return finish_plate(im, 0.5, 81)
+
+
+@cached
+def sidewalk_plate():
+    """US street: blue sky, houses, lawn strip, concrete sidewalk with joints, curb, road."""
+    arr = vgrad(PW, PH, [(0, '#6FB8EC'), (0.45, '#CFEAF8'), (1, '#CFEAF8')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    for (cx, cy) in ((260, 420), (980, 300)):
+        for ox, r in ((-80, 60), (0, 85), (80, 60)):
+            d.ellipse([cx + ox - r, cy - r, cx + ox + r, cy + r * 0.8], fill=(255, 255, 255))
+    houses = [(-60, 460, 760, (240, 200, 150), (180, 80, 70)), (420, 900, 820, (170, 200, 220), (90, 100, 130)),
+              (880, 1360, 740, (245, 230, 180), (160, 90, 60))]
+    for (x0, x1, top, col, roof) in houses:
+        d.rectangle([x0, top, x1, 1380], fill=col)
+        d.polygon([(x0 - 40, top), (x1 + 40, top), ((x0 + x1) / 2, top - 200)], fill=roof)
+        for wx in range(int(x0) + 60, int(x1) - 100, 170):
+            d.rectangle([wx, top + 90, wx + 110, top + 230], fill=(250, 250, 250))
+            d.rectangle([wx + 10, top + 100, wx + 100, top + 220], fill=(120, 170, 210))
+        d.rectangle([(x0 + x1) / 2 - 60, 1160, (x0 + x1) / 2 + 60, 1380], fill=dk(col, 0.6))
+    # hedge + lawn
+    for k in range(14):
+        d.ellipse([k * 100 - 30, 1300, k * 100 + 110, 1420], fill=(70, 150, 80))
+    d.rectangle([0, 1380, PW, 1500], fill=(110, 185, 90))
+    # sidewalk
+    d.rectangle([0, 1500, PW, 2050], fill=(205, 205, 200))
+    for x in range(-200, PW + 400, 330):
+        d.line([(x, 1500), (x - 120, 2050)], fill=(170, 170, 166), width=5)
+    d.line([(0, 1760), (PW, 1760)], fill=(185, 185, 180), width=3)
+    # curb + road
+    d.rectangle([0, 2050, PW, 2110], fill=(225, 225, 220))
+    d.rectangle([0, 2110, PW, PH], fill=(70, 72, 78))
+    d.rectangle([0, 2240, PW, 2256], fill=(240, 200, 60))
+    return finish_plate(im, 0.34, 91)
+
+
+def hydrant(img, cx, base, h=900, col=(214, 40, 40)):
+    """Generic fire hydrant, front view; returns the top operating nut centre."""
+    d = ImageDraw.Draw(img)
+    w = h * 0.36
+    floor_shadow(img, cx, base + 10, w * 1.2, 0.4)
+    # base flange
+    d.rounded_rectangle([cx - w * 0.75, base - h * 0.08, cx + w * 0.75, base], 12, fill=dk(col, 0.8), outline=dk(col, 0.55), width=5)
+    for k in range(5):
+        x = cx - w * 0.6 + k * w * 0.3
+        d.ellipse([x - 10, base - h * 0.06, x + 10, base - h * 0.06 + 20], fill=(200, 200, 205))
+    # barrel
+    d.rounded_rectangle([cx - w * 0.5, base - h * 0.72, cx + w * 0.5, base - h * 0.08], 20, fill=col, outline=dk(col, 0.55), width=5)
+    d.rectangle([cx - w * 0.38, base - h * 0.7, cx - w * 0.26, base - h * 0.1], fill=lt(col, 0.3))
+    # side nozzles with caps
+    for sx in (-1, 1):
+        nx = cx + sx * w * 0.5
+        d.rectangle([min(nx, nx + sx * w * 0.3), base - h * 0.56, max(nx, nx + sx * w * 0.3), base - h * 0.44], fill=col, outline=dk(col, 0.55), width=4)
+        cxn = nx + sx * w * 0.36
+        d.rounded_rectangle([cxn - w * 0.1, base - h * 0.6, cxn + w * 0.1, base - h * 0.4], 10, fill=(235, 235, 235), outline=(150, 150, 155), width=4)
+    # front pumper nozzle
+    d.ellipse([cx - w * 0.26, base - h * 0.48, cx + w * 0.26, base - h * 0.24], fill=(235, 235, 235), outline=(150, 150, 155), width=5)
+    d.ellipse([cx - w * 0.12, base - h * 0.42, cx + w * 0.12, base - h * 0.3], fill=(200, 200, 205))
+    # collar + dome bonnet
+    d.rounded_rectangle([cx - w * 0.62, base - h * 0.78, cx + w * 0.62, base - h * 0.7], 10, fill=dk(col, 0.85), outline=dk(col, 0.55), width=4)
+    d.chord([cx - w * 0.55, base - h * 0.98, cx + w * 0.55, base - h * 0.62], 180, 360, fill=dk(col, 0.92), outline=dk(col, 0.55), width=5)
+    d.arc([cx - w * 0.42, base - h * 0.93, cx + w * 0.2, base - h * 0.7], 200, 260, fill=lt(col, 0.4), width=10)
+    # operating nut (pentagon, seen from the side as a small block)
+    top = base - h * 0.8
+    d.polygon([(cx - w * 0.16, top - h * 0.0), (cx + w * 0.16, top), (cx + w * 0.13, top - h * 0.08), (cx - w * 0.13, top - h * 0.08)],
+              fill=(200, 200, 205), outline=(110, 110, 118))
+    d.line([(cx, top), (cx, top - h * 0.08)], fill=(150, 150, 158), width=4)
+    return cx, top - h * 0.04
+
+
+def lens(img, cx, cy, r, inner, t, t0):
+    """Circular zoom bubble showing `inner` (callable drawing into a square image of size 2r, centre r,r)."""
+    if t < t0:
+        return 0
+    u = ease_back(clamp01((t - t0) / 0.35), 1.8)
+    rr = max(4, int(r * u))
+    sq = Image.new('RGBA', (2 * r, 2 * r), (225, 225, 220, 255))
+    inner(sq)
+    sq = sq.resize((2 * rr, 2 * rr), Image.BILINEAR)
+    m = Image.new('L', sq.size, 0)
+    ImageDraw.Draw(m).ellipse([0, 0, 2 * rr - 1, 2 * rr - 1], fill=255)
+    sq.putalpha(m)
+    sh = Image.new('RGBA', (2 * rr + 80, 2 * rr + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([40, 55, 2 * rr + 40, 2 * rr + 55], fill=(0, 0, 0, 110))
+    sh = sh.filter(ImageFilter.GaussianBlur(16))
+    img.alpha_composite(sh, (int(cx - rr - 40), int(cy - rr - 40)))
+    img.alpha_composite(sq, (int(cx - rr), int(cy - rr)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(255, 255, 255), width=18)
+    d.ellipse([cx - rr - 6, cy - rr - 6, cx + rr + 6, cy + rr + 6], outline=(40, 40, 50), width=5)
+    return u
+
+
+# ---------------------------------------------------------------- scenes
+NC = (648, 1170)   # hero nut centre in the bench scenes
+NR = 470
+
+# 0  Why do almost all nuts and bolts have exactly six sides?
+class N0(Sc):
+    punch = 0.0
+    def events(self):
+        ex = ww(self, 'exactly')
+        sd = ww(self, 'sides?')
+        dt = (sd + 0.25 - ex) / 6
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'nuts') - 0.05, 'pop', 0.3)] + \
+               [(ex + k * dt, 'tick', 0.45) for k in range(6)] + [(sd + 0.3, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, CX, 1152)]
+    def plate(self):
+        im = bench_plate(0)
+        bench_props(im)
+        return im
+    def dyn(self, img, t):
+        ex = ww(self, 'exactly')
+        sd = ww(self, 'sides?')
+        dt = (sd + 0.25 - ex) / 6
+        rot = 30 * math.sin(t * 0.6) * 0.15
+        put_nut(img, 6, NC[0], NC[1] + 6 * math.sin(t * 2), NR, rot)
+        trace_edges(img, 6, NC[0], NC[1] + 6 * math.sin(t * 2), NR, rot, t, ex, dt)
+        if t < ex:
+            ering(img, NC[0], NC[1], NR + 50, NR - 15, t, -0.4, col=(240, 40, 50), width=16)
+        d = ImageDraw.Draw(img)
+        if t > sd + 0.3:
+            for k in range(6):
+                a = math.radians(rot + k * 60 + 30)
+                glint(d, NC[0] + math.cos(a) * NR * 0.95, NC[1] + math.sin(a) * NR * 0.95, 30 + 8 * math.sin(t * 9 + k))
+        shocked = t >= ex
+        P(img, NGIRL, 1080, 2600, t, 'shocked' if shocked else 'think', talk=talk_frame(t) if t > 0.05 else False,
+          arm_l=140 + 6 * math.sin(t * 7), arm_r=150 if shocked else 30, scale=0.95, look_dir=-1)
+
+
+# 1  It's not just because hexagons look cool.
+class N1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'not') - 0.05, 'buzzer', 0.22), (ww(self, 'hexagons') - 0.05, 'chime', 0.35),
+                (ww(self, 'cool.') - 0.05, 'swipe', 0.35), (ww(self, 'cool.') + 0.15, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1250)]
+    def plate(self):
+        return hexroom_plate()
+    def dyn(self, img, t):
+        hx = ww(self, 'hexagons') - 0.05
+        cl = ww(self, 'cool.') - 0.05
+        nt = ww(self, 'not') - 0.05
+        d = ImageDraw.Draw(img)
+        if t >= hx:
+            for k, (sx, sy) in enumerate(((190, 820), (370, 820), (280, 980), (460, 980), (190, 1140))):
+                glint(d, sx + 70, sy - 70, 24 + 10 * math.sin(t * 8 + k), (255, 250, 200))
+        a = P(img, NGIRL, 430, 2600, t, 'happy' if t < cl else 'proud', talk=False, arm_l=20, arm_r=165, scale=0.95, look_dir=1)
+        hxy = a['hand_r']
+        put_nut(img, 6, hxy[0] + 10, hxy[1] - 330, 190, t * 40)
+        glint(d, hxy[0] + 150, hxy[1] - 500, 34 + 10 * math.sin(t * 10))
+        if t >= cl:
+            u = ease_out(clamp01((t - cl) / 0.25))
+            hd = a['head']
+            sunglasses(img, (hd[0], hd[1] - 300 * (1 - u)), 135 * 0.95)
+        P(img, NFRIEND, 1010, 2600, t, 'smile' if t < nt else 'think', talk=talk_frame(t), arm_l=150 + 18 * math.sin(t * 14) if t >= nt else 30,
+          arm_r=20, scale=0.92, look_dir=-1)
+
+
+SINK_NUT = (400, 1650)
+# 2  Picture a wrench in a tight spot, with barely any room to swing.
+class N2(Sc):
+    def events(self):
+        br = ww(self, 'barely') - 0.05
+        sw = ww(self, 'swing.') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'wrench') - 0.05, 'rattle', 0.35), (ww(self, 'tight') - 0.05, 'pop', 0.3),
+                (br + 0.2, 'thud', 0.55), (sw + 0.18, 'thud', 0.6)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1250), (ww(self, 'barely') - 0.15, 1.16, 1.2, 560, 1500)]
+    def plate(self):
+        return sink_plate()
+    def swing(self, t):
+        br = ww(self, 'barely') - 0.05
+        sw = ww(self, 'swing.') - 0.05
+        a = 205
+        for t0 in (br, sw):
+            if t0 <= t < t0 + 0.6:
+                u = (t - t0)
+                a = 205 - 18 * math.sin(min(u / 0.2, 1) * math.pi / 2) if u < 0.2 else 187 + 18 * ease_out(clamp01((u - 0.2) / 0.4))
+        return a
+    def dyn(self, img, t):
+        br = ww(self, 'barely') - 0.05
+        sw = ww(self, 'swing.') - 0.05
+        F = nut_flat(6, 80)
+        ang = self.swing(t)
+        put_nut(img, 6, SINK_NUT[0], SINK_NUT[1], 80, ang)
+        L = 430
+        put_wrench(img, SINK_NUT[0], SINK_NUT[1], F, L, ang)
+        hx, hy = handle_end(SINK_NUT[0], SINK_NUT[1], L - 40, ang)
+        for t0 in (br, sw):
+            bang(img, 640, 1500, t, t0 + 0.18, 70)
+        bumped = t >= br + 0.18
+        P_hold(img, NPLUMB, 1060, 2440, (hx, hy), t, side='l', expr='nervous' if not bumped else ('angry' if t < sw + 0.8 else 'shocked'),
+               talk=talk_frame(t), other=30, scale=0.95, look_dir=-1)
+
+
+BENCH_NUT = (520, 980)
+# 3  With six sides, you only turn one sixth of a circle, then grab the next flat.
+class N3(Sc):
+    def events(self):
+        tn = ww(self, 'turn') - 0.05
+        gr = ww(self, 'grab') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'six') - 0.05, 'pop', 0.35), (tn, 'rattle', 0.4), (ww(self, 'circle,') + 0.1, 'ding', 0.4),
+                (gr, 'swipe', 0.3), (gr + 0.35, 'tick', 0.55), (ww(self, 'flat.') - 0.02, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, CX, 1150)]
+    def plate(self):
+        im = bench_plate(1)
+        return im
+    def state(self, t):
+        tn = ww(self, 'turn') - 0.05
+        ce = ww(self, 'circle,') + 0.1
+        gr = ww(self, 'grab') - 0.05
+        if t < tn:
+            return 0.0, 0.0, 0.0
+        if t < ce:
+            return 60 * ease_in_out(clamp01((t - tn) / (ce - tn))), 0.0, 0.0
+        if t < gr:
+            return 60.0, 0.0, 0.0
+        u = clamp01((t - gr) / 0.4)
+        lift = math.sin(u * math.pi)
+        return 60.0, 60 * ease_in_out(u), lift
+    def dyn(self, img, t):
+        tn = ww(self, 'turn') - 0.05
+        gr = ww(self, 'grab') - 0.05
+        fl = ww(self, 'flat.') - 0.05
+        R = 260
+        F = nut_flat(6, R)
+        L = 600
+        nut_rot, back, lift = self.state(t)
+        a0 = 210   # handle points down-left at start (210+180=30 deg)
+        ang = a0 + nut_rot - back
+        cx, cy = BENCH_NUT
+        if t >= tn:
+            wedge(img, cx, cy, 640, a0 + 180, a0 + 180 + min(60, nut_rot if t < gr else 60), alpha=95)
+        put_nut(img, 6, cx, cy, R, 30 + nut_rot)
+        if t >= gr + 0.35:
+            trace_edges(img, 6, cx, cy, R, 30 + nut_rot, t, gr + 0.35, 0.0001)
+        put_wrench(img, cx, cy, F, L, ang, scale=1.0 + 0.06 * lift)
+        hx, hy = handle_end(cx, cy, L - 30, ang)
+        fist(img, hx, hy, 46)
+        ImageDraw.Draw(img).line([(hx + 20, hy + 20), (hx + 400, hy + 500)], fill=NMECH['top'], width=70)
+        fist(img, hx, hy, 46)
+        if t >= ww(self, 'circle,') + 0.1:
+            chip_at(img, '60°', cx + 470, cy + 120, t, ww(self, 'circle,') + 0.1, dot=(255, 200, 40))
+
+
+# 4  Early bolts were often square, because squares were easier to make by hand.
+class N4(Sc):
+    def hits(self):
+        return [ww(self, 'square,') - 0.02, ww(self, 'squares') - 0.02, ww(self, 'make') - 0.02, ww(self, 'hand.') - 0.02]
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (0.2, 'sizzle', 0.25)] + [(h, 'thud', 0.45) for h in self.hits()] + [(h + 0.02, 'tick', 0.4) for h in self.hits()]
+    def shots(self):
+        return [(0.0, 1.1, 1.16, CX, 1000)]
+    def plate(self):
+        return forge_plate()
+    def dyn(self, img, t):
+        hits = self.hits()
+        # hammer phase: raise between hits, slam at each hit
+        ph = 1.0
+        for h in hits:
+            if h - 0.35 <= t < h:
+                ph = 1 - (h - t) / 0.35
+            elif h <= t < h + 0.12:
+                ph = 1.0
+        lastp = max([h for h in hits if h <= t], default=None)
+        up = 1 - ph if lastp is None or t - lastp > 0.12 else 0.0
+        if lastp is None and t < hits[0] - 0.35:
+            up = 1.0
+        hot = 1.0 - 0.15 * len([h for h in hits if h <= t])
+        put_nut(img, 4, 560, 1668, 105, 45, hot=hot)
+        for k, (x, y) in enumerate(((180, 1960), (250, 1975), (1000, 1930))):
+            put_nut(img, 4, x, y, 50, 45 + k * 7)
+        a = P(img, NSMITH, 1140, 2480, t, 'proud' if lastp else 'smile', talk=talk_frame(t), arm_l=110 + 55 * up, arm_r=25, scale=0.95, look_dir=-1)
+        hx, hy = a['hand_l']
+        # hammer: handle from the hand toward the anvil top
+        tgt = (575 + 60 * up, 1590 - 600 * up)
+        ang = math.atan2(tgt[1] - hy, tgt[0] - hx)
+        d = ImageDraw.Draw(img)
+        hl = min(460, max(260, math.hypot(tgt[0] - hx, tgt[1] - hy)))
+        ex, ey = hx + math.cos(ang) * hl, hy + math.sin(ang) * hl
+        d.line([(hx, hy), (ex, ey)], fill=(150, 100, 55), width=26)
+        px, py = -math.sin(ang), math.cos(ang)
+        hw = 70
+        d.polygon([(ex + px * hw - math.cos(ang) * 40, ey + py * hw - math.sin(ang) * 40), (ex + px * hw + math.cos(ang) * 40, ey + py * hw + math.sin(ang) * 40),
+                   (ex - px * hw + math.cos(ang) * 40, ey - py * hw + math.sin(ang) * 40), (ex - px * hw - math.cos(ang) * 40, ey - py * hw - math.sin(ang) * 40)],
+                  fill=(70, 72, 80), outline=(40, 40, 46))
+        fist(img, hx, hy, 40, (246, 208, 178))
+        for h in hits:
+            sparks(img, 560, 1600, t, h)
+
+
+# 5  But a square needs a whole quarter turn before you can grab it again.
+class N5(Sc):
+    def events(self):
+        qt = ww(self, 'quarter') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'square') - 0.05, 'pop', 0.35), (qt, 'riser', 0.3), (qt + 0.55, 'thud', 0.6),
+                (ww(self, 'again.') - 0.05, 'buzzer', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1250), (ww(self, 'quarter') - 0.1, 1.16, 1.2, 560, 1500)]
+    def plate(self):
+        return sink_plate()
+    def dyn(self, img, t):
+        sq = ww(self, 'square') - 0.05
+        qt = ww(self, 'quarter') - 0.05
+        ag = ww(self, 'again.') - 0.05
+        R = 95
+        F = nut_flat(4, R)
+        L = 430
+        base = 205
+        if t < qt + 0.3:
+            ang = base
+        elif t < qt + 0.55:
+            ang = base - 18 * ease_in_out((t - qt - 0.3) / 0.25)
+        else:
+            ang = base - 18 + 4 * math.sin((t - qt - 0.55) * 30) * max(0, 1 - (t - qt - 0.55) * 3)
+        nrot = 45 + (ang - base)
+        put_nut(img, 4, SINK_NUT[0], SINK_NUT[1], R, nrot)
+        if t >= sq:
+            ering(img, SINK_NUT[0], SINK_NUT[1], 140, 140, t, sq, col=(255, 200, 40), width=12)
+        if t >= qt:
+            u = clamp01((t - qt) / 0.35)
+            wedge(img, SINK_NUT[0], SINK_NUT[1], 470, base + 180 - 90 * ease_out(u), base + 180, col=(240, 50, 60), alpha=105)
+            chip_at(img, '90°', SINK_NUT[0] + 160, SINK_NUT[1] - 260, t, qt + 0.2, dot=(240, 50, 60))
+        put_wrench(img, SINK_NUT[0], SINK_NUT[1], F, L, ang)
+        hx, hy = handle_end(SINK_NUT[0], SINK_NUT[1], L - 40, ang)
+        bang(img, 640, 1500, t, qt + 0.55, 80)
+        if t >= ag:
+            red_x(img, 600, 1420, t, ag, 110)
+        P_hold(img, NPLUMB, 1060, 2440, (hx, hy), t, side='l', expr='think' if t < qt + 0.55 else 'angry',
+               talk=talk_frame(t), other=30 if t < ag else 120, scale=0.95, look_dir=-1)
+
+
+OCT = (560, 1000)
+# 6  So why not eight sides? The corners get too flat, and the wrench slips.
+class N6(Sc):
+    def events(self):
+        ei = ww(self, 'eight')
+        sd = ww(self, 'sides?')
+        dt = (sd + 0.2 - ei) / 8
+        sl = ww(self, 'slips.') - 0.08
+        return [(0.03, 'swipe', 0.3)] + [(ei + k * dt, 'tick', 0.4) for k in range(8)] + \
+               [(ww(self, 'corners') - 0.05, 'scratch', 0.4), (ww(self, 'flat,') - 0.05, 'squeak', 0.35), (sl, 'swipe', 0.45),
+                (sl + 0.35, 'thud', 0.45), (sl + 0.1, 'bloop', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150), (ww(self, 'corners') - 0.12, 1.14, 1.2, 600, 1100)]
+    def plate(self):
+        im = bench_plate(2)
+        bench_props(im, 60)
+        return im
+    def dyn(self, img, t):
+        ei = ww(self, 'eight')
+        sd = ww(self, 'sides?')
+        dt = (sd + 0.2 - ei) / 8
+        co = ww(self, 'corners') - 0.05
+        fl = ww(self, 'flat,') - 0.05
+        sl = ww(self, 'slips.') - 0.08
+        R = 240
+        worn = clamp01((t - co) / 0.8) if t >= co else 0.0
+        rot = 22.5
+        put_nut(img, 8, OCT[0], OCT[1], R, rot, worn=worn * 1.4)
+        trace_edges(img, 8, OCT[0], OCT[1], R, rot, t, ei, dt) if t < co else None
+        if co <= t < sl:
+            a = math.radians(rot)
+            ering(img, OCT[0] + math.cos(a) * R * 0.95, OCT[1] + math.sin(a) * R * 0.95, 95, 95, t, co, col=(240, 40, 50), width=12)
+        F = nut_flat(8, R)
+        L = 560
+        base = 235
+        if t < sl:
+            ang = base + (3 * math.sin(t * 20) if t >= fl else 0)
+            put_wrench(img, OCT[0], OCT[1], F, L, ang)
+            hx, hy = handle_end(OCT[0], OCT[1], L - 40, ang)
+            P_hold(img, NMECH, 1100, 2600, (hx, hy), t, side='l', expr='think' if t < fl else 'nervous', talk=talk_frame(t), other=25,
+                   scale=0.95, look_dir=-1)
+        else:
+            u = clamp01((t - sl) / 0.4)
+            ang = base - 25 - 60 * ease_out(u)
+            jx = OCT[0] + 260 * ease_out(u)
+            jy = OCT[1] + 700 * ease_out(u) ** 1.6
+            put_wrench(img, jx, jy, F, L, ang)
+            P(img, NMECH, 1100, 2600, t, 'shocked', talk=talk_frame(t), arm_l=150, arm_r=150, scale=0.95, look_dir=-1)
+            if t < sl + 0.5:
+                d = ImageDraw.Draw(img)
+                for k in range(4):
+                    d.line([(OCT[0] + R * 0.9, OCT[1] - 80 + k * 50), (OCT[0] + R * 1.4, OCT[1] - 120 + k * 60)], fill=(255, 255, 255), width=10)
+
+
+HYD = (430, 2020)
+# 7  The biggest surprise? Many fire hydrants use a five sided nut on purpose, so regular wrenches won't fit.
+class N7(Sc):
+    def events(self):
+        fv = ww(self, 'five') - 0.05
+        rg = ww(self, 'regular') - 0.05
+        return [(0.03, 'riser', 0.3), (ww(self, 'surprise?') - 0.05, 'bigpop', 0.45), (ww(self, 'hydrants') - 0.05, 'pop', 0.35),
+                (fv, 'bloop', 0.4)] + [(fv + 0.1 + k * 0.13, 'tick', 0.4) for k in range(5)] + \
+               [(ww(self, 'purpose,') - 0.05, 'ding', 0.35), (rg, 'rattle', 0.4), (ww(self, 'fit.') - 0.05, 'buzzer', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, 'five') - 0.15, 1.05, 1.1, CX, 1150)]
+    def plate(self):
+        return sidewalk_plate()
+    def dyn(self, img, t):
+        hy_ = ww(self, 'hydrants') - 0.05
+        fv = ww(self, 'five') - 0.05
+        rg = ww(self, 'regular') - 0.05
+        ft = ww(self, 'fit.') - 0.05
+        nx, ny = hydrant(img, HYD[0], HYD[1], 880)
+        if hy_ <= t < fv:
+            ering(img, nx, ny, 120, 80, t, hy_, col=(255, 200, 40), width=12)
+        # firefighter + boy
+        P(img, NFIRE, 980, 2440, t, 'smile' if t < ft else 'wink', talk=talk_frame(t) if t < fv else False, arm_l=150 if t < hy_ + 0.6 else 40,
+          arm_r=20, scale=0.92, look_dir=-1)
+        if t >= fv:
+            d = ImageDraw.Draw(img)
+            d.polygon([(nx, ny - 20), (CX - 170, 1050), (CX + 170, 1050)], fill=(255, 255, 255, 255))
+            def inner(sq):
+                r = sq.width // 2
+                dd = ImageDraw.Draw(sq)
+                dd.ellipse([r - 300, r - 300, r + 300, r + 300], fill=(214, 40, 40))
+                dd.ellipse([r - 240, r - 240, r + 240, r + 240], fill=(235, 235, 235))
+                R5 = 150
+                rot5 = -90 + (25 * math.sin((t - rg) * 9) if t >= rg else 0)
+                put_nut(sq, 5, r, r, R5, -90, hole=False)
+                trace_edges(sq, 5, r, r, R5, -90, t, fv + 0.1, 0.13, w=14)
+                if t >= rg:
+                    F = nut_flat(6, R5) * 1.15
+                    ang = 215 + (22 * math.sin((t - rg) * 9))
+                    put_wrench(sq, r + 10 * math.sin((t - rg) * 17), r, F, 420, ang)
+                    if t >= ft:
+                        red_x(sq, r, r, t, ft, 150)
+            lens(img, CX, 900, 330, inner, t, fv)
+
+
+# 8  That's why almost all nuts and bolts have exactly six sides.
+class N8(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'nuts') - 0.05, 'rattle', 0.35), (ww(self, 'six') - 0.05, 'chime', 0.4),
+                (ww(self, 'sides.') + 0.15, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.05, 1.0, CX, 1152)]
+    def plate(self):
+        im = bench_plate(0)
+        bench_props(im)
+        return im
+    def dyn(self, img, t):
+        sx = ww(self, 'six') - 0.05
+        cy = NC[1] + 6 * math.sin(t * 2)
+        rot = 40 * ease_in_out(clamp01(t / 2.0))
+        put_nut(img, 6, NC[0], cy, NR, rot)
+        if t >= sx:
+            trace_edges(img, 6, NC[0], cy, NR, rot, t, sx, 0.07)
+            check(img, NC[0], cy, t, sx + 0.4, 120)
+        P(img, NGIRL, 1080, 2440, t, 'happy', talk=talk_frame(t), arm_l=140 + 6 * math.sin(t * 7), arm_r=160, scale=0.95, look_dir=-1)
+
+
+SCENES = [N0, N1, N2, N3, N4, N5, N6, N7, N8]
