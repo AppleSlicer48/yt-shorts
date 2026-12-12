@@ -1,31 +1,32 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why do nuts and bolts have six sides? (2026-12-11)
-# Sources: Monroe Engineering blog "The Reason Bolts and Nuts Are Hexagonal": turn a hex just one-sixth of the way to reach the
-#            next flat; square needs 90 degrees; hexagon is a universal standard.
-#          Wikipedia "Nut (hardware)": square nuts/bolt heads were the first shape, much easier to make by hand; one sixth of a
-#            rotation to the next side; six sides good in tight spots; fewer sides need more room to move the spanner; more
-#            (smaller) corners vulnerable to being rounded off / don't give the grip.
-#          Polytechforum metalworking thread: square needs 90 degrees before repositioning, hex 60; octagon rounds off / strips.
-#          Straight Dope thread (via eHow): early bolts square because hand made and squares easier; extra angles crucial in tight spaces.
-#          Hagerty: cramped engine compartments limit wrench swing.
-#          Fire hydrants: EngineerFix (five-sided nut chosen to prevent unauthorized access; standard wrenches made for hex/square),
-#            AboutMechanics (hydrants often have pentagon bolt, hard/impossible with traditional tools), Mueller tamper-proof nut page.
-TITLE = "Why Nuts and Bolts Have Six Sides 🔩"
-HOOK_TEXT = "WHY SIX\nSIDES?"
+# Topic: Why are manhole covers round? (2026-12-12)
+# Sources: Wikipedia "Manhole cover": round cover cannot fall through its circular opening; square might fall in if inserted
+#            diagonally; "lip" holding up the lid so the hole is smaller than the cover; round cover can be rolled; circular
+#            covers do not need to be rotated to align; cast iron covers can weigh 100 to 300 pounds; question made famous by
+#            Microsoft as a job-interview question.
+#          Mental Floss "Why Are Manhole Covers Round?": can't fall through; square/rectangular/oval could fall in diagonally;
+#            lip around the rim holds up the cover; "just roll them"; workers don't need to line up the covers with any angles.
+#          Live Science "Why are manhole covers round?": lip around edge; square could fall through if rotated diagonally;
+#            rolling; generally 200-300 pounds, concrete or cast iron; Microsoft interview question gained notoriety in the 1990s.
+#          Business Insider: circle can't fall through a hole shaped like itself; curve of constant width (same width any way you turn it).
+#          Reuleaux-triangle cover story left out (Eppstein: no evidence one was ever used).
+TITLE = "Why Manhole Covers Are Round 🕳️"
+HOOK_TEXT = "WHY ARE THEY\nROUND?"
 
 def ws(text):
     return [W(x) for x in text.split()]
 
 SENTENCES = [
-    ws("Why do almost all nuts and bolts have exactly six sides?"),
-    ws("It's not just because hexagons look cool."),
-    ws("Picture a wrench in a tight spot, with barely any room to swing."),
-    ws("With six sides, you only turn one sixth of a circle, then grab the next flat."),
-    ws("Early bolts were often square, because squares were easier to make by hand."),
-    ws("But a square needs a whole quarter turn before you can grab it again."),
-    ws("So why not eight sides? The corners get too flat, and the wrench slips."),
-    ws("The biggest surprise? Many fire hydrants use a five sided nut on purpose, so regular wrenches won't fit."),
-    ws("That's why almost all nuts and bolts have exactly six sides."),
+    ws("Why are manhole covers almost always round?"),
+    ws("It's not just because circles look nice."),
+    ws("The lid rests on a little lip, so the hole is a bit smaller than the lid."),
+    ws("Now try a square lid. Tip it up, turn it diagonally, and it drops right in."),
+    ws("A circle is the same width every way you turn it, so it can never fall through."),
+    ws("And these lids are heavy, often over a hundred pounds of iron."),
+    ws("A round one can just be rolled, like a giant coin."),
+    ws("Plus, workers never have to line up any corners to put it back."),
+    ws("The biggest surprise? Microsoft famously asked this as a job interview question."),
+    ws("So now you know why manhole covers are almost always round."),
 ]

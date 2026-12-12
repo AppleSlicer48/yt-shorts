@@ -11634,3 +11634,798 @@ class N8(Sc):
 
 
 SCENES = [N0, N1, N2, N3, N4, N5, N6, N7, N8]
+
+
+# ======================================================================================
+# Why Manhole Covers Are Round (2026-12-12) - generic street hardware, no logos
+# ======================================================================================
+IRON = (78, 80, 88)
+IRON_D = (44, 45, 52)
+IRON_L = (132, 136, 146)
+MGIRL = dict(PRESETS['girl'], top=(250, 130, 170), bottom=(70, 100, 180), hair_color=(80, 45, 28))
+MFRIEND = dict(PRESETS['girl'], skin='brown', hair='curly', hair_color=(30, 20, 15), top=(255, 200, 70), bottom=(60, 70, 120))
+MWORK = dict(PRESETS['worker'], skin='tan', hat='hardhat', hat_color=(255, 170, 30), top=(255, 120, 40), bottom=(50, 60, 80), mustache=True)
+MWORK2 = dict(PRESETS['worker'], skin='brown', hat='hardhat', hat_color=(250, 240, 230), top=(60, 120, 200), bottom=(45, 50, 65))
+MBOSS = dict(PRESETS['boss'], skin='light', hair='side', hair_color=(60, 45, 35), glasses=True)
+MCAND = dict(PRESETS['woman'], skin='tan', hair='ponytail', hair_color=(60, 35, 25), top=(70, 110, 170), bottom=(50, 55, 70), dress=False)
+
+_MC = {}
+def cover_face(D, shape='round', rot=0.0, col=IRON):
+    """Face-on (top view) manhole cover, D px across (round: diameter, square: side). Square centre = sprite centre."""
+    key = (int(D), shape, round(rot % 360, 1), col)
+    if key in _MC:
+        return _MC[key]
+    pad = int(D * 0.08) + 6
+    sz = int(D + 2 * pad)
+    big = sz * SS
+    im = Image.new('RGBA', (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = big / 2
+    R = D * SS / 2
+    m = Image.new('L', (big, big), 0)
+    md = ImageDraw.Draw(m)
+    if shape == 'round':
+        md.ellipse([c - R, c - R, c + R, c + R], fill=255)
+    else:
+        md.rectangle([c - R, c - R, c + R, c + R], fill=255)
+    body = Image.new('RGBA', (big, big), col + (255,))
+    bd = ImageDraw.Draw(body)
+    # raised diamond tread pattern
+    step = max(10, int(D * SS / 11))
+    for gx in range(-big, 2 * big, step):
+        for gy in range(-big, 2 * big, step):
+            x, y = gx + (step // 2 if (gy // step) % 2 else 0), gy
+            s = step * 0.3
+            bd.polygon([(x, y - s), (x + s, y), (x, y + s), (x - s, y)], fill=lt(col, 0.18))
+            bd.line([(x - s, y), (x, y - s)], fill=lt(col, 0.35), width=max(1, SS * 2))
+    # inner rings / border
+    if shape == 'round':
+        for f, w in ((0.97, 0.05), (0.62, 0.025)):
+            bd.ellipse([c - R * f, c - R * f, c + R * f, c + R * f], outline=dk(col, 0.7), width=int(R * w))
+        bd.ellipse([c - R * 0.58, c - R * 0.58, c + R * 0.58, c + R * 0.58], fill=col)
+        for k in range(8):
+            a = math.radians(k * 45 + 22.5)
+            bd.line([(c + math.cos(a) * R * 0.2, c + math.sin(a) * R * 0.2), (c + math.cos(a) * R * 0.56, c + math.sin(a) * R * 0.56)],
+                    fill=lt(col, 0.25), width=int(R * 0.05))
+        bd.ellipse([c - R * 0.2, c - R * 0.2, c + R * 0.2, c + R * 0.2], fill=lt(col, 0.12), outline=dk(col, 0.7), width=int(R * 0.03))
+    else:
+        for f, w in ((0.95, 0.05), (0.6, 0.025)):
+            bd.rectangle([c - R * f, c - R * f, c + R * f, c + R * f], outline=dk(col, 0.7), width=int(R * w))
+        bd.rectangle([c - R * 0.56, c - R * 0.56, c + R * 0.56, c + R * 0.56], fill=col)
+        bd.line([(c - R * 0.56, c - R * 0.56), (c + R * 0.56, c + R * 0.56)], fill=lt(col, 0.25), width=int(R * 0.05))
+        bd.line([(c - R * 0.56, c + R * 0.56), (c + R * 0.56, c - R * 0.56)], fill=lt(col, 0.25), width=int(R * 0.05))
+    # two pick holes
+    for sx in (-1, 1):
+        hx = c + sx * R * 0.78
+        bd.rounded_rectangle([hx - R * 0.06, c - R * 0.025, hx + R * 0.06, c + R * 0.025], int(R * 0.02), fill=(20, 20, 24))
+    # light from top-left
+    sh = np.zeros((big, big), np.float32)
+    yy, xx = np.mgrid[0:big, 0:big]
+    sh = 1.08 - 0.22 * ((xx + yy) / (2 * big))
+    arr = np.array(body).astype(np.float32)
+    arr[..., :3] = np.clip(arr[..., :3] * sh[..., None], 0, 255)
+    body = Image.fromarray(arr.astype(np.uint8))
+    body.putalpha(m)
+    im.alpha_composite(body)
+    d = ImageDraw.Draw(im)
+    if shape == 'round':
+        d.ellipse([c - R, c - R, c + R, c + R], outline=IRON_D, width=int(R * 0.035))
+        d.arc([c - R * 0.985, c - R * 0.985, c + R * 0.985, c + R * 0.985], 160, 290, fill=lt(col, 0.45), width=int(R * 0.02))
+    else:
+        d.rectangle([c - R, c - R, c + R, c + R], outline=IRON_D, width=int(R * 0.035))
+        d.line([(c - R * 0.98, c + R * 0.9), (c - R * 0.98, c - R * 0.98), (c + R * 0.9, c - R * 0.98)], fill=lt(col, 0.45), width=int(R * 0.02))
+    if rot:
+        im = im.rotate(rot, resample=Image.BICUBIC)
+    out = _down(im)
+    _MC[key] = out
+    return out
+
+
+def put_cover(img, cx, cy, D, sq=1.0, shape='round', rot=0.0, alpha=1.0, col=IRON, shadow=0.0):
+    sp = cover_face(D, shape, rot, col)
+    if sq != 1.0:
+        sp = sp.resize((sp.width, max(2, int(sp.height * sq))), Image.LANCZOS)
+    if shadow:
+        sh = Image.new('RGBA', sp.size, (0, 0, 0, 0))
+        sh.putalpha(sp.getchannel('A').point(lambda v: int(v * shadow)))
+        sh = sh.filter(ImageFilter.GaussianBlur(14))
+        paste_at(img, sh, int(cx - sp.width / 2 + 14), int(cy - sp.height / 2 + 22))
+    if alpha < 1:
+        sp = sp.copy()
+        sp.putalpha(sp.getchannel('A').point(lambda v: int(v * alpha)))
+    paste_at(img, sp, int(cx - sp.width / 2), int(cy - sp.height / 2))
+
+
+def street_ground(d, y0, cx=CX, lane=True, seed=0):
+    """Asphalt road in mild perspective from y0 down, with lane paint and cracks."""
+    d.rectangle([0, y0, PW, PH], fill=(88, 90, 98))
+    rng = np.random.RandomState(seed)
+    for _ in range(900):
+        x, y = rng.randint(0, PW), rng.randint(y0, PH)
+        g = rng.randint(70, 120)
+        d.point((x, y), fill=(g, g, g + 6))
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(g, g, g + 6))
+    if lane:
+        for k in range(6):
+            yy = y0 + 60 + k * 220
+            d.polygon([(cx - 330 - 10 * k, yy), (cx - 300 - 10 * k, yy), (cx - 290 - 14 * k, yy + 130), (cx - 324 - 14 * k, yy + 130)], fill=(240, 210, 70))
+    for k in range(5):
+        x = rng.randint(100, PW - 100)
+        y = rng.randint(y0 + 100, PH - 50)
+        pts = [(x, y)]
+        for j in range(5):
+            x += rng.randint(-40, 40)
+            y += rng.randint(10, 40)
+            pts.append((x, y))
+        d.line(pts, fill=(60, 62, 68), width=4)
+
+
+@cached
+def manhole_street_plate(variant=0):
+    """Top-of-frame: sidewalk, storefronts, curb; below: asphalt road where the cover sits."""
+    arr = vgrad(PW, PH, [(0, '#8CCBF0'), (0.3, '#DDF1FA'), (1, '#DDF1FA')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    # storefront row
+    shops = [(-30, 420, (236, 196, 150), (210, 80, 70)), (420, 860, (180, 210, 225), (60, 130, 120)), (860, PW + 30, (245, 225, 175), (90, 110, 180))]
+    if variant == 1:
+        shops = [(-30, 520, (210, 190, 230), (230, 120, 60)), (520, PW + 30, (240, 205, 160), (70, 150, 110))]
+    for (x0, x1, col, aw) in shops:
+        d.rectangle([x0, 80, x1, 760], fill=col)
+        d.rectangle([x0, 80, x1, 110], fill=dk(col, 0.8))
+        for wx in range(int(x0) + 50, int(x1) - 120, 170):
+            d.rectangle([wx, 160, wx + 120, 330], fill=(250, 250, 250))
+            d.rectangle([wx + 8, 168, wx + 112, 322], fill=(130, 180, 215))
+            d.line([(wx + 60, 168), (wx + 60, 322)], fill=(250, 250, 250), width=6)
+        # awning + shop window
+        for k in range(int((x1 - x0) / 70) + 1):
+            xa = x0 + k * 70
+            d.polygon([(xa, 400), (xa + 70, 400), (xa + 70, 470), (xa + 35, 500), (xa, 470)], fill=aw if k % 2 == 0 else (250, 248, 240))
+        d.rectangle([x0 + 40, 520, x1 - 160, 760], fill=(90, 130, 160))
+        d.line([(x0 + 60, 540), (x0 + 160, 700)], fill=(170, 210, 230), width=10)
+        d.rectangle([x1 - 140, 540, x1 - 50, 760], fill=dk(col, 0.55))
+    # sidewalk + curb
+    d.rectangle([0, 760, PW, 900], fill=(205, 205, 198))
+    for x in range(-100, PW + 200, 260):
+        d.line([(x, 760), (x - 40, 900)], fill=(178, 178, 172), width=4)
+    d.rectangle([0, 900, PW, 940], fill=(228, 228, 222))
+    d.rectangle([0, 940, PW, 960], fill=(150, 150, 146))
+    # street lamp + hydrant-free pole + planter
+    d.rectangle([90, 220, 110, 900], fill=(60, 70, 80))
+    d.rounded_rectangle([60, 200, 170, 240], 12, fill=(60, 70, 80))
+    d.ellipse([120, 230, 170, 262], fill=(255, 240, 180))
+    d.rectangle([1120, 790, 1250, 900], fill=(160, 100, 70))
+    for k in range(6):
+        d.ellipse([1110 + k * 22, 720 + (k % 2) * 20, 1170 + k * 22, 800], fill=(70, 150, 80))
+    street_ground(d, 960, seed=variant + 3)
+    # puddle + leaves
+    d.ellipse([90, 2040, 380, 2120], fill=(120, 150, 175))
+    d.ellipse([130, 2055, 260, 2080], fill=(170, 200, 220))
+    for k, (x, y) in enumerate(((1040, 1080), (230, 1250), (1100, 2150), (640, 2230))):
+        d.ellipse([x - 22, y - 10, x + 22, y + 10], fill=(200, 120, 50) if k % 2 else (220, 170, 60))
+    return finish_plate(im, 0.32, 41 + variant)
+
+
+def cone(img, cx, base, h=300):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, cx + 20, base + 8, h * 0.7, 0.35)
+    w = h * 0.4
+    d.rounded_rectangle([cx - w * 0.75, base - h * 0.07, cx + w * 0.75, base], 8, fill=(240, 110, 30))
+    d.polygon([(cx - w * 0.55, base - h * 0.07), (cx + w * 0.55, base - h * 0.07), (cx + w * 0.1, base - h), (cx - w * 0.1, base - h)], fill=(250, 120, 35))
+    for f0, f1 in ((0.32, 0.42), (0.58, 0.66)):
+        def xw(f):
+            return w * 0.55 - (w * 0.45) * f
+        d.polygon([(cx - xw(f0), base - h * f0), (cx + xw(f0), base - h * f0), (cx + xw(f1), base - h * f1), (cx - xw(f1), base - h * f1)], fill=(250, 250, 250))
+    d.line([(cx - w * 0.1, base - h), (cx - w * 0.45, base - h * 0.1)], fill=(255, 170, 100), width=6)
+
+
+def hole_top(img, cx, cy, D, sq, shape='round', lip=0.1, rot=0.0):
+    """Open manhole seen from above: concrete frame, lip ledge, dark shaft. D = cover size; opening = D*(1-lip)."""
+    d = ImageDraw.Draw(img)
+    def shp(dd, s, fill, outline=None, width=0):
+        r = s / 2
+        if shape == 'round':
+            dd.ellipse([cx - r, cy - r * sq, cx + r, cy + r * sq], fill=fill, outline=outline, width=width)
+        else:
+            pts = []
+            for k in range(4):
+                a = math.radians(rot + 45 + k * 90)
+                pts.append((cx + math.cos(a) * r * 1.4142, cy + math.sin(a) * r * 1.4142 * sq))
+            dd.polygon(pts, fill=fill, outline=outline)
+    shp(d, D * 1.16, (150, 150, 146))            # concrete collar
+    shp(d, D * 1.03, (60, 60, 64))              # gap
+    shp(d, D * 1.0, (128, 126, 120))            # lip / ledge (iron frame)
+    shp(d, D * (1 - lip), (18, 16, 20))         # shaft
+    # ladder rungs inside shaft
+    r = D * (1 - lip) / 2
+    for k in range(3):
+        yy = cy - r * sq * 0.3 + k * r * sq * 0.35
+        d.line([(cx - r * 0.25, yy), (cx + r * 0.25, yy)], fill=(70, 66, 60), width=max(4, int(D * 0.02)))
+    return r
+
+
+def hole_pit_glow(img, cx, cy, r, sq):
+    sh = Image.new('RGBA', (int(r * 2.4), int(r * 2.4 * sq) + 4), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([r * 0.2, r * 0.2 * sq, r * 2.2, r * 2.2 * sq], fill=(0, 0, 0, 120))
+    sh = sh.filter(ImageFilter.GaussianBlur(20))
+    paste_at(img, sh, int(cx - r * 1.2), int(cy - r * 1.2 * sq))
+
+
+def width_bar(img, x0, x1, y, t, t0, col=(240, 50, 60), tick=36, w=12):
+    if t < t0:
+        return
+    u = ease_out(clamp01((t - t0) / 0.3))
+    xm = (x0 + x1) / 2
+    a, b = xm - (xm - x0) * u, xm + (x1 - xm) * u
+    d = ImageDraw.Draw(img)
+    for c_, ww_ in (((255, 255, 255), w + 10), (col, w)):
+        d.line([(a, y), (b, y)], fill=c_, width=ww_)
+        d.line([(a, y - tick), (a, y + tick)], fill=c_, width=ww_)
+        d.line([(b, y - tick), (b, y + tick)], fill=c_, width=ww_)
+
+
+def edge_bar(img, cx, cy, L, ang, th, col=IRON, sq=1.0, alpha=1.0):
+    """A lid tipped up on its edge, seen from above: a thick bar of length L at angle ang (deg)."""
+    a = math.radians(ang)
+    ux, uy = math.cos(a) * L / 2, math.sin(a) * L / 2 * sq
+    nx, ny = -math.sin(a) * th / 2, math.cos(a) * th / 2 * sq
+    pts = [(cx - ux + nx, cy - uy + ny), (cx + ux + nx, cy + uy + ny), (cx + ux - nx, cy + uy - ny), (cx - ux - nx, cy - uy - ny)]
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.polygon([(p[0] + 18, p[1] + 26) for p in pts], fill=(0, 0, 0, int(90 * alpha)))
+    lay = lay.filter(ImageFilter.GaussianBlur(10))
+    d = ImageDraw.Draw(lay)
+    d.polygon(pts, fill=col + (int(255 * alpha),), outline=IRON_D + (int(255 * alpha),))
+    d.line([pts[0], pts[1]], fill=lt(col, 0.4) + (int(255 * alpha),), width=6)
+    img.alpha_composite(lay)
+
+
+@cached
+def cutaway_plate():
+    """Side cross-section of a street: asphalt, soil layers, concrete shaft with a lip; sky above."""
+    arr = vgrad(PW, PH, [(0, '#8CCBF0'), (0.25, '#DDF1FA'), (0.26, '#DDF1FA'), (1, '#DDF1FA')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    # background buildings
+    for (x0, x1, top, col) in ((-20, 300, 260, (225, 190, 150)), (300, 620, 340, (190, 210, 225)), (620, 960, 220, (240, 220, 180)), (960, PW + 20, 300, (210, 180, 210))):
+        d.rectangle([x0, top, x1, 900], fill=col)
+        for wy in range(top + 50, 860, 130):
+            for wx in range(int(x0) + 40, int(x1) - 80, 110):
+                d.rectangle([wx, wy, wx + 70, wy + 90], fill=(120, 170, 210))
+    GY = 900
+    d.rectangle([0, GY, PW, GY + 70], fill=(70, 72, 80))         # asphalt
+    d.rectangle([0, GY + 70, PW, GY + 110], fill=(150, 140, 120))  # gravel
+    for x in range(0, PW, 18):
+        d.ellipse([x, GY + 78 + (x * 7) % 20, x + 12, GY + 90 + (x * 7) % 20], fill=(120, 110, 95))
+    d.rectangle([0, GY + 110, PW, PH], fill=(150, 105, 70))         # soil
+    rng = np.random.RandomState(4)
+    for _ in range(140):
+        x, y = rng.randint(0, PW), rng.randint(GY + 130, PH)
+        r = rng.randint(6, 22)
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=(125, 88, 58))
+    for y in (1500, 1900):
+        d.line([(0, y), (PW, y + 30)], fill=(130, 92, 60), width=8)
+    # roots / pipe
+    d.rounded_rectangle([0, 2000, PW, 2120], 40, fill=(150, 150, 160))
+    d.rectangle([0, 2010, PW, 2030], fill=(185, 185, 195))
+    return finish_plate(im, 0.3, 77)
+
+
+GY = 900
+SHAFT = (CX, 330, 70)   # centre x, opening half-width, wall thickness
+
+
+def shaft_walls(img, cx=CX, half=330, wall=70, lip=46):
+    """Cutaway shaft: lid recess (GY..GY+60, half+lip wide), ledge = lip at GY+60, shaft below (half wide)."""
+    d = ImageDraw.Draw(img)
+    R = GY + 60
+    d.rectangle([cx - half - lip, GY, cx + half + lip, R], fill=(25, 22, 26))
+    d.rectangle([cx - half, R, cx + half, PH], fill=(25, 22, 26))
+    for sx in (-1, 1):
+        xi, xl, xo = cx + sx * half, cx + sx * (half + lip), cx + sx * (half + lip + wall)
+        d.rectangle([min(xi, xo), R, max(xi, xo), PH], fill=(170, 168, 160))
+        d.rectangle([min(xl, xo), GY - 2, max(xl, xo), R], fill=(120, 118, 112))
+        d.rectangle([min(xi, xl), R, max(xi, xl), R + 12], fill=(205, 203, 195))
+        for y in range(R + 140, PH, 140):
+            d.line([(min(xi, xo), y), (max(xi, xo), y)], fill=(140, 138, 130), width=4)
+    for y in range(R + 160, PH, 150):
+        d.line([(cx - 120, y), (cx + 120, y)], fill=(120, 100, 70), width=14)
+    d.line([(cx - 120, R + 120), (cx - 120, PH)], fill=(110, 90, 60), width=12)
+    d.line([(cx + 120, R + 120), (cx + 120, PH)], fill=(110, 90, 60), width=12)
+
+
+def lid_side(img, cx, y_bottom, w, th=56, tilt=0.0, col=IRON):
+    """Lid seen edge-on in the cutaway: a slab of width w, bottom at y_bottom, rotated by tilt (deg)."""
+    a = math.radians(tilt)
+    pts0 = [(-w / 2, -th), (w / 2, -th), (w / 2, 0), (-w / 2, 0)]
+    pts = [(cx + x * math.cos(a) - y * math.sin(a), y_bottom + x * math.sin(a) + y * math.cos(a)) for x, y in pts0]
+    d = ImageDraw.Draw(img)
+    d.polygon(pts, fill=col, outline=(240, 240, 240), width=6)
+    top0 = pts[0]
+    top1 = pts[1]
+    d.line([top0, top1], fill=lt(col, 0.4), width=8)
+    for k in range(1, 9):
+        f = k / 9
+        x = top0[0] + (top1[0] - top0[0]) * f
+        y = top0[1] + (top1[1] - top0[1]) * f
+        d.line([(x - 6, y + 2), (x + 6, y + 2)], fill=lt(col, 0.2), width=6)
+
+
+@cached
+def office_mh_plate():
+    im = Image.new('RGBA', (PW, PH), (232, 228, 220))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, PW, 120], fill=(245, 245, 242))
+    window(d, 90, 230, 760, 1000, 'city', (210, 210, 215))
+    # bookshelf right
+    d.rectangle([860, 200, 1240, 1250], fill=(150, 105, 70))
+    for k, y in enumerate((330, 560, 790, 1020)):
+        d.rectangle([880, y, 1220, y + 20], fill=(120, 80, 50))
+        x = 895
+        cols = [(200, 70, 60), (60, 120, 190), (240, 190, 60), (90, 160, 100), (160, 90, 170), (230, 120, 60)]
+        j = 0
+        while x < 1190:
+            bw = 24 + (j * 13 + k * 7) % 22
+            bh = 120 + (j * 31 + k * 11) % 70
+            d.rectangle([x, y - bh, x + bw, y], fill=cols[(j + k) % len(cols)])
+            x += bw + 5
+            j += 1
+    # plant
+    d.rectangle([60, 1150, 200, 1330], fill=(210, 120, 80))
+    for a in range(-70, 71, 20):
+        r = math.radians(a - 90)
+        d.ellipse([130 + math.cos(r) * 120 - 34, 1110 + math.sin(r) * 170 - 70, 130 + math.cos(r) * 120 + 34, 1110 + math.sin(r) * 170 + 70], fill=(60, 150, 80))
+    d.rectangle([0, 1330, PW, PH], fill=(120, 110, 125))
+    for k in range(-8, 9):
+        d.line([(CX + k * 70, 1330), (CX + k * 260, PH)], fill=(108, 98, 114), width=4)
+    return finish_plate(im, 0.33, 23)
+
+
+def interview_desk(img, y=1880):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, CX, y + 420, 900, 0.3)
+    d.rectangle([60, y, PW - 60, y + 46], fill=(190, 140, 95))
+    d.line([(60, y), (PW - 60, y)], fill=(225, 185, 140), width=6)
+    d.rectangle([90, y + 46, PW - 90, PH], fill=(150, 105, 70))
+    d.rectangle([140, y + 90, 560, y + 300], outline=(125, 85, 55), width=6)
+    d.rectangle([740, y + 90, 1160, y + 300], outline=(125, 85, 55), width=6)
+    # laptop (generic) + mug + papers
+    d.polygon([(980, y - 10), (1200, y - 10), (1182, y - 180), (998, y - 180)], fill=(70, 75, 90))
+    d.polygon([(1008, y - 28), (1172, y - 28), (1160, y - 165), (1020, y - 165)], fill=(150, 200, 235))
+    d.rectangle([960, y - 12, 1220, y + 4], fill=(120, 125, 140))
+    d.rounded_rectangle([200, y - 110, 290, y], 12, fill=(240, 240, 240), outline=(170, 170, 170), width=4)
+    d.arc([270, y - 90, 330, y - 30], 270, 90, fill=(240, 240, 240), width=12)
+    d.polygon([(420, y - 6), (640, y - 6), (660, y - 40), (440, y - 40)], fill=(250, 250, 250), outline=(200, 200, 200))
+
+
+def speech_card(img, cx, cy, w, h, t, t0, inner):
+    """Card / thought bubble holding a drawing (inner(img, cx, cy, s))."""
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    ww_, hh = w * u, h * u
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([cx - ww_ / 2 + 12, cy - hh / 2 + 18, cx + ww_ / 2 + 12, cy + hh / 2 + 18], 40, fill=(0, 0, 0, 70))
+    lay = lay.filter(ImageFilter.GaussianBlur(12))
+    img.alpha_composite(lay)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([cx - ww_ / 2, cy - hh / 2, cx + ww_ / 2, cy + hh / 2], 40, fill=(255, 255, 255), outline=(40, 40, 50), width=6)
+    if u > 0.6:
+        inner(img, cx, cy, u)
+
+
+def qmark(img, x, y, t, t0, s=1.0, col=(255, 200, 40)):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    f = font(int(150 * s * u) + 4)
+    d = ImageDraw.Draw(img)
+    d.text((x, y + 8 * math.sin(t * 6)), '?', font=f, fill=col, stroke_width=8, stroke_fill=(40, 40, 50), anchor='mm')
+
+
+# ---------------------------------------------------------------- scenes
+HC = (CX, 1030)     # hero cover centre (street top view)
+HD = 1060            # hero cover diameter
+HSQ = 0.7          # perspective squash
+
+
+# 0  Why are manhole covers almost always round?
+class M0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'manhole') - 0.05, 'thud', 0.45), (ww(self, 'covers') - 0.02, 'pop', 0.3),
+                (ww(self, 'always') - 0.05, 'swipe', 0.3), (ww(self, 'round?') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.08, CX, 1120)]
+    def plate(self):
+        im = manhole_street_plate(0)
+        return im
+    def dyn(self, img, t):
+        mh = ww(self, 'manhole') - 0.05
+        al = ww(self, 'always') - 0.05
+        rd = ww(self, 'round?') - 0.03
+        cy = HC[1]
+        cone(img, 120, 1480, 260)
+        put_cover(img, HC[0], cy, HD, HSQ, rot=t * 6, shadow=0.5)
+        ering(img, HC[0], cy, HD / 2 + 22, HD / 2 * HSQ + 30, t, -0.35, col=(240, 40, 50), width=16)
+        if t >= al:
+            # dashed tracer running around the rim
+            d = ImageDraw.Draw(img)
+            u = clamp01((t - al) / 0.8)
+            for k in range(int(36 * u)):
+                a0 = math.radians(k * 10 - 90)
+                a1 = math.radians(k * 10 - 84)
+                rx, ry = HD / 2 + 10, HD / 2 * HSQ + 8
+                d.line([(HC[0] + math.cos(a0) * rx, cy + math.sin(a0) * ry), (HC[0] + math.cos(a1) * rx, cy + math.sin(a1) * ry)],
+                       fill=(255, 214, 60), width=14)
+        if t >= rd:
+            d = ImageDraw.Draw(img)
+            for k in range(4):
+                a = math.radians(k * 90 + 45 + t * 30)
+                glint(d, HC[0] + math.cos(a) * HD * 0.53, cy + math.sin(a) * HD * 0.53 * HSQ, 30 + 8 * math.sin(t * 9 + k))
+        shocked = t >= mh + 0.2
+        P(img, MGIRL, 1010, 2560, t, 'shocked' if t >= rd else ('think' if not shocked else 'nervous'),
+          talk=talk_frame(t) if t > 0.05 else False, arm_l=128 + 5 * math.sin(t * 7), arm_r=150 if t >= rd else 25, scale=0.95, look_dir=-1)
+
+
+# 1  It's not just because circles look nice.
+class M1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'not') - 0.05, 'buzzer', 0.22), (ww(self, 'circles') - 0.05, 'chime', 0.35),
+                (ww(self, 'nice.') - 0.02, 'party', 0.3), (ww(self, 'nice.') + 0.3, 'buzzer', 0.3)]
+    def shots(self):
+        return [(0.0, 1.02, 1.1, CX, 1180)]
+    def plate(self):
+        return manhole_street_plate(1)
+    def dyn(self, img, t):
+        nt = ww(self, 'not') - 0.05
+        ci = ww(self, 'circles') - 0.05
+        nc = ww(self, 'nice.') - 0.02
+        cy = 1040
+        put_cover(img, CX, cy, 760, 0.6, rot=-t * 8, shadow=0.5)
+        d = ImageDraw.Draw(img)
+        if t >= ci:
+            for k in range(7):
+                a = math.radians(k * 51 + t * 40)
+                glint(d, CX + math.cos(a) * 470, cy + math.sin(a) * 300, 22 + 10 * math.sin(t * 8 + k), (255, 250, 200))
+            # heart sparkles float up
+            for k in range(3):
+                ph = ((t - ci) * 0.8 + k / 3) % 1
+                hx, hy = CX - 300 + k * 300, cy - 200 - 260 * ph
+                r = 34
+                col = (240, 90, 140)
+                d.ellipse([hx - r, hy - r * 0.8, hx, hy + r * 0.2], fill=col)
+                d.ellipse([hx, hy - r * 0.8, hx + r, hy + r * 0.2], fill=col)
+                d.polygon([(hx - r * 0.95, hy - r * 0.2), (hx + r * 0.95, hy - r * 0.2), (hx, hy + r * 0.9)], fill=col)
+        if t >= nc + 0.3:
+            red_x(img, CX, cy, t, nc + 0.3, 220)
+        P(img, MFRIEND, 300, 2560, t, 'happy' if t < nc + 0.3 else 'sad', talk=False, arm_l=150 + 10 * math.sin(t * 9) if t >= ci else 30,
+          arm_r=140 if t >= ci else 20, scale=0.9, look_dir=1, phase=1.0)
+        P(img, MGIRL, 1010, 2560, t, 'smile' if t < nt + 0.2 else ('think' if t < nc + 0.3 else 'wink'), talk=talk_frame(t),
+          arm_l=150 + 18 * math.sin(t * 14) if t >= nt else 30, arm_r=20, scale=0.92, look_dir=-1)
+
+
+# 2  The lid rests on a little lip, so the hole is a bit smaller than the lid.
+class M2(Sc):
+    def events(self):
+        rs = ww(self, 'rests') - 0.05
+        return [(0.03, 'swipe', 0.3), (rs + 0.35, 'thud', 0.6), (ww(self, 'lip,') - 0.05, 'pop', 0.4),
+                (ww(self, 'hole') - 0.05, 'swipe', 0.3), (ww(self, 'smaller') - 0.05, 'tick', 0.45), (ww(self, 'lid.', 1) - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1100), (ww(self, 'little') - 0.1, 1.2, 1.25, 420, 1050)]
+    def plate(self):
+        im = cutaway_plate()
+        shaft_walls(im)
+        return im
+    def dyn(self, img, t):
+        rs = ww(self, 'rests') - 0.05
+        lp = ww(self, 'lip,') - 0.05
+        ho = ww(self, 'hole') - 0.05
+        sm = ww(self, 'smaller') - 0.05
+        li = ww(self, 'lid.', 1) - 0.05
+        half, lip = 330, 46
+        lw = 2 * (half + lip) - 8
+        u = ease_out(clamp01((t - 0.0) / max(0.1, rs + 0.35)))
+        lw = 2 * (half + lip) - 10
+        yb = GY + 60 - 560 * (1 - u)
+        lid_side(img, CX, yb, lw, 60, tilt=0, col=(128, 132, 144))
+        if t >= lp:
+            for sx in (-1, 1):
+                ering(img, CX + sx * (half + lip / 2), GY + 66, 70, 60, t, lp, col=(255, 200, 40), width=12)
+        if t >= ho:
+            width_bar(img, CX - half, CX + half, GY + 250, t, ho, col=(240, 50, 60))
+        if t >= sm:
+            width_bar(img, CX - lw / 2, CX + lw / 2, GY - 160, t, li - 0.25 if li - 0.25 > sm else sm + 0.2, col=(60, 190, 90))
+        # worker standing on the street, left
+        a = P(img, MWORK, 1090, GY + 10, t, 'smile' if t < lp else 'proud', talk=talk_frame(t), arm_l=95 if t >= lp else 40, arm_r=20,
+              scale=0.62, look_dir=-1)
+
+
+SQ = (CX, 1000)
+SQD = 760
+SQS = 0.62
+
+
+# 3  Now try a square lid. Tip it up, turn it diagonally, and it drops right in.
+class M3(Sc):
+    def events(self):
+        tp = ww(self, 'Tip') - 0.05
+        tn = ww(self, 'turn') - 0.05
+        dr = ww(self, 'drops') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'square') - 0.05, 'pop', 0.4), (tp, 'squeak', 0.35), (tn, 'rattle', 0.4),
+                (ww(self, 'diagonally,') + 0.2, 'tick', 0.45), (dr, 'swipe', 0.45), (dr + 0.45, 'boom', 0.55), (ww(self, 'in.') + 0.1, 'buzzer', 0.3)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150), (ww(self, 'drops') - 0.1, 1.12, 1.18, CX, 1080)]
+    def plate(self):
+        im = manhole_street_plate(1)
+        hole_top(im, SQ[0], SQ[1], SQD, SQS, 'square', lip=0.12)
+        cone(im, 160, 1320, 280)
+        cone(im, 1140, 1330, 280)
+        return im
+    def dyn(self, img, t):
+        sq = ww(self, 'square') - 0.05
+        tp = ww(self, 'Tip') - 0.05
+        tn = ww(self, 'turn') - 0.05
+        dg = ww(self, 'diagonally,') + 0.2
+        dr = ww(self, 'drops') - 0.05
+        cx, cy = SQ
+        if t < tp:
+            lift = 1 - ease_out(clamp01((t - sq) / 0.35)) if t >= sq else 1.0
+            put_cover(img, cx, cy - 40 - 300 * lift, SQD, SQS, 'square', shadow=0.5)
+        elif t < tn:
+            u = ease_in_out(clamp01((t - tp) / 0.45))
+            th = SQD * (1 - u) + 70 * u
+            if u < 0.98:
+                sp = cover_face(SQD, 'square')
+                sp = sp.resize((sp.width, max(4, int(sp.height * SQS * (1 - u) + 70))), Image.LANCZOS)
+                paste_at(img, sp, int(cx - sp.width / 2), int(cy - 40 - sp.height / 2))
+            else:
+                edge_bar(img, cx, cy - 40, SQD, 0, 70, sq=1.0)
+        elif t < dr:
+            u = ease_in_out(clamp01((t - tn) / max(0.2, dg - tn)))
+            ang = 45 * u
+            # effective on-screen angle in the squashed view
+            edge_bar(img, cx, cy - 40 * (1 - u), SQD, math.degrees(math.atan2(math.sin(math.radians(ang)) * SQS, math.cos(math.radians(ang)))), 70)
+            if t >= dg:
+                d = ImageDraw.Draw(img)
+                o = SQD * (1 - 0.12) / 2
+                for k in range(12):
+                    f0, f1 = k / 12, (k + 0.5) / 12
+                    p0 = (cx - o + 2 * o * f0, cy - o * SQS + 2 * o * SQS * f0)
+                    p1 = (cx - o + 2 * o * f1, cy - o * SQS + 2 * o * SQS * f1)
+                    d.line([p0, p1], fill=(255, 214, 60), width=10)
+        else:
+            u = clamp01((t - dr) / 0.45)
+            s = 1 - 0.7 * u * u
+            if u < 1:
+                lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+                edge_bar(lay, cx, cy + 40 * u, SQD * s, math.degrees(math.atan2(SQS, 1.0)), 70 * s, col=dk(IRON, 1 - 0.6 * u))
+                img.alpha_composite(lay)
+            bang(img, cx, cy, t, dr + 0.45, 120, (255, 255, 255))
+        if t >= ww(self, 'in.') + 0.1:
+            red_x(img, cx, cy, t, ww(self, 'in.') + 0.1, 160)
+        P(img, MWORK, 1000, 2600, t, 'think' if t < dr + 0.45 else 'shocked', talk=talk_frame(t),
+          arm_l=120 + 8 * math.sin(t * 8) if t < dr else 160, arm_r=30 if t < dr else 160, scale=0.92, look_dir=-1)
+        P(img, MGIRL, 280, 2600, t, 'smile' if t < dr + 0.45 else 'shocked', talk=False, arm_l=20, arm_r=40 if t < dr + 0.45 else 150,
+          scale=0.85, look_dir=1, phase=2.0)
+
+
+# 4  A circle is the same width every way you turn it, so it can never fall through.
+class M4(Sc):
+    def events(self):
+        tn = ww(self, 'turn') - 0.05
+        nv = ww(self, 'never') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'circle') - 0.05, 'pop', 0.4), (ww(self, 'same') - 0.05, 'tick', 0.4),
+                (ww(self, 'width') - 0.05, 'tick', 0.4), (tn, 'rattle', 0.4), (nv, 'thud', 0.55), (ww(self, 'through.') - 0.02, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150)]
+    def plate(self):
+        im = manhole_street_plate(0)
+        hole_top(im, SQ[0], SQ[1], SQD, SQS, 'round', lip=0.12)
+        cone(im, 160, 1320, 280)
+        return im
+    def dyn(self, img, t):
+        sm = ww(self, 'same') - 0.05
+        tn = ww(self, 'turn') - 0.05
+        nv = ww(self, 'never') - 0.05
+        th_ = ww(self, 'through.') - 0.02
+        cx, cy = SQ
+        if t < sm:
+            put_cover(img, cx, cy - 300 + 260 * ease_out(clamp01(t / 0.5)), SQD, SQS, 'round', rot=t * 20, shadow=0.5)
+            ang = 0
+        else:
+            ang = (t - sm) * 70 if t < nv else (nv - sm) * 70
+            ea = math.degrees(math.atan2(math.sin(math.radians(ang)) * SQS, math.cos(math.radians(ang))))
+            bob = 18 * math.sin((t - sm) * 7) if t < nv else 0
+            edge_bar(img, cx, cy - 60 + bob, SQD, ea, 70)
+            # contact points stay on the lip
+            d = ImageDraw.Draw(img)
+            a = math.radians(ang)
+            for s in (-1, 1):
+                px, py = cx + s * math.cos(a) * SQD / 2, cy - 60 + bob + s * math.sin(a) * SQD / 2 * SQS
+                d.ellipse([px - 26, py - 26, px + 26, py + 26], fill=(60, 200, 100), outline=(255, 255, 255), width=6)
+            width_bar(img, cx - SQD / 2, cx + SQD / 2, cy + SQD / 2 * SQS + 90, t, sm, col=(60, 190, 90))
+        if t >= nv:
+            check(img, cx, cy - 60, t, th_, 110)
+        P(img, MGIRL, 1010, 2600, t, 'think' if t < nv else 'happy', talk=talk_frame(t),
+          arm_l=120 + 8 * math.sin(t * 6), arm_r=20 if t < nv else 160, scale=0.92, look_dir=-1)
+
+
+# 5  And these lids are heavy, often over a hundred pounds of iron.
+class M5(Sc):
+    def events(self):
+        hv = ww(self, 'heavy,') - 0.05
+        return [(0.03, 'swipe', 0.3), (hv, 'thud', 0.6), (hv + 0.5, 'squeak', 0.3), (ww(self, 'hundred') - 0.05, 'pop', 0.4),
+                (ww(self, 'iron.') - 0.05, 'thud', 0.5)]
+    def shots(self):
+        return [(0.0, 1.05, 1.12, CX, 1350)]
+    def plate(self):
+        im = manhole_street_plate(1)
+        hole_top(im, 470, 1880, 560, 0.5, 'round', lip=0.12)
+        cone(im, 1180, 1500, 300)
+        return im
+    def dyn(self, img, t):
+        hv = ww(self, 'heavy,') - 0.05
+        hu = ww(self, 'hundred') - 0.05
+        # lid lifted on its edge by worker with a hook: shown as a tilted ellipse
+        strain = t >= hv
+        lift = 0.0 if t < hv else min(1.0, (t - hv) / 1.2) * (0.6 + 0.1 * math.sin(t * 20))
+        lx, ly = 560, 1650 - 120 * lift
+        sp = cover_face(560, 'round')
+        sp = sp.resize((sp.width, int(sp.height * (0.5 + 0.35 * lift))), Image.LANCZOS).rotate(-8 * lift, resample=Image.BICUBIC, expand=True)
+        floor_shadow(img, lx + 30, 1900, 500, 0.45)
+        paste_at(img, sp, int(lx - sp.width / 2), int(ly - sp.height / 2))
+        a = P(img, MWORK2, 1000, 2420, t, 'nervous' if strain else 'smile', talk=talk_frame(t), arm_l=60 + 18 * lift, arm_r=70 + 18 * lift,
+              scale=0.9, look_dir=-1, bob=0.4 if strain else 1.0)
+        # lifting hook from hand to the lid's pick hole
+        d = ImageDraw.Draw(img)
+        hx, hy = a['hand_l']
+        tx, ty = lx + 210, ly - 10
+        d.line([(hx, hy), (tx, ty)], fill=(60, 60, 66), width=14)
+        d.arc([tx - 30, ty - 10, tx + 10, ty + 40], 90, 270, fill=(60, 60, 66), width=12)
+        if strain:
+            sweat(img, a['head'][0] + 20, a['head'][1] - 150, t, hv)
+            for k in range(3):
+                x = a['head'][0] - 170 + k * 170
+                d.line([(x, a['head'][1] - 210 - 10 * math.sin(t * 30 + k)), (x + 12, a['head'][1] - 260)], fill=(255, 255, 255), width=10)
+        if t >= hu:
+            chip_at(img, '100+ lb', 560, 1150, t, hu, dot=(240, 90, 60))
+
+
+# 6  A round one can just be rolled, like a giant coin.
+class M6(Sc):
+    def events(self):
+        rl = ww(self, 'rolled,') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'round') - 0.05, 'pop', 0.35), (rl, 'swipe', 0.45), (rl + 0.1, 'rattle', 0.35),
+                (ww(self, 'coin.') - 0.05, 'cash', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1250)]
+    def plate(self):
+        im = manhole_street_plate(0)
+        cone(im, 1180, 1420, 260)
+        return im
+    def dyn(self, img, t):
+        rl = ww(self, 'rolled,') - 0.05
+        co = ww(self, 'coin.') - 0.05
+        # cover on its edge, rolling right-to-left across the road (front view = disc)
+        D = 780
+        x0, x1 = 860, 400
+        u = clamp01((t - rl + 0.2) / max(0.5, self.dur - rl))
+        x = x0 + (x1 - x0) * u
+        roll = -(x - x0) / (D / 2) * 57.3
+        floor = 2200
+        cyc = floor - D / 2
+        floor_shadow(img, x, floor + 6, D * 0.5, 0.45)
+        sp = cover_face(D, 'round', rot=roll)
+        sp = sp.resize((int(sp.width * 0.5), sp.height), Image.LANCZOS)
+        paste_at(img, sp, int(x - sp.width / 2), int(cyc - sp.height / 2))
+        if t >= rl:
+            speed_lines(img, x + 230, cyc, 160, t, n=5)
+            d = ImageDraw.Draw(img)
+            for k in range(4):
+                yy = cyc - 200 + k * 130
+                d.line([(x + 170, yy), (x + 330 + 40 * math.sin(t * 20 + k), yy)], fill=(255, 255, 255), width=10)
+        a = P(img, MWORK, x + 360, 2560, t, 'happy', talk=talk_frame(t), arm_l=110, arm_r=30, scale=0.88, look_dir=-1)
+        if t >= co:
+            # giant coin pop for comparison
+            u2 = ease_back(clamp01((t - co) / 0.3), 2)
+            r = 140 * u2
+            cx_, cy_ = 300, 1050
+            d = ImageDraw.Draw(img)
+            d.ellipse([cx_ - r, cy_ - r, cx_ + r, cy_ + r], fill=(240, 190, 60), outline=(170, 120, 30), width=10)
+            d.ellipse([cx_ - r * 0.75, cy_ - r * 0.75, cx_ + r * 0.75, cy_ + r * 0.75], outline=(255, 225, 120), width=8)
+            glint(d, cx_ + r * 0.5, cy_ - r * 0.5, 30)
+            d.text((cx_, cy_), '¢', font=font(max(10, int(170 * u2))), fill=(170, 120, 30), anchor='mm')
+
+
+# 7  Plus, workers never have to line up any corners to put it back.
+class M7(Sc):
+    def events(self):
+        pb = ww(self, 'back.') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'workers') - 0.05, 'pop', 0.35), (ww(self, 'line') - 0.05, 'tick', 0.4),
+                (ww(self, 'corners') - 0.05, 'buzzer', 0.25), (pb - 0.25, 'swipe', 0.35), (pb + 0.15, 'thud', 0.6), (pb + 0.3, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1150)]
+    def plate(self):
+        im = manhole_street_plate(1)
+        hole_top(im, SQ[0], SQ[1], SQD, SQS, 'round', lip=0.12)
+        cone(im, 160, 1320, 280)
+        cone(im, 1140, 1330, 280)
+        return im
+    def dyn(self, img, t):
+        cn = ww(self, 'corners') - 0.05
+        pb = ww(self, 'back.') - 0.05
+        cx, cy = SQ
+        land = pb + 0.15
+        if t < land:
+            u = clamp01((t - 0.0) / max(0.3, land))
+            put_cover(img, cx, cy - 330 * (1 - ease_in_out(u)) - 10, SQD, SQS, 'round', rot=t * 140, shadow=0.45)
+        else:
+            put_cover(img, cx, cy, SQD, SQS, 'round', rot=land * 140)
+            check(img, cx + 300, cy - 260, t, pb + 0.3, 90)
+        if cn <= t < pb - 0.2:
+            # little crossed-out square corner icon
+            d = ImageDraw.Draw(img)
+            u = ease_back(clamp01((t - cn) / 0.25), 2)
+            s = 120 * u
+            x0, y0 = 1010, 640
+            d.rectangle([x0 - s, y0 - s, x0 + s, y0 + s], outline=(255, 255, 255), width=14)
+            for (px, py) in ((x0 - s, y0 - s), (x0 + s, y0 - s), (x0 - s, y0 + s), (x0 + s, y0 + s)):
+                d.ellipse([px - 20, py - 20, px + 20, py + 20], fill=(255, 214, 60))
+            red_x(img, x0, y0, t, cn + 0.15, 110)
+        P(img, MWORK, 1010, 2600, t, 'smile' if t < land else 'proud', talk=talk_frame(t), arm_l=130 if t < land else 160,
+          arm_r=20, scale=0.92, look_dir=-1)
+        P(img, MWORK2, 290, 2600, t, 'happy', talk=False, arm_l=20, arm_r=40 if t < land else 160, scale=0.88, look_dir=1, phase=1.5)
+
+
+# 8  The biggest surprise? Microsoft famously asked this as a job interview question.
+class M8(Sc):
+    def events(self):
+        return [(0.03, 'riser', 0.3), (ww(self, 'surprise?') - 0.05, 'bigpop', 0.45), (ww(self, 'Microsoft') - 0.05, 'swipe', 0.35),
+                (ww(self, 'asked') - 0.05, 'pop', 0.4), (ww(self, 'job') - 0.05, 'tick', 0.4), (ww(self, 'question.') - 0.02, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1250), (ww(self, 'asked') - 0.1, 1.08, 1.12, CX, 1200)]
+    def plate(self):
+        return office_mh_plate()
+    def dyn(self, img, t):
+        ak = ww(self, 'asked') - 0.05
+        qu = ww(self, 'question.') - 0.02
+        # interviewer (back right) and candidate (front left)
+        P(img, MBOSS, 700, 2500, t, 'smile' if t < ak else 'wink', talk=talk_frame(t) if t < qu else False,
+          arm_l=120 if t >= ak else 30, arm_r=20, scale=0.92, look_dir=-1)
+        interview_desk(img, 1960)
+        a = P(img, MCAND, 330, 2700, t, 'smile' if t < ak else ('think' if t < qu else 'shocked'), talk=False,
+              arm_l=20, arm_r=40 if t < qu else 150, scale=0.92, look_dir=1, phase=1.0)
+        def inner(im, cx, cy, u):
+            put_cover(im, cx, cy + 10, 300, 0.62, rot=t * 20)
+            qmark(im, cx + 200, cy - 110, t, ak + 0.2, 0.7)
+        speech_card(img, 760, 920, 520, 380, t, ak, inner)
+        if t >= ak:
+            d = ImageDraw.Draw(img)
+            d.polygon([(860, 1110), (930, 1110), (960, 1240)], fill=(255, 255, 255), outline=(40, 40, 50))
+        if t >= qu:
+            qmark(img, a['head'][0] + 160, a['head'][1] - 260, t, qu, 0.9, (255, 255, 255))
+
+
+# 9  So now you know why manhole covers are almost always round.
+class M9(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'manhole') - 0.05, 'thud', 0.45), (ww(self, 'round.') - 0.05, 'chime', 0.4),
+                (ww(self, 'round.') + 0.3, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.06, 1.0, CX, 1120)]
+    def plate(self):
+        return manhole_street_plate(0)
+    def dyn(self, img, t):
+        rd = ww(self, 'round.') - 0.05
+        cone(img, 120, 1480, 260)
+        put_cover(img, HC[0], HC[1], HD, HSQ, rot=t * 6, shadow=0.5)
+        if t >= rd:
+            check(img, HC[0] + 380, HC[1] - 300, t, rd + 0.3, 100)
+        P(img, MGIRL, 1010, 2560, t, 'happy' if t < rd else 'proud', talk=talk_frame(t), arm_l=130 + 5 * math.sin(t * 7),
+          arm_r=160 if t >= rd else 25, scale=0.95, look_dir=-1)
+        P(img, MWORK, 260, 2600, t, 'smile', talk=False, arm_l=20, arm_r=150 if t >= rd else 30, scale=0.85, look_dir=1, phase=2.0)
+
+
+SCENES = [M0, M1, M2, M3, M4, M5, M6, M7, M8, M9]

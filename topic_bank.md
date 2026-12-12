@@ -29,7 +29,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why plug prongs have holes (15K, 23x, Factonomous Films) - done 2026-12-09 (told as myth vs truth; metal-savings theory left out)
 - [x] Why bathroom stall doors have a gap at the bottom (BigDanBabys) - done 2026-12-10 (deterrence/graffiti, toilet-paper sharing and Frank Lloyd Wright origin left out: single-source)
 - [x] Why nuts and bolts have six sides (148K, ExplainForge) - done 2026-12-11 (60-degree and 30-degree flipped-wrench figures left out; told with one-sixth turn, square vs octagon, hydrant pentagon twist)
-- [ ] Why manhole covers are round (31K, 19x, ShortCuts)
+- [x] Why manhole covers are round (31K, 19x, ShortCuts) - done 2026-12-12 (Reuleaux-triangle cover left out: myth; weight said as "often over a hundred pounds")
 - [ ] Why the bottom of highway walls is slanted (202K, 59x, Fantastic Architecture)
 - [ ] The real Flamin' Hot Cheetos story (5.2M, 352x, Madness Recap) - the famous janitor story is disputed by Frito-Lay; tell it as "the story everyone knows vs what Frito-Lay says"
 - [ ] How milk chocolate was invented (867K, BigDanBabys)
