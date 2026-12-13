@@ -1,32 +1,35 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why are manhole covers round? (2026-12-12)
-# Sources: Wikipedia "Manhole cover": round cover cannot fall through its circular opening; square might fall in if inserted
-#            diagonally; "lip" holding up the lid so the hole is smaller than the cover; round cover can be rolled; circular
-#            covers do not need to be rotated to align; cast iron covers can weigh 100 to 300 pounds; question made famous by
-#            Microsoft as a job-interview question.
-#          Mental Floss "Why Are Manhole Covers Round?": can't fall through; square/rectangular/oval could fall in diagonally;
-#            lip around the rim holds up the cover; "just roll them"; workers don't need to line up the covers with any angles.
-#          Live Science "Why are manhole covers round?": lip around edge; square could fall through if rotated diagonally;
-#            rolling; generally 200-300 pounds, concrete or cast iron; Microsoft interview question gained notoriety in the 1990s.
-#          Business Insider: circle can't fall through a hole shaped like itself; curve of constant width (same width any way you turn it).
-#          Reuleaux-triangle cover story left out (Eppstein: no evidence one was ever used).
-TITLE = "Why Manhole Covers Are Round 🕳️"
-HOOK_TEXT = "WHY ARE THEY\nROUND?"
+# Topic: The real Flamin' Hot Cheetos story (2026-12-13) - told as "the story everyone knows vs what Frito-Lay says"
+# Sources: Wikipedia "Richard Montanez": janitor at Frito-Lay's Rancho Cucamonga, Calif. plant; says a Cheetos machine broke and he
+#            took home unflavored snacks, seasoned them with spices akin to Mexican street corn (elote), called CEO Roger Enrico;
+#            LA Times (May 2021) investigation; Flamin' Hot test-marketed in 1990 (Chicago, Detroit...); Enrico did not join
+#            Frito-Lay until 1991; 2023 film "Flamin' Hot" directed by Eva Longoria; Montanez says his work went undocumented.
+#          Biography.com (2023): unflavored batch; Eva Longoria's directorial debut; Frito-Lay: created at its Texas corporate HQ;
+#            Lynne Greenfeld got the assignment in 1989; Enrico arrived early 1991, "nearly six months after the Flamin' Hot
+#            products were already invented".
+#          D Magazine (May 2021): team "starting in 1989, in the corporate offices of Frito-Lay's headquarters in Plano, Texas";
+#            Frito-Lay: "None of our records show that Richard was involved in any capacity in the Flamin' Hot test market".
+#          Dallas Morning News (May 18, 2021): Frito-Lay calls it an "urban legend"; Montanez disputes it.
+#          NPR (2021, editor's note): first products on sale in the Midwest; Frito-Lay later said "He was a part of it."
+TITLE = "Who Really Invented Flamin' Hot Cheetos? \U0001F525"
+HOOK_TEXT = "WHO REALLY\nINVENTED THEM?"
+
+NUM = {"2021,": "twenty twenty-one,", "1989.": "nineteen eighty-nine.", "1990.": "nineteen ninety.", "1991.": "nineteen ninety-one."}
 
 def ws(text):
-    return [W(x) for x in text.split()]
+    return [W(x, NUM.get(x)) for x in text.split()]
 
 SENTENCES = [
-    ws("Why are manhole covers almost always round?"),
-    ws("It's not just because circles look nice."),
-    ws("The lid rests on a little lip, so the hole is a bit smaller than the lid."),
-    ws("Now try a square lid. Tip it up, turn it diagonally, and it drops right in."),
-    ws("A circle is the same width every way you turn it, so it can never fall through."),
-    ws("And these lids are heavy, often over a hundred pounds of iron."),
-    ws("A round one can just be rolled, like a giant coin."),
-    ws("Plus, workers never have to line up any corners to put it back."),
-    ws("The biggest surprise? Microsoft famously asked this as a job interview question."),
-    ws("So now you know why manhole covers are almost always round."),
+    ws("Who really invented Flamin' Hot Cheetos?"),
+    ws("Most people say it was a factory janitor."),
+    ws("Richard Montañez says a machine broke, leaving a batch of Cheetos with no cheese dust."),
+    ws("He says he spiced them up like Mexican street corn and pitched them to the CEO."),
+    ws("It even became a movie by Eva Longoria."),
+    ws("But in 2021, Frito-Lay said its records tell a different story."),
+    ws("A team at its Texas headquarters started on Flamin' Hot in 1989."),
+    ws("And they were already being tested in stores in 1990."),
+    ws("The twist? That CEO didn't even join Frito-Lay until 1991."),
+    ws("Montañez says his part just never got written down. So who do you think really invented Flamin' Hot Cheetos?"),
 ]

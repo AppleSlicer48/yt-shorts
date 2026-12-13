@@ -12429,3 +12429,716 @@ class M9(Sc):
 
 
 SCENES = [M0, M1, M2, M3, M4, M5, M6, M7, M8, M9]
+
+
+# ======================================================================================
+# The real Flamin' Hot Cheetos story (2026-12-13) - generic puffs and bags, no logos/mascots
+# ======================================================================================
+PUFF_O = (246, 142, 36)
+PUFF_R = (214, 38, 30)
+PUFF_PALE = (238, 214, 160)
+FJAN = dict(PRESETS['worker'], skin='tan', hair='short', hair_color=(35, 25, 20), hat='cap', hat_color=(50, 70, 110),
+            top=(95, 120, 150), bottom=(70, 85, 110), mustache=True)
+FGIRL = dict(PRESETS['girl'], top=(250, 120, 170), bottom=(70, 100, 180), hair_color=(80, 45, 28))
+FFRIEND = dict(PRESETS['girl'], skin='brown', hair='curly', hair_color=(30, 20, 15), top=(255, 200, 70), bottom=(60, 70, 120))
+FCEO = dict(PRESETS['boss'], skin='light', hair='side', hair_color=(120, 120, 125), glasses=True)
+FTEAM1 = dict(PRESETS['woman'], skin='light', hair='long', hair_color=(150, 90, 40), top=(70, 120, 200), bottom=(50, 55, 70), dress=False)
+FTEAM2 = dict(PRESETS['scientist'], skin='brown', hair='short', hair_color=(30, 25, 20))
+FTEAM3 = dict(PRESETS['boss'], skin='tan', hair='short', hair_color=(50, 35, 25), top=(150, 60, 60), tie=(240, 200, 60))
+
+_PF = {}
+def puff(L=400, col=PUFF_O, seed=1, dust=True):
+    """Generic curly corn puff: lumpy, bent, with seasoning specks."""
+    key = (int(L), col, seed, dust)
+    if key in _PF:
+        return _PF[key]
+    rng = np.random.RandomState(seed)
+    w, h = int(L * 1.15), int(L * 0.75)
+    im, d = _ss(w, h)
+    s = SS
+    pts = []
+    n = 26
+    bend = rng.uniform(0.18, 0.3)
+    for k in range(n):
+        u = k / (n - 1)
+        x = (0.1 + 0.8 * u) * w * s
+        y = (0.55 - bend * math.sin(u * math.pi) * 1.4 + 0.06 * math.sin(u * 11 + seed)) * h * s
+        pts.append((x, y))
+    rads = [L * s * (0.11 + 0.05 * rng.rand()) * (0.75 + 0.25 * math.sin(k / (n - 1) * math.pi)) for k in range(n)]
+    for (x, y), r in zip(pts, rads):
+        d.ellipse([x - r * 1.08, y - r * 1.08 + 4 * s, x + r * 1.08, y + r * 1.08 + 4 * s], fill=dk(col, 0.7))
+    for (x, y), r in zip(pts, rads):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+    for (x, y), r in zip(pts, rads):
+        d.ellipse([x - r * 0.55, y - r * 0.75, x + r * 0.2, y - r * 0.2], fill=lt(col, 0.25))
+    if dust:
+        spk = dk(col, 0.62) if col != PUFF_PALE else (225, 195, 135)
+        for _ in range(int(L * 0.5)):
+            k = rng.randint(n)
+            x, y = pts[k]
+            r = rads[k] * rng.uniform(0, 0.9)
+            a = rng.uniform(0, 6.28)
+            px, py = x + math.cos(a) * r, y + math.sin(a) * r
+            rr = rng.uniform(1.5, 4) * s * L / 400
+            d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=spk)
+    _PF[key] = _down(im)
+    return _PF[key]
+
+
+_HB = {}
+def hot_bag(w=600, col=(200, 30, 35), label='HOT!'):
+    """Generic red spicy-puff bag (no logo, no mascot)."""
+    key = (int(w), col, label)
+    if key in _HB:
+        return _HB[key]
+    h = int(w * 1.4)
+    im, d = _ss(w, h)
+    s = SS
+    W_, H_ = w * s, h * s
+    for yc in (0.0, 0.93):
+        y0 = H_ * yc
+        d.rectangle([W_ * 0.05, y0, W_ * 0.95, y0 + H_ * 0.07], fill=dk(col, 0.8))
+        for k in range(20):
+            x = W_ * 0.05 + W_ * 0.9 * k / 20
+            d.line([(x, y0), (x, y0 + H_ * 0.07)], fill=dk(col, 0.6), width=int(2 * s))
+    body = [(W_ * 0.05, H_ * 0.07), (W_ * 0.95, H_ * 0.07), (W_ * 0.99, H_ * 0.5), (W_ * 0.95, H_ * 0.93), (W_ * 0.05, H_ * 0.93), (W_ * 0.01, H_ * 0.5)]
+    d.polygon(body, fill=col)
+    d.polygon([(W_ * 0.1, H_ * 0.09), (W_ * 0.26, H_ * 0.09), (W_ * 0.2, H_ * 0.91), (W_ * 0.09, H_ * 0.91)], fill=lt(col, 0.18))
+    d.polygon([(W_ * 0.82, H_ * 0.09), (W_ * 0.95, H_ * 0.09), (W_ * 0.98, H_ * 0.5), (W_ * 0.95, H_ * 0.91), (W_ * 0.85, H_ * 0.91)], fill=dk(col, 0.85))
+    # flame band at bottom
+    fl = []
+    for k in range(9):
+        x = W_ * (0.04 + 0.92 * k / 8)
+        fl.append((x, H_ * (0.62 if k % 2 == 0 else 0.7)))
+    d.polygon(fl + [(W_ * 0.96, H_ * 0.92), (W_ * 0.04, H_ * 0.92)], fill=(250, 140, 30))
+    fl2 = [(x, y + H_ * 0.07) for x, y in fl]
+    d.polygon(fl2 + [(W_ * 0.96, H_ * 0.92), (W_ * 0.04, H_ * 0.92)], fill=(255, 205, 50))
+    # label banner
+    d.rounded_rectangle([W_ * 0.16, H_ * 0.12, W_ * 0.84, H_ * 0.3], int(30 * s), fill=(255, 225, 60), outline=dk(col, 0.5), width=int(5 * s))
+    f = font(int(w * 0.13 * s))
+    tw = f.getlength(label)
+    d.text((W_ / 2 - tw / 2, H_ * 0.13), label, font=f, fill=col, stroke_width=int(3 * s), stroke_fill=(255, 255, 255))
+    out = _down(im)
+    for k, (fx, fy, rot) in enumerate(((0.38, 0.46, 20), (0.6, 0.5, -15), (0.48, 0.58, 5))):
+        put(out, puff(int(w * 0.42), PUFF_R, seed=10 + k), w * fx, h * fy, 1.0, rot)
+    _HB[key] = out
+    return out
+
+
+def thought(img, cx, cy, r, t, t0, inner=None, tail=None):
+    """Cloud thought bubble with optional drawing and tail toward (x,y)."""
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    d = ImageDraw.Draw(img)
+    if tail:
+        for k, f in enumerate((0.35, 0.6, 0.8)):
+            x = tail[0] + (cx - tail[0]) * f * 0.8
+            y = tail[1] + (cy - tail[1]) * f * 0.8
+            rr = (16 + 12 * k) * u
+            d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255), outline=(40, 40, 50), width=5)
+    R = r * u
+    for k in range(9):
+        a = k * 2 * math.pi / 9
+        px, py = cx + math.cos(a) * R * 0.78, cy + math.sin(a) * R * 0.62
+        d.ellipse([px - R * 0.38, py - R * 0.38, px + R * 0.38, py + R * 0.38], fill=(40, 40, 50))
+    for k in range(9):
+        a = k * 2 * math.pi / 9
+        px, py = cx + math.cos(a) * R * 0.78, cy + math.sin(a) * R * 0.62
+        d.ellipse([px - R * 0.35, py - R * 0.35, px + R * 0.35, py + R * 0.35], fill=(255, 255, 255))
+    d.ellipse([cx - R * 0.85, cy - R * 0.68, cx + R * 0.85, cy + R * 0.68], fill=(255, 255, 255))
+    if inner and u > 0.7:
+        inner(img, cx, cy, u)
+
+
+def elote(img, cx, cy, L=300, rot=-30):
+    lay, d = _ss(L, L)
+    s = SS
+    c = L * s / 2
+    d.rectangle([c - L * s * 0.03, c + L * s * 0.15, c + L * s * 0.03, c + L * s * 0.48], fill=(205, 170, 120))
+    d.ellipse([c - L * s * 0.15, c - L * s * 0.45, c + L * s * 0.15, c + L * s * 0.22], fill=(245, 210, 70), outline=(190, 150, 40), width=int(4 * s))
+    rng = np.random.RandomState(3)
+    for k in range(40):
+        x = c + rng.uniform(-0.11, 0.11) * L * s
+        y = c + rng.uniform(-0.38, 0.16) * L * s
+        r = rng.uniform(3, 7) * s * L / 300
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(210, 40, 30) if k % 2 else (250, 250, 240))
+    sp = _down(lay)
+    put(img, sp, cx, cy, 1.0, rot)
+
+
+def shaker(img, cx, cy, ang=0, s=1.0, col=(210, 40, 30)):
+    lay, d = _ss(160 * s, 260 * s)
+    S_ = SS
+    w, h = 160 * s * S_, 260 * s * S_
+    d.rounded_rectangle([w * 0.18, h * 0.22, w * 0.82, h * 0.97], int(20 * S_), fill=(250, 248, 240), outline=(60, 60, 70), width=int(5 * S_))
+    d.rectangle([w * 0.18, h * 0.5, w * 0.82, h * 0.97], fill=col)
+    d.rounded_rectangle([w * 0.22, h * 0.03, w * 0.78, h * 0.24], int(14 * S_), fill=(200, 200, 205), outline=(60, 60, 70), width=int(5 * S_))
+    for k in range(3):
+        d.ellipse([w * (0.33 + 0.15 * k) - 6 * S_, h * 0.1 - 6 * S_, w * (0.33 + 0.15 * k) + 6 * S_, h * 0.1 + 6 * S_], fill=(60, 60, 70))
+    put(img, _down(lay), cx, cy, 1.0, ang)
+
+
+def mop(img, hand, t, L=520):
+    d = ImageDraw.Draw(img)
+    hx, hy = hand
+    ex = hx - 60 + 50 * math.sin(t * 5)
+    ey = hy + L
+    d.line([(hx, hy - 120), (ex, ey)], fill=(170, 120, 70), width=18)
+    for k in range(9):
+        a = math.radians(200 + k * 17)
+        d.line([(ex, ey), (ex + math.cos(a) * -90 + (k - 4) * 8, ey + 70 + 10 * (k % 2))], fill=(235, 235, 225), width=14)
+    d.rectangle([hx - 10, hy + L * 0.95 + 70, hx + 210, hy + L + 110], fill=(255, 200, 40))  # wet-floor-ish bucket base
+    d.rectangle([hx + 40, hy + L - 30, hx + 200, hy + L + 95], fill=(240, 190, 40), outline=(150, 110, 20), width=6)
+
+
+def popcorn_tub(img, cx, cy, s=1.0):
+    d = ImageDraw.Draw(img)
+    w, h = 220 * s, 280 * s
+    for k in range(9):
+        x = cx - w * 0.45 + k * w * 0.11
+        y = cy - h / 2 - 20 * s - 18 * s * (k % 3)
+        d.ellipse([x - 32 * s, y - 28 * s, x + 32 * s, y + 28 * s], fill=(255, 245, 210), outline=(220, 200, 150), width=3)
+    d.polygon([(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w * 0.38, cy + h / 2), (cx - w * 0.38, cy + h / 2)], fill=(250, 250, 250))
+    for k in range(5):
+        x0 = cx - w / 2 + k * w / 5
+        if k % 2 == 0:
+            d.polygon([(x0, cy - h / 2), (x0 + w / 5, cy - h / 2), (x0 + w / 5 - w * 0.025 * (2 - k + 0.5), cy + h / 2), (x0 - w * 0.025 * (2 - k), cy + h / 2)], fill=(220, 50, 50))
+
+
+def clapper(img, cx, cy, t, t0, s=1.0):
+    d = ImageDraw.Draw(img)
+    w, h = 360 * s, 260 * s
+    d.rectangle([cx - w / 2, cy - h / 2 + 60 * s, cx + w / 2, cy + h / 2], fill=(35, 35, 40), outline=(240, 240, 240), width=6)
+    for k in range(3):
+        d.line([(cx - w / 2 + 20, cy - h / 2 + 120 * s + k * 50 * s), (cx + w / 2 - 20, cy - h / 2 + 120 * s + k * 50 * s)], fill=(240, 240, 240), width=4)
+    ang = 0 if t >= t0 + 0.12 else (25 if t < t0 else 25 * (1 - (t - t0) / 0.12))
+    a = math.radians(-ang)
+    ox, oy = cx - w / 2, cy - h / 2 + 60 * s
+    pts0 = [(0, 0), (w, 0), (w, -50 * s), (0, -50 * s)]
+    pts = [(ox + x * math.cos(a) - y * math.sin(a), oy + x * math.sin(a) + y * math.cos(a)) for x, y in pts0]
+    d.polygon(pts, fill=(240, 240, 240), outline=(35, 35, 40))
+    for k in range(5):
+        x = k * w / 5
+        q = [(x, 0), (x + w / 10, 0), (x + w / 5, -50 * s), (x + w / 10, -50 * s)]
+        d.polygon([(ox + px * math.cos(a) - py * math.sin(a), oy + px * math.sin(a) + py * math.cos(a)) for px, py in q], fill=(35, 35, 40))
+
+
+def file_cabinet(img, x0, y0, w=300, h=700, open_=0.0):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, x0 + w / 2, y0 + h + 10, w * 0.9, 0.3)
+    d.rectangle([x0, y0, x0 + w, y0 + h], fill=(150, 160, 170), outline=(90, 95, 105), width=8)
+    for k in range(3):
+        yy = y0 + 20 + k * (h - 40) / 3
+        dx = 120 * open_ if k == 0 else 0
+        d.rectangle([x0 + 18 + dx, yy, x0 + w - 18 + dx, yy + (h - 40) / 3 - 18], fill=(175, 185, 195), outline=(90, 95, 105), width=6)
+        d.rounded_rectangle([x0 + w / 2 - 50 + dx, yy + 40, x0 + w / 2 + 50 + dx, yy + 64], 10, fill=(90, 95, 105))
+        if k == 0 and open_ > 0:
+            for j in range(6):
+                d.rectangle([x0 + 40 + dx + j * 36, yy - 40, x0 + 66 + dx + j * 36, yy + 10], fill=(240, 220, 150) if j % 2 else (250, 245, 235), outline=(160, 140, 90), width=3)
+
+
+def folder(img, cx, cy, t, t0, w=420, stamp=None, s0=None):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    W_, H_ = w * u, w * 0.72 * u
+    d.rounded_rectangle([cx - W_ / 2 + 14, cy - H_ / 2 + 18, cx + W_ / 2 + 14, cy + H_ / 2 + 18], 16, fill=(0, 0, 0, 80))
+    d.rounded_rectangle([cx - W_ / 2, cy - H_ / 2 - 30 * u, cx - W_ / 2 + 150 * u, cy - H_ / 2 + 10], 12, fill=(230, 185, 90))
+    d.rounded_rectangle([cx - W_ / 2, cy - H_ / 2, cx + W_ / 2, cy + H_ / 2], 16, fill=(240, 200, 105), outline=(170, 130, 60), width=6)
+    d.rectangle([cx - W_ * 0.4, cy - H_ * 0.52, cx + W_ * 0.42, cy - H_ * 0.3], fill=(252, 250, 244))
+    for k in range(4):
+        d.line([(cx - W_ * 0.35, cy - H_ * 0.15 + k * H_ * 0.15), (cx + W_ * (0.35 - 0.1 * (k % 2)), cy - H_ * 0.15 + k * H_ * 0.15)], fill=(170, 130, 60), width=8)
+    img.alpha_composite(lay)
+
+
+def texas(img, cx, cy, s=1.0, col=(240, 140, 60)):
+    pts = [(-0.4, -0.85), (0.0, -0.85), (0.0, -0.4), (0.2, -0.38), (0.45, -0.33), (0.62, -0.3), (0.65, 0.05), (0.72, 0.25),
+           (0.6, 0.4), (0.35, 0.55), (0.2, 0.7), (0.12, 1.0), (-0.05, 0.95), (-0.2, 0.7), (-0.35, 0.45), (-0.48, 0.3),
+           (-0.62, 0.35), (-0.78, 0.2), (-0.95, -0.05), (-0.4, -0.05)]
+    d = ImageDraw.Draw(img)
+    P_ = [(cx + x * 240 * s, cy + y * 240 * s) for x, y in pts]
+    d.polygon([(x + 10, y + 12) for x, y in P_], fill=(0, 0, 0, 60))
+    d.polygon(P_, fill=col, outline=(255, 255, 255))
+    d.line(P_ + [P_[0]], fill=(255, 255, 255), width=8)
+    # star roughly at north Texas
+    sx, sy = cx + 0.25 * 240 * s, cy - 0.15 * 240 * s
+    st = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = (34 if k % 2 == 0 else 14) * s
+        st.append((sx + math.cos(a) * r, sy + math.sin(a) * r))
+    d.polygon(st, fill=(255, 230, 70), outline=(150, 80, 20))
+
+
+def year_badge(img, cx, cy, year, t, t0, col=(220, 60, 70)):
+    """Calendar that pops in (uses calendar())."""
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 2)
+    lay = Image.new('RGBA', (520, 620), (0, 0, 0, 0))
+    calendar(lay, 260, 330, year, t)
+    put(img, lay, cx, cy, 0.6 + 0.4 * u, 4 * math.sin(t * 3))
+
+
+def timeline(img, y, t, marks, x0=110, x1=1186):
+    """marks: list of (year, t_on, icon_fn) -> dots on a line."""
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0 - 40, y - 150, x1 + 40, y + 190], 30, fill=(255, 255, 255, 235), outline=(40, 40, 50), width=6)
+    d.line([(x0, y), (x1, y)], fill=(60, 60, 70), width=14)
+    n = len(marks)
+    for k, (yr, ton, icon, col) in enumerate(marks):
+        x = x0 + 80 + k * (x1 - x0 - 160) / (n - 1)
+        on = t >= ton
+        r = 34 if on else 22
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col if on else (200, 200, 205), outline=(40, 40, 50), width=6)
+        f = font(64)
+        d.text((x, y + 100), str(yr), font=f, fill=(40, 40, 50) if on else (170, 170, 175), anchor='mm')
+        if on and icon:
+            icon(img, x, y - 90, clamp01((t - ton) / 0.3))
+
+
+# ---------------------------------------------------------------- scenes
+BAGC = (CX, 1060)
+
+
+# 0  Who really invented Flamin' Hot Cheetos?
+class F0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'really') - 0.05, 'swipe', 0.3), (ww(self, 'invented') - 0.05, 'pop', 0.4),
+                (ww(self, "Flamin'") - 0.05, 'sizzle', 0.4), (ww(self, 'Cheetos?') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, CX, 1150)]
+    def plate(self):
+        return room_plate()
+    def dyn(self, img, t):
+        inv = ww(self, 'invented') - 0.05
+        fl = ww(self, "Flamin'") - 0.05
+        ch = ww(self, 'Cheetos?') - 0.03
+        floor_shadow(img, 540, 1800, 700, 0.4)
+        put(img, hot_bag(720), 520 + 6 * math.sin(t * 2), 1290, 1.0, -6 + 2 * math.sin(t * 2.5))
+        if t >= fl:
+            flames(img, 520, 1720, t, w=600, n=8)
+        # giant single puff front-right, circled from frame 0
+        u = 1.0 + 0.12 * math.exp(-max(0.0, t - inv) * 6) * (t >= inv)
+        px, py = 900, 1010
+        put(img, puff(580, PUFF_R, seed=3), px, py, u, 28 + 4 * math.sin(t * 3))
+        ering(img, px, py, 340, 230, t, -0.3, col=(255, 214, 40), width=16)
+        arrow(img, 1200, 1400, 1100, 1250, t, -0.3, col=(255, 214, 40))
+        if t >= ch:
+            d = ImageDraw.Draw(img)
+            for k in range(3):
+                a = math.radians(k * 120 + t * 90)
+                glint(d, px + math.cos(a) * 340, py + math.sin(a) * 230, 26 + 8 * math.sin(t * 9 + k))
+        P(img, FGIRL, 1020, 2600, t, 'think' if t < ch else 'shocked', talk=talk_frame(t),
+          arm_l=128 + 6 * math.sin(t * 7), arm_r=20 if t < ch else 150, scale=0.95, look_dir=-1)
+
+
+# 1  Most people say it was a factory janitor.
+class F1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'people') - 0.05, 'pop', 0.35), (ww(self, 'factory') - 0.05, 'rattle', 0.3),
+                (ww(self, 'janitor.') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.02, 1.08, CX, 1250), (ww(self, 'factory') - 0.1, 1.12, 1.16, 760, 1300)]
+    def plate(self):
+        im = factory_plate()
+        return im
+    def dyn(self, img, t):
+        pe = ww(self, 'people') - 0.05
+        fa = ww(self, 'factory') - 0.05
+        ja = ww(self, 'janitor.') - 0.03
+        conveyor(img, 1500, t, 220)
+        for k in range(7):
+            x = (k * 190 + t * 220) % (PW + 200) - 100
+            put(img, puff(170, PUFF_O, seed=k + 1), x, 1450, 1.0, (k * 37) % 60 - 30)
+        a = P(img, FJAN, 820, 2620, t, 'smile' if t < ja else 'happy', talk=False, arm_l=40 + 10 * math.sin(t * 5),
+              arm_r=40 + 10 * math.sin(t * 5), scale=0.92, look_dir=-1, phase=1.0)
+        d = ImageDraw.Draw(img)
+        hx, hy = a['hand_l']
+        ex = hx - 120 + 60 * math.sin(t * 5)
+        d.line([(hx + 40, hy - 260), (ex, 2290)], fill=(170, 120, 70), width=20)
+        for k in range(9):
+            d.line([(ex, 2280), (ex - 110 + k * 27, 2304)], fill=(235, 235, 225), width=16)
+        if t >= ja:
+            for k in range(4):
+                a2 = math.radians(k * 90 + t * 60)
+                glint(d, a['head'][0] + math.cos(a2) * 250, a['head'][1] - 120 + math.sin(a2) * 140, 24)
+        if t >= pe:
+            u = ease_back(clamp01((t - pe) / 0.3), 2)
+            P(img, FFRIEND, 230, 2640, t, 'happy', talk=talk_frame(t), arm_l=20, arm_r=150 if t >= ja else 110,
+              scale=0.85 * max(0.2, u), look_dir=1, phase=2.0)
+
+
+# 2  Richard Montañez says a machine broke, leaving a batch of Cheetos with no cheese dust.
+class F2(Sc):
+    def events(self):
+        br = ww(self, 'broke,') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'Richard') - 0.05, 'pop', 0.4), (ww(self, 'machine') - 0.05, 'rattle', 0.45),
+                (br, 'crack', 0.5), (br + 0.15, 'boom', 0.35), (ww(self, 'batch') - 0.05, 'bloop', 0.4),
+                (ww(self, 'no') - 0.05, 'buzzer', 0.3), (ww(self, 'dust.') - 0.03, 'tick', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, 'broke,') - 0.1, 1.1, 1.14, 520, 1150),
+                (ww(self, 'batch') - 0.1, 1.15, 1.2, 600, 1350)]
+    def plate(self):
+        return factory_plate()
+    def dyn(self, img, t):
+        ri = ww(self, 'Richard') - 0.05
+        br = ww(self, 'broke,') - 0.05
+        ba = ww(self, 'batch') - 0.05
+        no = ww(self, 'no') - 0.05
+        broken = t >= br
+        # seasoning drum (tumbler) over the conveyor
+        d = ImageDraw.Draw(img)
+        sh = (8 * math.sin(t * 60)) if broken and t < br + 0.8 else 0
+        dx = 600 + sh
+        d.rectangle([dx - 330, 900, dx + 330, 1300], fill=(205, 210, 218), outline=(110, 115, 125), width=10)
+        d.ellipse([dx - 90, 1000, dx + 90, 1180], fill=(60, 64, 72))
+        ang = 0 if broken else t * 6
+        for k in range(4):
+            a = ang + k * math.pi / 2
+            d.line([(dx, 1090), (dx + math.cos(a) * 80, 1090 + math.sin(a) * 80)], fill=(255, 150, 40) if not broken else (120, 120, 120), width=14)
+        d.rectangle([dx + 200, 940, dx + 300, 1000], fill=(60, 200, 90) if not broken else (230, 40, 40))
+        d.polygon([(dx - 120, 1300), (dx + 120, 1300), (dx + 60, 1400), (dx - 60, 1400)], fill=(170, 175, 185), outline=(110, 115, 125))
+        if not broken:
+            for k in range(14):
+                yy = 1400 + ((t * 300 + k * 23) % 100)
+                d.ellipse([dx - 50 + (k * 37) % 100 - 6, yy - 6, dx - 50 + (k * 37) % 100 + 6, yy + 6], fill=(250, 150, 30))
+        else:
+            steam(img, dx, 900, t, 3, 280)
+            bang(img, dx + 250, 960, t, br, 120)
+        conveyor(img, 1500, t if not broken else br + (t - br) * 0.4, 220)
+        for k in range(7):
+            tt = t if not broken else br + (t - br) * 0.4
+            x = (k * 190 + tt * 220) % (PW + 200) - 100
+            col = PUFF_O if (x < dx - 60 and not (t >= ba)) else PUFF_PALE
+            if not broken:
+                col = PUFF_O if x > dx else PUFF_PALE
+            put(img, puff(170, col, seed=k + 1), x, 1450, 1.0, (k * 37) % 60 - 30)
+        if t >= no:
+            # pale puff close-up with crossed-out dust
+            put(img, puff(420, PUFF_PALE, seed=4), 340, 760, 1.0, 15)
+            ering(img, 340, 760, 270, 190, t, no, col=(255, 214, 40), width=14)
+        chip_at(img, 'RICHARD MONTAÑEZ', 640, 720 if t < no else 600, t, ri, dot=(60, 130, 230)) if t < no else None
+        P(img, FJAN, 1050, 2620, t, 'smile' if t < br else ('shocked' if t < ba else 'think'), talk=talk_frame(t),
+          arm_l=60 if t < br else 150, arm_r=30 if t < br else 150, scale=0.9, look_dir=-1)
+
+
+# 3  He says he spiced them up like Mexican street corn and pitched them to the CEO.
+class F3(Sc):
+    def events(self):
+        sp = ww(self, 'spiced') - 0.05
+        return [(0.03, 'swipe', 0.3), (sp, 'rattle', 0.45), (sp + 0.5, 'sizzle', 0.4), (ww(self, 'Mexican') - 0.05, 'pop', 0.4),
+                (ww(self, 'corn') - 0.03, 'chime', 0.35), (ww(self, 'pitched') - 0.05, 'swipe', 0.35), (ww(self, 'CEO.') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1250), (ww(self, 'pitched') - 0.1, 1.04, 1.1, 700, 1150)]
+    def plate(self):
+        im = counter_kitchen_plate()
+        return im
+    def dyn(self, img, t):
+        sp = ww(self, 'spiced') - 0.05
+        mx = ww(self, 'Mexican') - 0.05
+        pi = ww(self, 'pitched') - 0.05
+        red = clamp01((t - sp - 0.3) / 1.2)
+        # bowl of puffs on the counter
+        d = ImageDraw.Draw(img)
+        floor_shadow(img, 470, 1640, 560, 0.35)
+        for k in range(6):
+            col = tuple(int(PUFF_PALE[i] + (PUFF_R[i] - PUFF_PALE[i]) * clamp01(red * 1.4 - k * 0.08)) for i in range(3))
+            put(img, puff(220, col, seed=20 + k), 330 + (k % 3) * 140, 1470 - (k // 3) * 70, 1.0, (k * 47) % 80 - 40)
+        d.chord([180, 1360, 760, 1700], 0, 180, fill=(70, 150, 200), outline=(40, 90, 130), width=8)
+        a = P(img, FJAN, 960, 2560, t, 'happy' if t < pi else 'proud', talk=talk_frame(t),
+              arm_l=110 + (14 * math.sin(t * 16) if sp <= t < pi else 0), arm_r=25 if t < pi else 150, scale=0.92, look_dir=-1)
+        if t >= sp and t < pi + 0.3:
+            hx, hy = a['hand_l']
+            shaker(img, hx - 20, hy - 40, 150 + 10 * math.sin(t * 16), 1.0)
+            for k in range(14):
+                ph = (t * 2 + k / 14) % 1
+                x = hx - 80 - 140 * ph + 30 * math.sin(k)
+                y = hy + 20 + 260 * ph
+                d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(200, 35, 25))
+        if t >= mx:
+            thought(img, 380, 780, 260, t, mx, inner=lambda im, cx, cy, u: elote(im, cx, cy, 380, -25), tail=(780, 1250))
+        if t >= pi:
+            def inner(im, cx, cy, u):
+                spr, anc = person(**FCEO, expr='shocked' if t > pi + 0.8 else 'smile', talk=False, arm_l=20, arm_r=40, scale=0.38)
+                paste_person(im, spr, anc, cx, cy + 270)
+            speech_card(img, 330, 1130, 470, 420, t, pi, inner) if False else None
+            # phone call: CEO in a pop-up window top-right
+            u = ease_back(clamp01((t - pi) / 0.3), 2)
+            cx, cy = 1000, 860
+            ww_, hh = 420 * u, 470 * u
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([cx - ww_ / 2, cy - hh / 2, cx + ww_ / 2, cy + hh / 2], 40, fill=(250, 250, 245), outline=(40, 40, 50), width=8)
+            if u > 0.7:
+                d.rounded_rectangle([cx - ww_ / 2 + 20, cy - hh / 2 + 20, cx + ww_ / 2 - 20, cy + hh / 2 - 20], 30, fill=(205, 225, 240))
+                spr, anc = person(**FCEO, expr='shocked' if t > pi + 0.8 else 'smile', talk=False, arm_l=20, arm_r=40, scale=0.34)
+                lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+                paste_person(lay, spr, anc, cx, cy + 330)
+                m = Image.new('L', img.size, 0)
+                ImageDraw.Draw(m).rounded_rectangle([cx - ww_ / 2 + 20, cy - hh / 2 + 20, cx + ww_ / 2 - 20, cy + hh / 2 - 20], 30, fill=255)
+                lay.putalpha(Image.fromarray(np.minimum(np.array(lay.getchannel('A')), np.array(m))))
+                img.alpha_composite(lay)
+                d = ImageDraw.Draw(img)
+                d.text((cx, cy - hh / 2 + 60), 'CEO', font=font(56), fill=(40, 40, 50), anchor='mm', stroke_width=6, stroke_fill=(255, 255, 255))
+            # phone in janitor's hand
+            hx, hy = a['hand_r']
+            d.rounded_rectangle([hx - 40, hy - 150, hx + 40, hy], 16, fill=(40, 40, 50), outline=(200, 200, 210), width=5)
+            for k in range(3):
+                r = 50 + 34 * k + 10 * ((t * 3) % 1)
+                d.arc([hx - r, hy - 75 - r, hx + r, hy - 75 + r], -60, 0, fill=(255, 255, 255), width=8)
+
+
+# 4  It even became a movie by Eva Longoria.
+class F4(Sc):
+    def events(self):
+        mv = ww(self, 'movie') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'even') - 0.05, 'riser', 0.3), (mv, 'tape', 0.4), (mv + 0.12, 'thud', 0.4),
+                (ww(self, 'Eva') - 0.05, 'party', 0.35), (ww(self, 'Longoria.') + 0.2, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1200)]
+    def plate(self):
+        im = stage_plate()
+        d = ImageDraw.Draw(im)
+        # theater seats rows at bottom
+        for r in range(3):
+            y = 1750 + r * 190
+            for k in range(-1, 8):
+                x = k * 190 + (95 if r % 2 else 0)
+                d.rounded_rectangle([x, y, x + 170, y + 230], 40, fill=(150, 30, 40), outline=(90, 15, 25), width=6)
+                d.rounded_rectangle([x + 15, y + 30, x + 155, y + 120], 30, fill=(175, 45, 55))
+        return im
+    def dyn(self, img, t):
+        mv = ww(self, 'movie') - 0.05
+        ev = ww(self, 'Eva') - 0.05
+        # curtain opens to show a screen
+        u = ease_in_out(clamp01((t - 0.1) / 0.8))
+        d = ImageDraw.Draw(img)
+        sx0, sy0, sx1, sy1 = 140, 640, 1156, 1360
+        d.rectangle([sx0 - 20, sy0 - 20, sx1 + 20, sy1 + 20], fill=(30, 30, 35))
+        d.rectangle([sx0, sy0, sx1, sy1], fill=(250, 240, 220))
+        # on screen: janitor cartoon with flames + bag
+        scr = Image.new('RGBA', (sx1 - sx0, sy1 - sy0), (255, 200, 120, 255))
+        sd = ImageDraw.Draw(scr)
+        for k in range(12):
+            sd.rectangle([k * 90, 0, k * 90 + 45, scr.height], fill=(255, 185, 105))
+        flames(scr, scr.width / 2, scr.height + 40, t, w=900, n=9)
+        put(scr, hot_bag(300), 300, 380, 1.0, -8 + 4 * math.sin(t * 3))
+        spr, anc = person(**FJAN, expr='proud', talk=False, arm_l=150, arm_r=150 if t % 0.8 < 0.4 else 120, scale=0.55)
+        paste_person(scr, spr, anc, 700, scr.height + 200)
+        paste_at(img, scr, sx0, sy0)
+        # curtains sliding
+        cw = int((PW / 2) * (1 - u)) + 60
+        for side in (0, 1):
+            x0 = 0 if side == 0 else PW - cw
+            d.rectangle([x0, 0, x0 + cw, 1720], fill=(150, 25, 40))
+            for k in range(0, cw, 50):
+                d.line([(x0 + k, 0), (x0 + k, 1720)], fill=(120, 15, 30), width=14)
+        clapper(img, 250, 1760, t, mv, 0.9)
+        popcorn_tub(img, 1060, 1780, 0.9)
+        if t >= ev:
+            chip_at(img, '2023 MOVIE', CX, 570, t, ev, dot=(240, 90, 60))
+        P(img, FGIRL, 1030, 2850, t, 'happy' if t < ev else 'shocked', talk=False, arm_l=150 if t >= mv else 30, arm_r=20,
+          scale=0.9, look_dir=-1)
+        P(img, FFRIEND, 300, 2850, t, 'happy', talk=False, arm_l=20, arm_r=150 if t >= ev else 40, scale=0.9, look_dir=1, phase=1.5)
+
+
+# 5  But in 2021, Frito-Lay said its records tell a different story.
+class F5(Sc):
+    def events(self):
+        rc = ww(self, 'records') - 0.05
+        return [(0.03, 'scratch', 0.35), (ww(self, '2021,') - 0.05, 'pop', 0.4), (ww(self, 'Frito-Lay') - 0.05, 'swipe', 0.3),
+                (rc, 'rustle', 0.5), (rc + 0.2, 'thud', 0.35), (ww(self, 'different') - 0.05, 'bigpop', 0.4)]
+    def shots(self):
+        return [(0.0, 1.02, 1.08, CX, 1250), (ww(self, 'records') - 0.1, 1.08, 1.12, 560, 1150)]
+    def plate(self):
+        return office_mh_plate()
+    def dyn(self, img, t):
+        yr = ww(self, '2021,') - 0.05
+        rc = ww(self, 'records') - 0.05
+        df = ww(self, 'different') - 0.05
+        file_cabinet(img, 120, 1040, 340, 820, clamp01((t - rc + 0.3) / 0.4))
+        year_badge(img, 1000, 760, 2021, t, yr)
+        a = P(img, FTEAM1, 640, 2560, t, 'smile' if t < df else 'wink', talk=False, arm_l=110 if t >= rc else 30,
+              arm_r=40, scale=0.92, look_dir=-1)
+        if t >= rc:
+            folder(img, 560, 960, t, rc + 0.2, 440)
+            d = ImageDraw.Draw(img)
+            for k in range(5):
+                ph = clamp01((t - rc - 0.2) / 1.6)
+                x = 560 + (k - 2) * 160 * ph + 20 * math.sin(t * 4 + k)
+                y = 960 - 300 * ph + 60 * k * ph
+                pg = Image.new('RGBA', (110, 140), (252, 250, 244, 255))
+                pd = ImageDraw.Draw(pg)
+                for j in range(4):
+                    pd.line([(14, 25 + j * 28), (96, 25 + j * 28)], fill=(150, 150, 160), width=6)
+                put(img, pg, x, y, 1.0, (k - 2) * 25 * ph + 10 * math.sin(t * 5 + k))
+        if t >= df:
+            bang(img, 300, 720, t, df, 110, (255, 214, 40))
+        P(img, FGIRL, 1080, 2700, t, 'smile' if t < df else 'shocked', talk=False, arm_l=40 if t < df else 150,
+          arm_r=40 if t < df else 150, scale=0.88, look_dir=-1, phase=2.0)
+
+
+# 6  A team at its Texas headquarters started on Flamin' Hot in 1989.
+class F6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'team') - 0.05, 'pop', 0.4), (ww(self, 'Texas') - 0.05, 'chime', 0.35),
+                (ww(self, 'headquarters') - 0.05, 'swipe', 0.3), (ww(self, "Flamin'") - 0.05, 'sizzle', 0.45), (ww(self, '1989.') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, "Flamin'") - 0.1, 1.08, 1.12, 640, 1250)]
+    def plate(self):
+        im = lab_plate()
+        return im
+    def dyn(self, img, t):
+        tx = ww(self, 'Texas') - 0.05
+        fl = ww(self, "Flamin'") - 0.05
+        yr = ww(self, '1989.') - 0.03
+        if t >= tx:
+            u = ease_back(clamp01((t - tx) / 0.3), 2)
+            texas(img, 900, 820, 0.9 * u)
+        # table with test puffs and seasoning
+        d = ImageDraw.Draw(img)
+        floor_shadow(img, CX, 1700, 1000, 0.35)
+        d.rectangle([160, 1290, PW - 160, 1350], fill=(230, 232, 236), outline=(140, 145, 155), width=6)
+        d.rectangle([200, 1350, 240, 1700], fill=(140, 145, 155))
+        d.rectangle([PW - 240, 1350, PW - 200, 1700], fill=(140, 145, 155))
+        heat = clamp01((t - fl) / 0.8) if t >= fl else 0
+        for k in range(5):
+            col = tuple(int(PUFF_O[i] + (PUFF_R[i] - PUFF_O[i]) * heat) for i in range(3))
+            put(img, puff(190, col, seed=30 + k), 420 + k * 120, 1250 - (k % 2) * 30, 1.0, (k * 53) % 70 - 35)
+        shaker(img, 300, 1180, 0, 0.9)
+        shaker(img, 1000, 1180, 0, 0.9, (240, 140, 40))
+        if t >= fl:
+            flames(img, 650, 1280, t, w=560, n=7)
+        P(img, FTEAM1, 280, 2560, t, 'happy' if t < fl else 'proud', talk=talk_frame(t), arm_l=20, arm_r=130 if t >= fl else 60, scale=0.8, look_dir=1)
+        P(img, FTEAM2, 650, 2620, t, 'think' if t < fl else 'shocked', talk=False, arm_l=110, arm_r=110 if t >= fl else 40, scale=0.8, phase=1.2)
+        P(img, FTEAM3, 1030, 2560, t, 'smile' if t < fl else 'happy', talk=False, arm_l=130 if t >= yr else 40, arm_r=20, scale=0.8, look_dir=-1, phase=2.4)
+        if t >= yr:
+            year_badge(img, 300, 820, 1989, t, yr)
+
+
+# 7  And they were already being tested in stores in 1990.
+class F7(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'already') - 0.05, 'pop', 0.35), (ww(self, 'tested') - 0.05, 'cash', 0.4),
+                (ww(self, 'stores') - 0.05, 'rustle', 0.4), (ww(self, '1990.') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150)]
+    def plate(self):
+        im = aisle_plate()
+        return im
+    def dyn(self, img, t):
+        ts = ww(self, 'tested') - 0.05
+        st = ww(self, 'stores') - 0.05
+        yr = ww(self, '1990.') - 0.03
+        # red spicy bags slide onto the front shelf
+        for k in range(4):
+            t0 = 0.1 + k * 0.18
+            u = ease_out(clamp01((t - t0) / 0.35))
+            x = 250 + k * 270
+            put(img, hot_bag(240), x, 1050 - 500 * (1 - u), 1.0, 3 * math.sin(t * 2 + k))
+        d = ImageDraw.Draw(img)
+        if t >= ts:
+            u = ease_back(clamp01((t - ts) / 0.3), 2)
+            d.rounded_rectangle([CX - 210 * u, 1270 - 60 * u, CX + 210 * u, 1270 + 60 * u], 20, fill=(255, 225, 60), outline=(40, 40, 50), width=6)
+            if u > 0.7:
+                d.text((CX, 1270), 'NEW!', font=font(80), fill=(220, 40, 40), anchor='mm')
+        a = P(img, FFRIEND, 360, 2560, t, 'happy' if t < st else 'proud', talk=False, arm_l=20, arm_r=150 if t >= st else 60,
+              scale=0.92, look_dir=1)
+        if t >= st:
+            hx, hy = a['hand_r']
+            put(img, hot_bag(220), hx + 40, hy - 120, 1.0, -15 + 5 * math.sin(t * 6))
+        P(img, FGIRL, 1000, 2560, t, 'smile' if t < st else 'happy', talk=False, arm_l=120 if t >= ts else 30, arm_r=20,
+          scale=0.92, look_dir=-1, phase=1.0)
+        if t >= yr:
+            year_badge(img, 1010, 520 + 300, 1990, t, yr)
+
+
+# 8  The twist? That CEO didn't even join Frito-Lay until 1991.
+class F8(Sc):
+    def events(self):
+        tw = ww(self, 'twist?') - 0.05
+        jn = ww(self, 'join') - 0.05
+        return [(0.03, 'riser', 0.3), (tw, 'bigpop', 0.45), (ww(self, 'CEO') - 0.05, 'pop', 0.4), (ww(self, "didn't") - 0.05, 'buzzer', 0.25),
+                (jn, 'swipe', 0.35), (ww(self, '1991.') - 0.03, 'boom', 0.45), (ww(self, '1991.') + 0.35, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, 'join') - 0.1, 1.06, 1.1, CX, 1150)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        tw = ww(self, 'twist?') - 0.05
+        ce = ww(self, 'CEO') - 0.05
+        jn = ww(self, 'join') - 0.05
+        yr = ww(self, '1991.') - 0.03
+        def ic_flame(im, x, y, u):
+            put(im, hot_bag(150), x, y - 40, 0.4 + 0.6 * ease_back(u, 2), 0)
+        def ic_team(im, x, y, u):
+            put(im, puff(170, PUFF_R, seed=5), x, y - 10, 0.4 + 0.6 * ease_back(u, 2), 20)
+        def ic_ceo(im, x, y, u):
+            spr, anc = person(**FCEO, expr='happy', talk=False, arm_l=20, arm_r=150, scale=0.2)
+            paste_person(im, spr, anc, x, y + 40)
+        marks = [(1989, 0.0, ic_team, (240, 140, 40)), (1990, 0.25, ic_flame, (220, 40, 40)), (1991, yr, ic_ceo, (60, 130, 230))]
+        timeline(img, 860, t, marks)
+        # CEO walks in from right through door
+        u = ease_out(clamp01((t - jn) / 0.8)) if t >= jn else 0
+        cx = 1500 - 520 * u
+        a = P(img, FCEO, cx, 2560, t, 'smile' if t < yr else 'happy', talk=False, arm_l=40 + 80 * (t >= yr), arm_r=20, scale=0.9, look_dir=-1,
+              bob=1.5 if 0 < u < 1 else 1.0)
+        if t >= jn:
+            hx, hy = a['hand_r']
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([hx - 70, hy, hx + 70, hy + 110], 14, fill=(110, 70, 40), outline=(60, 35, 20), width=6)
+        P(img, FGIRL, 290, 2600, t, 'think' if t < tw + 0.3 else ('shocked' if t >= yr else 'nervous'), talk=talk_frame(t),
+          arm_l=20, arm_r=150 if t >= yr else 110, scale=0.92, look_dir=1)
+
+
+# 9  Montañez says his part just never got written down. So who do you think really invented Flamin' Hot Cheetos?
+class F9(Sc):
+    def events(self):
+        so = ww(self, 'So') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'part') - 0.05, 'pop', 0.35), (ww(self, 'written') - 0.05, 'scratch', 0.35),
+                (ww(self, 'down.') - 0.03, 'buzzer', 0.25), (so, 'swipe', 0.4), (ww(self, 'think') - 0.05, 'pop', 0.35),
+                (ww(self, "Flamin'") - 0.05, 'sizzle', 0.4), (ww(self, 'Cheetos?') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.02, 1.06, CX, 1250), (ww(self, 'So') - 0.1, 1.0, 1.08, CX, 1150)]
+    def plate(self):
+        return room_plate()
+    def dyn(self, img, t):
+        pa = ww(self, 'part') - 0.05
+        wr = ww(self, 'written') - 0.05
+        so = ww(self, 'So') - 0.05
+        th = ww(self, 'think') - 0.05
+        fl = ww(self, "Flamin'") - 0.05
+        ch = ww(self, 'Cheetos?') - 0.03
+        if t < so:
+            # janitor holding a blank page
+            a = P(img, FJAN, 760, 2560, t, 'smile' if t < wr else 'sad', talk=talk_frame(t), arm_l=110, arm_r=110, scale=0.95, look_dir=-1)
+            d = ImageDraw.Draw(img)
+            if t >= pa:
+                u = ease_back(clamp01((t - pa) / 0.3), 2)
+                cx, cy = 560, 1000
+                d.rectangle([cx - 200 * u, cy - 260 * u, cx + 200 * u, cy + 260 * u], fill=(252, 250, 244), outline=(150, 150, 160), width=6)
+                if t >= wr:
+                    qmark(img, cx, cy, t, wr, 1.0, (200, 200, 205))
+            P(img, FGIRL, 300, 2700, t, 'think', talk=False, arm_l=20, arm_r=120, scale=0.85, look_dir=1, phase=1.0)
+        else:
+            # loop back: the bag big, two sides flanking, girl puzzled
+            floor_shadow(img, CX, 1640, 640, 0.4)
+            put(img, hot_bag(640), CX, 1080, 1.0, -4 + 2 * math.sin(t * 2.5))
+            if t >= fl:
+                flames(img, CX, 1540, t, w=520, n=7)
+            if t >= th:
+                qmark(img, 300, 760, t, th, 1.2)
+                qmark(img, 1000, 760, t, th + 0.15, 1.2)
+            if t >= ch:
+                put(img, puff(460, PUFF_R, seed=3), 930, 860, 1.0, 28)
+                ering(img, 930, 860, 280, 190, t, ch, col=(255, 214, 40), width=14)
+            P(img, FJAN, 210, 2560, t, 'smile', talk=False, arm_l=20, arm_r=120, scale=0.8, look_dir=1, phase=0.5)
+            P(img, FTEAM1, 1100, 2560, t, 'smile', talk=False, arm_l=120, arm_r=20, scale=0.8, look_dir=-1, phase=1.5)
+            P(img, FGIRL, CX, 2700, t, 'think' if t < ch else 'shocked', talk=talk_frame(t), arm_l=40, arm_r=150 if t >= th else 60, scale=0.9)
+
+
+SCENES = [F0, F1, F2, F3, F4, F5, F6, F7, F8, F9]
