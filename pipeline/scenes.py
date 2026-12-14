@@ -13142,3 +13142,870 @@ class F9(Sc):
 
 
 SCENES = [F0, F1, F2, F3, F4, F5, F6, F7, F8, F9]
+
+
+# ================================================================ Milk Chocolate Was Invented by a Candle Maker (2026-12-14)
+CHOC_MILK = (156, 98, 58)
+CHOC_DARK = (72, 40, 26)
+MOLD = (120, 170, 110)
+
+_CB = {}
+def choc_bar(w=500, col=CHOC_MILK, rows=6, cols=3, wrap=0.0, bite=0, mold=0.0, sleeve=(200, 45, 70)):
+    """Vertical generic chocolate bar. wrap: fraction of the bottom covered by foil + paper sleeve.
+    bite: number of top-right pieces broken off. mold: 0..1 fuzzy green spots."""
+    key = (int(w), col, rows, cols, round(wrap, 2), bite, round(mold, 2), sleeve)
+    if key in _CB:
+        return _CB[key]
+    h = int(w * 1.9)
+    pad = int(w * 0.1)
+    im, d = _ss(w + 2 * pad, h + 2 * pad)
+    s = SS
+    x0, y0, x1, y1 = pad * s, pad * s, (pad + w) * s, (pad + h) * s
+    d.rounded_rectangle([x0, y0, x1, y1], int(w * 0.05 * s), fill=dk(col, 0.62))
+    m = w * 0.05 * s
+    gw = (x1 - x0 - 2 * m) / cols
+    gh = (y1 - y0 - 2 * m) / rows
+    for r in range(rows):
+        for c in range(cols):
+            a0, b0 = x0 + m + c * gw, y0 + m + r * gh
+            a1, b1 = a0 + gw - m * 0.5, b0 + gh - m * 0.5
+            bv = gw * 0.13
+            d.rectangle([a0, b0, a1, b1], fill=dk(col, 0.8))
+            d.polygon([(a0, b0), (a1, b0), (a1 - bv, b0 + bv), (a0 + bv, b0 + bv)], fill=lt(col, 0.22))
+            d.polygon([(a0, b0), (a0 + bv, b0 + bv), (a0 + bv, b1 - bv), (a0, b1)], fill=lt(col, 0.12))
+            d.rectangle([a0 + bv, b0 + bv, a1 - bv, b1 - bv], fill=col)
+            d.line([(a0 + bv * 1.6, b0 + bv * 1.6), (a0 + gw * 0.45, b0 + bv * 1.6)], fill=lt(col, 0.35), width=int(4 * s))
+    if bite:
+        # break off top-right pieces with a jagged edge
+        for k in range(bite):
+            c = cols - 1 - (k % cols)
+            r = k // cols
+            a0, b0 = x0 + m + c * gw - m * 0.3, y0 + r * gh
+            d.rectangle([a0, 0, x1 + 4 * s, b0 + gh + m * 0.6], fill=(0, 0, 0, 0))
+        jag = []
+        c = cols - 1 - ((bite - 1) % cols)
+        bx = x0 + m + c * gw - m * 0.3
+        by = y0 + ((bite - 1) // cols + 1) * gh + m * 0.6
+        for j in range(9):
+            jag.append((bx + j * (x1 - bx) / 8, by + (14 if j % 2 else -6) * s))
+        d.polygon([(bx, by - 30 * s)] + jag + [(x1, by - 30 * s)], fill=(0, 0, 0, 0))
+        d.line(jag, fill=dk(col, 0.55), width=int(6 * s))
+    if mold > 0:
+        rng = np.random.RandomState(7)
+        n = int(26 * mold)
+        for k in range(n):
+            cx_ = x0 + rng.uniform(0.1, 0.9) * (x1 - x0)
+            cy_ = y0 + rng.uniform(0.05, 0.75) * (y1 - y0)
+            rr = rng.uniform(16, 42) * s * (0.6 + 0.4 * mold)
+            for j in range(7):
+                a = j * 0.9 + k
+                d.ellipse([cx_ + math.cos(a) * rr * 0.5 - rr * 0.6, cy_ + math.sin(a) * rr * 0.5 - rr * 0.6,
+                           cx_ + math.cos(a) * rr * 0.5 + rr * 0.6, cy_ + math.sin(a) * rr * 0.5 + rr * 0.6], fill=MOLD + (200,))
+            d.ellipse([cx_ - rr * 0.5, cy_ - rr * 0.5, cx_ + rr * 0.5, cy_ + rr * 0.5], fill=(200, 225, 190, 230))
+    if wrap > 0:
+        fy = y1 - (y1 - y0) * wrap
+        foil = []
+        for j in range(13):
+            foil.append((x0 - 10 * s + j * (x1 - x0 + 20 * s) / 12, fy - (30 if j % 2 else 0) * s - 20 * s))
+        d.polygon(foil + [(x1 + 10 * s, y1 + 10 * s), (x0 - 10 * s, y1 + 10 * s)], fill=(205, 210, 218))
+        for j in range(12):
+            xa = x0 + j * (x1 - x0) / 12
+            d.line([(xa, fy), (xa + 20 * s, y1)], fill=(235, 238, 244), width=int(5 * s))
+        sy = fy + (y1 - fy) * 0.22
+        d.rounded_rectangle([x0 - 14 * s, sy, x1 + 14 * s, y1 + 14 * s], int(14 * s), fill=sleeve)
+        d.rectangle([x0 - 14 * s, sy + 26 * s, x1 + 14 * s, sy + 40 * s], fill=lt(sleeve, 0.45))
+        f = font(int(w * 0.17 * s))
+        if y1 - sy > w * 0.3 * s:
+            d.text(((x0 + x1) / 2, sy + (y1 - sy) * 0.55), 'MILK', font=f, fill=(255, 248, 235), anchor='mm',
+                   stroke_width=int(4 * s), stroke_fill=dk(sleeve, 0.6))
+    out = _down(im)
+    _CB[key] = out
+    return out
+
+
+_GL = {}
+def glow_sprite(r, col=(255, 200, 90), a=150):
+    key = (int(r), col, a)
+    if key not in _GL:
+        g = Image.new('RGBA', (int(r * 2), int(r * 2)), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse([r * 0.35, r * 0.35, r * 1.65, r * 1.65], fill=col + (a,))
+        _GL[key] = g.filter(ImageFilter.GaussianBlur(r * 0.28))
+    return _GL[key]
+
+
+def flame(img, cx, cy, s, t, seed=0, glow=True):
+    """Teardrop flame whose bottom sits at (cx, cy)."""
+    fl = 1 + 0.08 * math.sin(t * 23 + seed * 3) + 0.05 * math.sin(t * 37 + seed)
+    sway = 6 * s * math.sin(t * 11 + seed)
+    if glow:
+        g = glow_sprite(150 * s)
+        paste_at(img, g, int(cx - g.width / 2), int(cy - 40 * s - g.height / 2))
+    d = ImageDraw.Draw(img)
+    hgt = 90 * s * fl
+    pts = []
+    for k in range(25):
+        a = k / 24 * 2 * math.pi
+        x = math.sin(a) * 24 * s * (1 - 0.6 * (0.5 - 0.5 * math.cos(a)) ** 0)
+        y = -(0.5 - 0.5 * math.cos(a))
+        pts.append((x, y))
+    outer = [(cx + 26 * s * math.sin(k / 24 * 2 * math.pi) * (0.25 + 0.75 * math.sin(k / 24 * math.pi) ** 0.5) * (1 if k <= 12 else 1)
+              + sway * (1 - (0.5 + 0.5 * math.cos(k / 24 * 2 * math.pi))),
+              cy - hgt * (0.5 - 0.5 * math.cos(k / 24 * 2 * math.pi)) ** 1.3) for k in range(25)]
+    d.polygon(outer, fill=(255, 150, 40))
+    inner = [(cx + (x - cx) * 0.55 + sway * 0.2, cy - (cy - y) * 0.6 - 4 * s) for x, y in outer]
+    d.polygon(inner, fill=(255, 235, 140))
+    d.ellipse([cx - 7 * s, cy - 14 * s, cx + 7 * s, cy + 2 * s], fill=(120, 170, 255))
+
+
+def candle(img, cx, base, h=320, w=90, col=(250, 240, 215), lit=True, t=0.0, seed=0, smoke=None):
+    d = ImageDraw.Draw(img)
+    top = base - h
+    d.rounded_rectangle([cx - w / 2, top, cx + w / 2, base], int(w * 0.12), fill=col, outline=dk(col, 0.75), width=4)
+    d.rectangle([cx - w / 2 + 6, top + 10, cx - w / 2 + w * 0.22, base - 6], fill=lt(col, 0.4))
+    d.ellipse([cx - w / 2, top - w * 0.12, cx + w / 2, top + w * 0.12], fill=lt(col, 0.2), outline=dk(col, 0.75), width=3)
+    rng = np.random.RandomState(seed + 3)
+    for k in range(3):
+        x = cx - w / 2 + w * (0.2 + 0.3 * k) + rng.uniform(-6, 6)
+        L = h * rng.uniform(0.12, 0.3)
+        d.rounded_rectangle([x - w * 0.07, top - 2, x + w * 0.07, top + L], int(w * 0.07), fill=lt(col, 0.1))
+        d.ellipse([x - w * 0.09, top + L - w * 0.1, x + w * 0.09, top + L + w * 0.08], fill=lt(col, 0.1))
+    d.line([(cx, top), (cx + 2, top - w * 0.25)], fill=(50, 40, 35), width=max(3, int(w * 0.06)))
+    if lit:
+        flame(img, cx + 2, top - w * 0.18, w / 90, t, seed)
+    elif smoke is not None and 0 <= t - smoke < 1.4:
+        u = t - smoke
+        for k in range(8):
+            y = top - w * 0.25 - k * 26 - u * 90
+            x = cx + 20 * math.sin(k * 0.8 + u * 5)
+            a = int(170 * (1 - u / 1.4) * (1 - k / 9))
+            d.ellipse([x - 10 - k * 2, y - 10 - k * 2, x + 10 + k * 2, y + 10 + k * 2], fill=(200, 200, 205, a))
+
+
+def oil_lamp(img, cx, base, s=1.0, t=0.0, lit=True):
+    d = ImageDraw.Draw(img)
+    if lit:
+        g = glow_sprite(330 * s, (255, 220, 120), 170)
+        paste_at(img, g, int(cx - g.width / 2), int(base - 300 * s - g.height / 2))
+    brass, dbr = (214, 164, 70), (150, 105, 35)
+    d.polygon([(cx - 90 * s, base), (cx + 90 * s, base), (cx + 60 * s, base - 40 * s), (cx - 60 * s, base - 40 * s)], fill=brass, outline=dbr)
+    d.rectangle([cx - 18 * s, base - 110 * s, cx + 18 * s, base - 40 * s], fill=brass, outline=dbr)
+    d.ellipse([cx - 95 * s, base - 230 * s, cx + 95 * s, base - 95 * s], fill=(205, 230, 235, 230), outline=dbr, width=int(5 * s))
+    d.ellipse([cx - 80 * s, base - 170 * s, cx + 80 * s, base - 105 * s], fill=(235, 190, 90, 200))
+    d.rectangle([cx - 55 * s, base - 250 * s, cx + 55 * s, base - 222 * s], fill=brass, outline=dbr)
+    ch = [(cx - 40 * s, base - 250 * s), (cx - 52 * s, base - 320 * s), (cx - 26 * s, base - 380 * s), (cx - 26 * s, base - 470 * s),
+          (cx + 26 * s, base - 470 * s), (cx + 26 * s, base - 380 * s), (cx + 52 * s, base - 320 * s), (cx + 40 * s, base - 250 * s)]
+    if lit:
+        flame(img, cx, base - 262 * s, 0.9 * s, t, 5, glow=False)
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).polygon(ch, fill=(230, 245, 250, 90), outline=(255, 255, 255, 220))
+    img.alpha_composite(lay)
+    d = ImageDraw.Draw(img)
+    d.line([(cx - 30 * s, base - 300 * s), (cx - 18 * s, base - 440 * s)], fill=(255, 255, 255, 200), width=int(6 * s))
+    d.arc([cx + 60 * s, base - 200 * s, cx + 150 * s, base - 90 * s], -90, 90, fill=dbr, width=int(10 * s))
+
+
+def milk_jug(img, cx, cy, s=1.0, rot=0.0, pour=None, t=0.0, target=None):
+    lay, d = _ss(360 * s, 420 * s)
+    S_ = SS
+    W_, H_ = 360 * s * S_, 420 * s * S_
+    d.polygon([(W_ * 0.22, H_ * 0.18), (W_ * 0.78, H_ * 0.18), (W_ * 0.86, H_ * 0.9), (W_ * 0.14, H_ * 0.9)], fill=(250, 250, 246),
+              outline=(150, 160, 175), width=int(6 * S_))
+    d.polygon([(W_ * 0.17, H_ * 0.5), (W_ * 0.83, H_ * 0.5), (W_ * 0.845, H_ * 0.62), (W_ * 0.155, H_ * 0.62)], fill=(80, 130, 200))
+    d.polygon([(W_ * 0.22, H_ * 0.18), (W_ * 0.05, H_ * 0.08), (W_ * 0.3, H_ * 0.13)], fill=(250, 250, 246), outline=(150, 160, 175))
+    d.ellipse([W_ * 0.22, H_ * 0.13, W_ * 0.78, H_ * 0.24], fill=(255, 255, 255), outline=(150, 160, 175), width=int(5 * S_))
+    d.arc([W_ * 0.7, H_ * 0.28, W_ * 1.0, H_ * 0.7], -80, 80, fill=(250, 250, 246), width=int(22 * S_))
+    d.arc([W_ * 0.7, H_ * 0.28, W_ * 1.0, H_ * 0.7], -80, 80, fill=(150, 160, 175), width=int(4 * S_))
+    put(img, _down(lay), cx, cy, 1.0, rot)
+
+
+def cond_can(s=1.0):
+    lay, d = _ss(240 * s, 300 * s)
+    S_ = SS
+    W_, H_ = 240 * s * S_, 300 * s * S_
+    d.rectangle([W_ * 0.06, H_ * 0.1, W_ * 0.94, H_ * 0.92], fill=(190, 195, 205))
+    d.rectangle([W_ * 0.06, H_ * 0.22, W_ * 0.94, H_ * 0.82], fill=(250, 248, 238))
+    d.rectangle([W_ * 0.06, H_ * 0.22, W_ * 0.94, H_ * 0.32], fill=(60, 110, 190))
+    d.rectangle([W_ * 0.06, H_ * 0.72, W_ * 0.94, H_ * 0.82], fill=(60, 110, 190))
+    d.ellipse([W_ * 0.06, H_ * 0.04, W_ * 0.94, H_ * 0.16], fill=(215, 220, 228), outline=(140, 145, 155), width=int(4 * S_))
+    d.ellipse([W_ * 0.06, H_ * 0.86, W_ * 0.94, H_ * 0.98], fill=(160, 165, 175))
+    f = font(int(34 * s * S_))
+    d.text((W_ / 2, H_ * 0.45), 'MILK', font=f, fill=(60, 110, 190), anchor='mm')
+    # little cow-free milk drop icon
+    d.ellipse([W_ * 0.42, H_ * 0.53, W_ * 0.58, H_ * 0.67], fill=(150, 190, 240))
+    d.polygon([(W_ * 0.43, H_ * 0.58), (W_ * 0.57, H_ * 0.58), (W_ * 0.5, H_ * 0.5)], fill=(150, 190, 240))
+    return _down(lay)
+
+
+def mug(img, cx, cy, s=1.0, drink=(120, 72, 42), t=0.0, steam_on=True):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, cx, cy + 150 * s, 260 * s, 0.3)
+    d.arc([cx + 70 * s, cy - 70 * s, cx + 190 * s, cy + 80 * s], -80, 80, fill=(235, 90, 80), width=int(26 * s))
+    d.rounded_rectangle([cx - 120 * s, cy - 120 * s, cx + 120 * s, cy + 140 * s], int(30 * s), fill=(235, 90, 80), outline=(170, 55, 50), width=int(6 * s))
+    d.ellipse([cx - 120 * s, cy - 150 * s, cx + 120 * s, cy - 90 * s], fill=(250, 120, 110), outline=(170, 55, 50), width=int(6 * s))
+    d.ellipse([cx - 104 * s, cy - 140 * s, cx + 104 * s, cy - 100 * s], fill=drink)
+    d.rectangle([cx - 100 * s, cy - 60 * s, cx - 80 * s, cy + 100 * s], fill=(250, 140, 130))
+    if steam_on:
+        steam(img, cx, cy - 160 * s, t, 3, 240 * s)
+
+
+def swiss_flag(img, cx, cy, size=140, t=0.0, pole=True):
+    d = ImageDraw.Draw(img)
+    if pole:
+        d.line([(cx - size * 0.6, cy - size * 0.5), (cx - size * 0.6, cy + size * 2.2)], fill=(120, 90, 60), width=10)
+    lay = Image.new('RGBA', (size, size), (220, 30, 40, 255))
+    ld = ImageDraw.Draw(lay)
+    a, b = size * 0.2, size * 0.4
+    ld.rectangle([size / 2 - a / 2, size / 2 - b, size / 2 + a / 2, size / 2 + b], fill=(255, 255, 255))
+    ld.rectangle([size / 2 - b, size / 2 - a / 2, size / 2 + b, size / 2 + a / 2], fill=(255, 255, 255))
+    put(img, lay, cx, cy, 1.0, 4 * math.sin(t * 4))
+
+
+def xmark(img, cx, cy, t, t0, r=160):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.25), 2)
+    d = ImageDraw.Draw(img)
+    R = r * u
+    for sgn in (1, -1):
+        d.line([(cx - R, cy - R * sgn), (cx + R, cy + R * sgn)], fill=(255, 255, 255), width=46)
+    for sgn in (1, -1):
+        d.line([(cx - R, cy - R * sgn), (cx + R, cy + R * sgn)], fill=(225, 40, 50), width=30)
+
+
+def heart_pop(img, cx, cy, t, t0, r=60, col=(235, 70, 110)):
+    if t < t0:
+        return
+    u = (t - t0)
+    d = ImageDraw.Draw(img)
+    rr = r * ease_back(clamp01(u / 0.3), 2)
+    y = cy - 40 * u
+    charm_draw(d, cx, y, rr, 'heart', col)
+
+
+def squiggle(img, cx, cy, t, n=4, r=170, col=(120, 200, 90)):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        a = math.radians(-150 + k * 40)
+        pts = []
+        for j in range(8):
+            rr = r + j * 12
+            pts.append((cx + math.cos(a) * rr + 10 * math.sin(j * 1.8 + t * 12), cy + math.sin(a) * rr + 10 * math.cos(j * 1.8 + t * 12)))
+        d.line(pts, fill=col, width=10, joint='curve')
+
+
+# characters
+DANIEL = dict(skin='light', hair='short', hair_color=(95, 60, 35), top=(245, 238, 222), bottom=(70, 60, 55),
+              apron=(140, 95, 55), mustache=True)
+FANNY = dict(PRESETS['woman'], skin='light', hair='bun', hair_color=(110, 70, 40), top=(250, 248, 245), bottom=(250, 248, 245), dress=True)
+CAILLER = dict(PRESETS['chef'], skin='light', hair_color=(170, 170, 175), apron=(110, 70, 40))
+HENRI = dict(skin='light', hair='side', hair_color=(130, 120, 110), top=(55, 85, 70), bottom=(50, 50, 60), mustache=True,
+             hat='fedora', hat_color=(45, 40, 40), glasses=True)
+MGIRL = dict(PRESETS['girl'], top=(250, 130, 175), bottom=(70, 100, 180), hair_color=(85, 50, 30))
+CUSTOMER = dict(PRESETS['grandma'], glasses=False, hair_color=(120, 80, 50), top=(90, 120, 170), hat=None)
+CHOCMAKER = dict(PRESETS['chef'], skin='brown', mustache=False, apron=(110, 70, 40))
+
+
+# ---------------------------------------------------------------- settings
+def planks(d, y0, y1, base=(176, 122, 78)):
+    for k in range(y0, y1, 72):
+        d.rectangle([0, k, PW, k + 68], fill=(base[0] + (k // 72 % 3) * 7, base[1] + (k // 72 % 2) * 4, base[2]))
+        d.line([(0, k + 68), (PW, k + 68)], fill=dk(base, 0.7), width=4)
+        for x in range((k * 37) % 300, PW, 430):
+            d.line([(x, k), (x, k + 68)], fill=dk(base, 0.78), width=3)
+
+
+@cached
+def candle_shop_plate():
+    im = Image.new('RGBA', (PW, PH), (176, 122, 78))
+    d = ImageDraw.Draw(im)
+    planks(d, 0, 1700)
+    window(d, 70, 260, 430, 760, 'mountains', (240, 232, 210))
+    # ceiling beam + hanging candle bundles
+    d.rectangle([0, 110, PW, 170], fill=(110, 72, 42))
+    for k, x in enumerate((560, 760, 960, 1160)):
+        d.line([(x, 170), (x, 330)], fill=(90, 70, 50), width=5)
+        for j in (-1, 1):
+            d.rounded_rectangle([x + j * 22 - 14, 300, x + j * 22 + 14, 560 - 30 * (k % 2)], 8,
+                                fill=[(250, 240, 210), (240, 200, 120), (230, 120, 110), (250, 240, 210)][k])
+    # shelves of candles
+    cols = [(250, 240, 215), (245, 205, 120), (225, 120, 110), (150, 190, 140), (250, 240, 215), (200, 160, 220)]
+    for r, sy in enumerate((800, 1080, 1360)):
+        d.rectangle([500, sy, PW, sy + 26], fill=(110, 72, 42))
+        d.rectangle([500, sy + 26, PW, sy + 40], fill=(80, 50, 30))
+        x = 530
+        k = r
+        while x < PW - 40:
+            h = 120 + ((k * 53) % 5) * 26
+            w = 46 + ((k * 31) % 3) * 16
+            c = cols[k % len(cols)]
+            d.rounded_rectangle([x, sy - h, x + w, sy], 8, fill=c, outline=dk(c, 0.75), width=3)
+            d.rectangle([x + 6, sy - h + 8, x + 14, sy - 6], fill=lt(c, 0.4))
+            d.line([(x + w / 2, sy - h), (x + w / 2, sy - h - 16)], fill=(50, 40, 35), width=4)
+            x += w + 18
+            k += 1
+    # left: tall candle-dipping rack
+    d.rectangle([60, 900, 420, 930], fill=(110, 72, 42))
+    for k in range(6):
+        x = 90 + k * 56
+        d.line([(x, 930), (x, 960)], fill=(90, 70, 50), width=4)
+        d.rounded_rectangle([x - 14, 960, x + 14, 1240 - 20 * (k % 3)], 10, fill=(250, 240, 215))
+    d.rectangle([0, 1700, PW, PH], fill=(120, 80, 50))
+    wood_floor(d, 1700, (140, 95, 60))
+    return finish_plate(im, 0.42, 21)
+
+
+def shop_counter(img, y=1560, col=(120, 78, 45)):
+    d = ImageDraw.Draw(img)
+    d.rectangle([-20, y, PW + 20, y + 40], fill=lt(col, 0.25))
+    d.rectangle([-20, y + 40, PW + 20, PH], fill=col)
+    for x in range(40, PW, 240):
+        d.rectangle([x, y + 90, x + 190, PH - 60], outline=dk(col, 0.75), width=8)
+    d.line([(-20, y), (PW + 20, y)], fill=lt(col, 0.45), width=6)
+
+
+@cached
+def workshop_plate():
+    im = Image.new('RGBA', (PW, PH), (170, 95, 70))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1700, 64):
+        off = 0 if (y // 64) % 2 == 0 else 70
+        for x in range(-off, PW, 140):
+            c = (170 + ((x * 13 + y * 7) % 25), 92 + ((x + y) % 15), 68)
+            d.rectangle([x + 4, y + 4, x + 136, y + 60], fill=c)
+    d.rectangle([0, 0, PW, 1700], outline=None)
+    window(d, 820, 220, 1200, 680, 'mountains', (235, 225, 205))
+    # shelves with stacked chocolate slabs and jars
+    for sy in (900, 1180):
+        d.rectangle([700, sy, PW, sy + 26], fill=(95, 60, 35))
+        for k in range(5):
+            x = 730 + k * 110
+            for j in range(3):
+                d.rectangle([x, sy - 26 - j * 30, x + 90, sy - 4 - j * 30], fill=(95 - j * 8, 55, 32), outline=(60, 35, 20), width=3)
+    for k, c in enumerate([(220, 200, 160), (200, 150, 90), (240, 230, 200)]):
+        x = 90 + k * 140
+        d.rounded_rectangle([x, 760, x + 110, 900], 14, fill=c, outline=(120, 100, 80), width=4)
+        d.rectangle([x + 10, 740, x + 100, 770], fill=(150, 110, 70))
+    d.rectangle([60, 900, 520, 926], fill=(95, 60, 35))
+    # copper kettle on the left
+    d.ellipse([40, 1060, 520, 1300], fill=(205, 120, 70), outline=(140, 75, 40), width=8)
+    d.rectangle([60, 1180, 500, 1560], fill=(200, 115, 65))
+    d.ellipse([60, 1460, 500, 1640], fill=(180, 100, 55))
+    d.rectangle([90, 1200, 130, 1540], fill=(235, 160, 110))
+    d.ellipse([40, 1060, 520, 1300], outline=(140, 75, 40), width=8)
+    d.ellipse([70, 1080, 490, 1280], fill=(90, 50, 30))
+    # hanging molds
+    for k in range(3):
+        x = 600 + k * 70
+        d.line([(x, 200), (x, 330)], fill=(80, 70, 60), width=4)
+        d.rounded_rectangle([x - 26, 330, x + 26, 460], 8, fill=(190, 195, 205), outline=(120, 125, 135), width=4)
+    d.rectangle([0, 1700, PW, PH], fill=(90, 80, 75))
+    for y in range(1700, PH, 120):
+        for x in range(-((y // 120) % 2) * 120, PW, 240):
+            d.rectangle([x + 4, y + 4, x + 236, y + 116], fill=(105 + (x + y) % 20, 95, 90))
+    return finish_plate(im, 0.42, 22)
+
+
+def marble_table(img, y=1500):
+    d = ImageDraw.Draw(img)
+    d.rectangle([-20, y, PW + 20, y + 60], fill=(238, 236, 230))
+    for k in range(9):
+        x = (k * 173) % PW
+        d.line([(x, y + 8), (x + 90, y + 50)], fill=(200, 198, 195), width=3)
+    d.rectangle([-20, y + 60, PW + 20, y + 90], fill=(190, 188, 182))
+    d.rectangle([-20, y + 90, PW + 20, PH], fill=(120, 78, 48))
+    for x in range(60, PW, 300):
+        d.rectangle([x, y + 140, x + 220, PH - 60], outline=(90, 58, 34), width=8)
+
+
+def chalet(d, x0, base, w, h, wall=(160, 105, 60), trim=(250, 245, 235)):
+    d.rectangle([x0, base - h, x0 + w, base], fill=wall)
+    for k in range(int(base - h), int(base), 40):
+        d.line([(x0, k), (x0 + w, k)], fill=dk(wall, 0.8), width=3)
+    d.polygon([(x0 - 60, base - h + 10), (x0 + w / 2, base - h - w * 0.45), (x0 + w + 60, base - h + 10)], fill=(90, 55, 35))
+    d.polygon([(x0 - 40, base - h + 4), (x0 + w / 2, base - h - w * 0.4), (x0 + w + 40, base - h + 4)], fill=(240, 245, 250))
+    for j in range(2):
+        for i in range(2):
+            wx_ = x0 + w * (0.18 + 0.44 * i)
+            wy = base - h + 60 + j * h * 0.42
+            d.rectangle([wx_, wy, wx_ + w * 0.22, wy + h * 0.2], fill=(170, 210, 235), outline=trim, width=8)
+            d.rectangle([wx_ - 26, wy, wx_ - 6, wy + h * 0.2], fill=(200, 60, 50))
+            d.rectangle([wx_ + w * 0.22 + 6, wy, wx_ + w * 0.22 + 26, wy + h * 0.2], fill=(200, 60, 50))
+            d.rectangle([wx_ - 10, wy + h * 0.2, wx_ + w * 0.22 + 10, wy + h * 0.2 + 30], fill=(120, 75, 45))
+            for f in range(4):
+                fx = wx_ + f * w * 0.07
+                d.ellipse([fx, wy + h * 0.2 - 16, fx + 24, wy + h * 0.2 + 6], fill=[(235, 60, 90), (255, 200, 60)][f % 2])
+    d.rectangle([x0 - 30, base - h * 0.48, x0 + w + 30, base - h * 0.44], fill=(120, 75, 45))
+
+
+@cached
+def swiss_street_plate():
+    arr = vgrad(PW, PH, [(0, '#76C3EE'), (0.35, '#CDEBFA'), (0.5, '#E9F6FC'), (1, '#E9F6FC')])
+    im = to_img(arr).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    d.polygon([(0, 900), (220, 520), (420, 760), (700, 380), (980, 720), (1150, 560), (PW, 700), (PW, 1200), (0, 1200)], fill=(120, 140, 170))
+    d.polygon([(220, 520), (160, 620), (200, 600), (250, 640), (280, 600)], fill=(250, 252, 255))
+    d.polygon([(700, 380), (610, 520), (660, 500), (720, 540), (790, 500)], fill=(250, 252, 255))
+    d.polygon([(1150, 560), (1100, 640), (1160, 620), (1200, 650)], fill=(250, 252, 255))
+    d.polygon([(0, 1150), (PW, 1050), (PW, 1500), (0, 1500)], fill=(110, 170, 90))
+    for k in range(12):
+        tx = 40 + k * 115
+        ty = 1120 - (k * 9) % 40
+        d.polygon([(tx, ty - 120), (tx - 40, ty), (tx + 40, ty)], fill=(50, 110, 70))
+    for y, (x0, w, h) in ((1640, (20, 520, 760)), (1640, (760, 520, 760))):
+        chalet(d, x0, y, w, h)
+    d.rectangle([0, 1640, PW, PH], fill=(170, 165, 160))
+    for y in range(1640, PH, 70):
+        for x in range(-((y // 70) % 2) * 60, PW, 120):
+            d.rounded_rectangle([x + 4, y + 4, x + 116, y + 66], 16, fill=(185 + (x * 3 + y) % 20, 178, 170))
+    # fence between the houses
+    for k in range(6):
+        x = 560 + k * 36
+        d.rectangle([x, 1440, x + 22, 1650], fill=(240, 235, 225), outline=(160, 150, 140), width=3)
+    d.rectangle([550, 1490, 760, 1506], fill=(240, 235, 225))
+    d.rectangle([550, 1580, 760, 1596], fill=(240, 235, 225))
+    return finish_plate(im, 0.35, 23)
+
+
+def factory_bld(d, cx, base, w, h, col=(185, 95, 75), chim=2):
+    x0 = cx - w / 2
+    for k in range(chim):
+        x = x0 + w * (0.15 + 0.35 * k)
+        d.rectangle([x, base - h - 220, x + 60, base - h + 10], fill=dk(col, 0.8))
+        d.rectangle([x - 6, base - h - 240, x + 66, base - h - 210], fill=dk(col, 0.6))
+    n = max(2, int(w / 160))
+    for k in range(n):
+        xa = x0 + k * w / n
+        d.polygon([(xa, base - h), (xa + w / n, base - h), (xa + w / n, base - h - 90)], fill=dk(col, 0.85))
+    d.rectangle([x0, base - h, x0 + w, base], fill=col, outline=dk(col, 0.6), width=6)
+    for j in range(2):
+        for k in range(n * 2):
+            wx_ = x0 + 30 + k * (w - 60) / (n * 2)
+            d.rectangle([wx_, base - h + 50 + j * h * 0.4, wx_ + (w - 60) / (n * 2) - 26, base - h + 50 + j * h * 0.4 + h * 0.25],
+                        fill=(250, 220, 140), outline=dk(col, 0.6), width=4)
+
+
+def bar_hero(img, t, cx=540, cy=1340, w=640, bite=1, wrap=0.34, rot=-7, z=1.0):
+    floor_shadow(img, cx + 20, cy + w * 1.0, w * 0.8, 0.35)
+    put(img, choc_bar(w, CHOC_MILK, wrap=wrap, bite=bite), cx, cy + 8 * math.sin(t * 2.2), z, rot + 2 * math.sin(t * 1.7))
+
+
+# ---------------------------------------------------------------- scenes
+# 0  The milk chocolate we know was invented by a guy who made candles.
+class C0(Sc):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'chocolate') - 0.02, 'crack', 0.45), (ww(self, 'invented') - 0.05, 'chime', 0.35),
+                (ww(self, 'guy') - 0.05, 'swipe', 0.35), (ww(self, 'candles') - 0.05, 'bloop', 0.4), (ww(self, 'candles') + 0.1, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.1, 640, 1180)]
+    def plate(self):
+        im = kitchen_plate()
+        table_front(im, 1780)
+        return im
+    def dyn(self, img, t):
+        ch = ww(self, 'chocolate') - 0.02
+        inv = ww(self, 'invented') - 0.05
+        gy = ww(self, 'guy') - 0.05
+        cd = ww(self, 'candles') - 0.05
+        bar_hero(img, t, bite=1 if t >= ch else 0)
+        # circle the pale milk-chocolate pieces from frame 0
+        ering(img, 540, 1190, 350, 440, t, -0.5, col=(255, 214, 40), width=16)
+        if t >= ch and t < ch + 0.5:
+            sparks(img, 800, 760, t, ch, 10, 200)
+        if t >= inv:
+            d = ImageDraw.Draw(img)
+            for k in range(4):
+                a = math.radians(k * 90 + 45 + t * 70)
+                glint(d, 540 + math.cos(a) * 400, 1190 + math.sin(a) * 500, 24 + 8 * math.sin(t * 9 + k))
+        if t >= gy:
+            u = ease_out(clamp01((t - gy) / 0.35))
+            P(img, DANIEL, -300 + 520 * u, 2620, t, 'happy' if t < cd else 'proud', talk=False, arm_l=20,
+              arm_r=150 if t >= cd else 60, scale=0.85, look_dir=1)
+        if t >= cd:
+            u = ease_back(clamp01((t - cd) / 0.3), 2)
+            candle(img, 1020, 1780, 420 * u, 120, (250, 240, 215), True, t, 2)
+        arrow(img, 1200, 1560, 940, 1330, t, -0.5, col=(255, 214, 40))
+        P(img, MGIRL, 1040, 2640, t, 'think' if t < cd else 'shocked', talk=False,
+          arm_l=128 + 6 * math.sin(t * 7), arm_r=20 if t < cd else 150, scale=0.95, look_dir=-1)
+
+
+# 1  Not a chef. Not a chocolate maker. Candles.
+class C1(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'chef') - 0.05, 'pop', 0.4), (ww(self, 'chef') + 0.25, 'buzzer', 0.3),
+                (ww(self, 'chocolate') - 0.05, 'pop', 0.4), (ww(self, 'maker') + 0.15, 'buzzer', 0.3),
+                (ww(self, 'candles') - 0.05, 'bigpop', 0.45), (ww(self, 'candles') + 0.15, 'chime', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1250), (ww(self, 'candles') - 0.1, 1.06, 1.12, 900, 1300)]
+    def plate(self):
+        return cabin_plate()
+    def dyn(self, img, t):
+        cf = ww(self, 'chef') - 0.05
+        cm = ww(self, 'chocolate') - 0.05
+        mk = ww(self, 'maker') + 0.15
+        cd = ww(self, 'candles') - 0.05
+        if True:
+            s_ = ease_back(clamp01((t + 0.3) / 0.3), 2)
+            a0 = P(img, PRESETS['chef'] | {}, 230, 2120, t, 'smile' if t < cf + 0.3 else 'sad', arm_l=150, arm_r=20, scale=0.8 * max(0.2, s_), phase=0.5)
+            xmark(img, a0['head'][0], a0['head'][1] + 40, t, cf + 0.3, 150)
+        if t >= cm:
+            s_ = ease_back(clamp01((t - cm) / 0.3), 2)
+            a = P(img, CHOCMAKER, 600, 2120, t, 'smile' if t < mk else 'sad', arm_l=20, arm_r=120, scale=0.8 * max(0.2, s_), phase=1.5)
+            put(img, choc_bar(110, CHOC_DARK), a['hand_r'][0] + 10, a['hand_r'][1] - 80, 1.0, 20)
+            xmark(img, a['head'][0], a['head'][1] + 40, t, mk, 150)
+        if t >= cd:
+            s_ = ease_back(clamp01((t - cd) / 0.3), 2)
+            for k, (x, h) in enumerate(((820, 260), (1190, 330), (640, 200))):
+                candle(img, x, 1180, h * s_, 80, [(250, 240, 215), (240, 200, 120), (225, 120, 110)][k], True, t, k)
+            a = P(img, DANIEL, 1000, 2160, t, 'proud', talk=False, arm_l=150, arm_r=30, scale=0.92 * max(0.2, s_), look_dir=-1)
+            candle(img, a['hand_l'][0], a['hand_l'][1] + 20, 200, 70, (250, 240, 215), True, t, 4)
+
+
+# 2  Daniel Peter ran a candle business in Switzerland, until cheap oil lamps stole his customers.
+class C2(Sc):
+    def events(self):
+        oil = ww(self, 'oil') - 0.05
+        st = ww(self, 'stole') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'daniel') - 0.05, 'pop', 0.4), (ww(self, 'candle') - 0.03, 'cash', 0.35),
+                (ww(self, 'switzerland') - 0.05, 'chime', 0.35), (ww(self, 'until') - 0.05, 'scratch', 0.3),
+                (oil, 'bloop', 0.4), (st, 'wind', 0.35), (st + 0.1, 'buzzer', 0.22)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, 'switzerland') - 0.1, 1.05, 1.08, 520, 1150),
+                (ww(self, 'oil') - 0.15, 1.04, 1.1, 800, 1250)]
+    def plate(self):
+        return candle_shop_plate()
+    def dyn(self, img, t):
+        dn = ww(self, 'daniel') - 0.05
+        sw = ww(self, 'switzerland') - 0.05
+        un = ww(self, 'until') - 0.05
+        oil = ww(self, 'oil') - 0.05
+        st = ww(self, 'stole') - 0.05
+        if t >= sw:
+            u = ease_back(clamp01((t - sw) / 0.3), 2)
+            swiss_flag(img, 250, 470, int(150 * max(0.2, u)), t, pole=False)
+        P(img, DANIEL, 470, 1990, t, 'happy' if t < un else ('nervous' if t < st else 'sad'), talk=talk_frame(t) and False,
+          arm_l=30, arm_r=110 if t < un else 40, scale=0.92, look_dir=1 if t >= oil else 0)
+        shop_counter(img, 1600)
+        for k, x in enumerate((160, 300, 640, 760)):
+            candle(img, x, 1600, 200 + (k % 2) * 60, 70, [(250, 240, 215), (240, 200, 120), (225, 120, 110), (150, 190, 140)][k],
+                   t < st + 0.1 * k, t, k, smoke=st + 0.1 * k)
+        chip_at(img, 'DANIEL PETER', 470, 720, t, dn, dot=(200, 120, 60)) if t < sw else None
+        if t >= oil:
+            u = ease_out(clamp01((t - oil) / 0.5))
+            x = 1500 - 430 * u
+            a = P(img, CUSTOMER, x, 2100, t, 'happy', talk=False, arm_l=75, arm_r=20, scale=0.92, look_dir=-1, bob=1.4)
+            oil_lamp(img, a['hand_l'][0] - 40, a['hand_l'][1] + 60, 0.7, t)
+        elif t >= un:
+            oil_lamp(img, 1080, 1600, 0.85 * ease_back(clamp01((t - un) / 0.3), 2), t, lit=False)
+
+
+# 3  Luckily, he'd married the daughter of a chocolate maker, so he switched to chocolate.
+class C3(Sc):
+    def events(self):
+        sw = ww(self, 'switched') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'married') - 0.05, 'chime', 0.4), (ww(self, 'married') + 0.2, 'party', 0.3),
+                (ww(self, 'daughter') - 0.05, 'pop', 0.35), (ww(self, 'maker') - 0.05, 'pop', 0.4), (sw, 'whoosh', 0.4) if False else (sw, 'swipe', 0.45),
+                (sw + 0.25, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1200), (ww(self, 'maker') - 0.15, 1.05, 1.08, 900, 1200),
+                (ww(self, 'switched') - 0.1, 1.08, 1.13, 520, 1250)]
+    def plate(self):
+        return workshop_plate()
+    def dyn(self, img, t):
+        mr = ww(self, 'married') - 0.05
+        dg = ww(self, 'daughter') - 0.05
+        mk = ww(self, 'maker') - 0.05
+        sw = ww(self, 'switched') - 0.05
+        # father, the chocolate maker, with a tray of chocolate
+        if t >= dg - 0.2:
+            u = ease_out(clamp01((t - dg + 0.2) / 0.4))
+            a = P(img, CAILLER, 1500 - 420 * u, 2120, t, 'happy' if t < mk else 'proud', arm_l=110, arm_r=110, scale=0.85, look_dir=-1, phase=2)
+            hx = (a['hand_l'][0] + a['hand_r'][0]) / 2
+            hy = a['hand_l'][1]
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([hx - 190, hy - 30, hx + 190, hy + 10], 10, fill=(190, 195, 205), outline=(120, 125, 135), width=5)
+            for k in range(4):
+                put(img, choc_bar(70, CHOC_DARK), hx - 135 + k * 90, hy - 80, 1.0, 90)
+        P(img, FANNY, 640, 2100, t, 'happy' if t < mr else 'smile', arm_l=40, arm_r=30, scale=0.88, look_dir=-1, phase=1)
+        a = P(img, DANIEL, 300, 2100, t, 'happy' if t < sw else 'proud', arm_l=140 if t >= sw else 40, arm_r=40, scale=0.9, look_dir=1)
+        hx, hy = a['hand_l']
+        if t < sw:
+            candle(img, hx, hy + 20, 200, 70, (250, 240, 215), True, t, 1)
+        else:
+            u = ease_back(clamp01((t - sw) / 0.3), 2)
+            put(img, choc_bar(int(150 * max(0.3, u)), CHOC_DARK), hx, hy - 120, 1.0, 10 * math.sin(t * 6))
+            d = ImageDraw.Draw(img)
+            for k in range(3):
+                aa = math.radians(k * 120 + t * 90)
+                glint(d, hx + math.cos(aa) * 170, hy - 120 + math.sin(aa) * 170, 22)
+        if t >= mr:
+            heart_pop(img, 470, 900, t, mr, 80)
+            heart_pop(img, 360, 1000, t, mr + 0.15, 50, (250, 120, 150))
+            heart_pop(img, 590, 1010, t, mr + 0.3, 45)
+
+
+# 4  Back then, chocolate was dark and bitter, and he wanted to soften it with milk.
+class C4(Sc):
+    def events(self):
+        mk = ww(self, 'milk') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'dark') - 0.05, 'thud', 0.4), (ww(self, 'bitter') - 0.05, 'buzzer', 0.3),
+                (ww(self, 'wanted') - 0.05, 'pop', 0.35), (mk, 'bloop', 0.45), (mk + 0.2, 'splat', 0.25)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1200), (ww(self, 'bitter') - 0.1, 1.1, 1.14, 520, 1300), (ww(self, 'wanted') - 0.1, 1.0, 1.06, CX, 1200)]
+    def plate(self):
+        im = workshop_plate()
+        marble_table(im, 1560)
+        return im
+    def dyn(self, img, t):
+        dkk = ww(self, 'dark') - 0.05
+        bt = ww(self, 'bitter') - 0.05
+        wt = ww(self, 'wanted') - 0.05
+        mk = ww(self, 'milk') - 0.05
+        # dark slab broken on the table + dark drink
+        put(img, choc_bar(300, CHOC_DARK, bite=2), 860, 1330, 1.0 + 0.06 * math.exp(-max(0, t - dkk) * 6) * (t >= dkk), 78)
+        mug(img, 1080, 1420, 0.8, (60, 34, 22), t)
+        a = P(img, DANIEL, 360, 2030, t, 'smile' if t < bt else ('angry' if t < wt else 'think'), talk=False,
+              arm_l=30, arm_r=150 if bt <= t < wt else 40, scale=0.95, look_dir=1)
+        if bt <= t < wt:
+            hx, hy = a['hand_r']
+            put(img, choc_bar(70, CHOC_DARK), hx, hy - 30, 1.0, 30)
+            squiggle(img, a['head'][0], a['head'][1], t)
+        if t >= mk:
+            u = ease_out(clamp01((t - mk) / 0.3))
+            milk_jug(img, 760 + 300 * (1 - u), 900, 1.1, -25 * u)
+            d = ImageDraw.Draw(img)
+            for k in range(3):
+                aa = math.radians(k * 120 + t * 90)
+                glint(d, 760 + math.cos(aa) * 230, 900 + math.sin(aa) * 230, 22)
+        elif t >= wt:
+            u = ease_back(clamp01((t - wt) / 0.3), 2)
+            thought(img, 820, 820, 230, t, wt, inner=lambda im, cx, cy, uu: milk_jug(im, cx, cy, 0.7), tail=(470, 1150))
+
+
+# 5  But milk is mostly water, and his chocolate kept going moldy.
+class C5(Sc):
+    def events(self):
+        md = ww(self, 'moldy') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'milk') - 0.05, 'pop', 0.35), (ww(self, 'water') - 0.05, 'bloop', 0.45),
+                (ww(self, 'chocolate') - 0.05, 'pop', 0.35), (ww(self, 'going') - 0.05, 'riser', 0.3), (md, 'splat', 0.45), (md + 0.2, 'buzzer', 0.22)]
+    def shots(self):
+        return [(0.0, 1.04, 1.1, 450, 1150), (ww(self, 'chocolate') - 0.12, 1.06, 1.12, 860, 1200)]
+    def plate(self):
+        im = workshop_plate()
+        marble_table(im, 1640)
+        return im
+    def dyn(self, img, t):
+        wa = ww(self, 'water') - 0.05
+        ch = ww(self, 'chocolate') - 0.05
+        go = ww(self, 'going') - 0.05
+        # big glass of milk: water fills it at "water"
+        d = ImageDraw.Draw(img)
+        gx, gtop, gbot, gw = 440, 760, 1660, 470
+        floor_shadow(img, gx, gbot + 20, gw, 0.35)
+        d.polygon([(gx - gw / 2, gtop), (gx + gw / 2, gtop), (gx + gw * 0.42, gbot), (gx - gw * 0.42, gbot)], fill=(250, 250, 245))
+        if t >= wa:
+            u = ease_in_out(clamp01((t - wa) / 0.6))
+            lvl = gbot - (gbot - gtop - 40) * 0.87 * u
+            lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay)
+            ld.polygon([(gx - gw * 0.42 - (gw * 0.08) * (gbot - lvl) / (gbot - gtop), lvl), (gx + gw * 0.42 + (gw * 0.08) * (gbot - lvl) / (gbot - gtop), lvl),
+                        (gx + gw * 0.42, gbot), (gx - gw * 0.42, gbot)], fill=(80, 160, 240, 200))
+            img.alpha_composite(lay)
+            d = ImageDraw.Draw(img)
+            for k in range(6):
+                ph = (t * 0.7 + k / 6) % 1
+                bx = gx - 150 + (k * 61) % 300
+                by = gbot - 40 - (gbot - lvl - 80) * ph
+                d.ellipse([bx - 12, by - 12, bx + 12, by + 12], outline=(255, 255, 255), width=4)
+            # droplet icons
+            for k in range(3):
+                dx = gx - 120 + k * 120
+                dy = 640 - 20 * math.sin(t * 5 + k)
+                if t >= wa + 0.2 * k:
+                    d.ellipse([dx - 30, dy - 10, dx + 30, dy + 50], fill=(80, 160, 240), outline=(255, 255, 255), width=5)
+                    d.polygon([(dx - 26, dy + 10), (dx + 26, dy + 10), (dx, dy - 50)], fill=(80, 160, 240))
+        d.polygon([(gx - gw / 2, gtop), (gx + gw / 2, gtop), (gx + gw * 0.42, gbot), (gx - gw * 0.42, gbot)], outline=(170, 190, 210), width=10)
+        d.line([(gx - gw * 0.36, gtop + 40), (gx - gw * 0.3, gbot - 60)], fill=(255, 255, 255), width=14)
+        # chocolate bar on the table going moldy
+        if t >= ch:
+            m = clamp01((t - go) / 1.0) if t >= go else 0.0
+            u = ease_back(clamp01((t - ch) / 0.3), 2)
+            put(img, choc_bar(400, CHOC_MILK, mold=round(m * 10) / 10), 960, 1060, max(0.3, u), -75)
+        P(img, DANIEL, 1060, 2560, t, 'think' if t < go else 'shocked', talk=False, arm_l=150 if t >= go else 40, arm_r=40 if t < go else 150,
+          scale=0.85, look_dir=-1)
+
+
+# 6  Then his neighbor helped out, a guy named Henri Nestlé.
+class C6(Sc):
+    def events(self):
+        return [(0.03, 'swipe', 0.3), (ww(self, 'neighbor') - 0.05, 'pop', 0.4), (ww(self, 'helped') - 0.05, 'whoosh', 0.3) if False else (ww(self, 'helped') - 0.05, 'swipe', 0.35),
+                (ww(self, 'helped') + 0.2, 'chime', 0.35), (ww(self, 'henri') - 0.05, 'pop', 0.4), (ww(self, 'nestlé') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1300), (ww(self, 'henri') - 0.1, 1.08, 1.12, 900, 1300)]
+    def plate(self):
+        return swiss_street_plate()
+    def dyn(self, img, t):
+        nb = ww(self, 'neighbor') - 0.05
+        hp = ww(self, 'helped') - 0.05
+        hn = ww(self, 'henri') - 0.05
+        a = P(img, DANIEL, 330, 2560, t, 'sad' if t < hp else 'happy', talk=False, arm_l=30, arm_r=40 if t < hp + 0.3 else 120, scale=0.9, look_dir=1)
+        if t < hp + 0.3:
+            put(img, choc_bar(140, CHOC_MILK, mold=1.0), a['hand_l'][0], a['hand_l'][1] - 60, 1.0, -10)
+        if t >= nb:
+            u = ease_out(clamp01((t - nb) / 0.4))
+            b = P(img, HENRI, 1450 - 470 * u, 2560, t, 'happy' if t < hn else 'proud', talk=False, arm_l=40 if t < hp else 120, arm_r=30,
+                  scale=0.9, look_dir=-1, phase=1.3)
+            if t >= hp:
+                v = ease_in_out(clamp01((t - hp) / 0.45))
+                hx, hy = b['hand_l']
+                tx, ty = a['hand_r']
+                x = hx + (tx + 60 - hx) * v
+                y = hy - 100 + (ty - 120 - hy + 100) * v - 120 * math.sin(v * math.pi)
+                put(img, cond_can(0.9), x, y, 1.0, -10 * v)
+            else:
+                hx, hy = b['hand_l']
+                put(img, cond_can(0.9), hx, hy - 100, 1.0, 0)
+        if t >= hn:
+            chip_at(img, 'HENRI NESTLÉ', 900, 1220, t, hn, dot=(60, 130, 230))
+
+
+# 7  Yep, that Nestlé.
+class C7(Sc):
+    punch = 0.12
+    def events(self):
+        return [(0.0, 'bigpop', 0.45), (ww(self, 'nestlé') - 0.05, 'boom', 0.35)]
+    def shots(self):
+        return [(0.0, 1.05, 1.12, CX, 1152)]
+    def plate(self):
+        return bedroom_plate()
+    def dyn(self, img, t):
+        ns = ww(self, 'nestlé') - 0.05
+        bang(img, CX, 900, t, 0.0, 520, (255, 214, 40))
+        bang(img, CX, 900, t, ns, 560, (255, 170, 60))
+        a = P(img, MGIRL, CX, 2160, t, 'shocked', talk=False, arm_l=150, arm_r=150 if t >= ns else 120, scale=1.0)
+        hx, hy = a['hand_l']
+        put(img, choc_bar(200, CHOC_MILK, wrap=0.45, bite=1), hx - 20, hy - 140, 1.0, 15 + 5 * math.sin(t * 9))
+        put(img, cond_can(0.8), a['hand_r'][0] + 20, a['hand_r'][1] - 110, 1.0, -12 + 5 * math.sin(t * 9))
+
+
+# 8  In 1875, Peter cracked it with condensed milk, and at first it was a sweet powder you'd drink.
+class C8(Sc):
+    def events(self):
+        cr = ww(self, 'cracked') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, '1875') - 0.05, 'tick', 0.4), (ww(self, '1875') + 0.6, 'ding', 0.35),
+                (cr, 'crack', 0.4), (cr + 0.1, 'bigpop', 0.4), (ww(self, 'condensed') - 0.05, 'bloop', 0.45),
+                (ww(self, 'first') - 0.05, 'swipe', 0.35), (ww(self, 'powder') - 0.05, 'rustle', 0.45), (ww(self, 'drink') - 0.03, 'chime', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1200), (ww(self, 'cracked') - 0.1, 1.06, 1.1, 560, 1250),
+                (ww(self, 'first') - 0.1, 1.0, 1.06, 760, 1250), (ww(self, 'drink') - 0.15, 1.08, 1.14, 760, 1250)]
+    def plate(self):
+        im = workshop_plate()
+        marble_table(im, 1600)
+        return im
+    def dyn(self, img, t):
+        yr = ww(self, '1875') - 0.05
+        cr = ww(self, 'cracked') - 0.05
+        cn = ww(self, 'condensed') - 0.05
+        fs = ww(self, 'first') - 0.05
+        pw = ww(self, 'powder') - 0.05
+        dr = ww(self, 'drink') - 0.03
+        if t < fs:
+            year_badge(img, 1010, 780, 1875, t, yr)
+            # copper pot on the table, Daniel stirring
+            d = ImageDraw.Draw(img)
+            a = P(img, DANIEL, 300, 2030, t, 'think' if t < cr else 'happy', talk=False,
+                  arm_l=20, arm_r=95 + 10 * math.sin(t * 8), scale=0.95, look_dir=1)
+            px, py = 740, 1400
+            d.ellipse([px - 260, py - 70, px + 260, py + 60], fill=(205, 120, 70), outline=(140, 75, 40), width=8)
+            mixc = CHOC_DARK if t < cn else tuple(int(CHOC_DARK[i] + (CHOC_MILK[i] - CHOC_DARK[i]) * clamp01((t - cn) / 1.0)) for i in range(3))
+            d.ellipse([px - 230, py - 55, px + 230, py + 40], fill=mixc)
+            for k in range(5):
+                aa = t * 3 + k * 1.25
+                d.arc([px - 60 - k * 34, py - 30 - k * 5, px + 60 + k * 34, py + 20 + k * 5], math.degrees(aa) % 360, math.degrees(aa) % 360 + 60,
+                      fill=lt(mixc, 0.3), width=6)
+            d.chord([px - 260, py - 10, px + 260, py + 260], 0, 180, fill=(200, 115, 65), outline=(140, 75, 40), width=8)
+            hx, hy = a['hand_r']
+            d.line([(hx, hy), (px - 40 + 40 * math.sin(t * 8), py - 10)], fill=(150, 100, 60), width=18)
+            if t >= cn:
+                u = ease_out(clamp01((t - cn) / 0.3))
+                cx_, cy_ = 900, 1180 - 60 * (1 - u)
+                put(img, cond_can(1.0), cx_, cy_, 1.0, 120 * u)
+                if t >= cn + 0.25:
+                    pts = [(cx_ - 90 + 6 * math.sin(t * 9 + j), cy_ + 60 + j * 22) for j in range(6)]
+                    d = ImageDraw.Draw(img)
+                    d.line(pts[:min(6, int((t - cn - 0.25) * 40) + 2)], fill=(252, 246, 225), width=30, joint='curve')
+            bang(img, 740, 1150, t, cr, 140, (255, 214, 40))
+        else:
+            # sweet powder you drink
+            d = ImageDraw.Draw(img)
+            a = P(img, DANIEL, 1020, 2030, t, 'happy' if t < dr else 'proud', talk=False, arm_l=40 if t < dr else 140, arm_r=30,
+                  scale=0.92, look_dir=-1)
+            # tin of powder
+            tx, ty = 330, 1400
+            d.rectangle([120, 1400, 840, 1610], fill=(150, 100, 60), outline=(95, 60, 35), width=8)
+            for k in range(3):
+                d.line([(130, 1460 + k * 50), (830, 1460 + k * 50)], fill=(120, 80, 45), width=5)
+            floor_shadow(img, tx, ty + 20, 300, 0.35)
+            d.rectangle([tx - 150, ty - 260, tx + 150, ty], fill=(190, 140, 80), outline=(120, 85, 45), width=8)
+            d.rectangle([tx - 150, ty - 190, tx + 150, ty - 90], fill=(250, 240, 220))
+            d.text((tx, ty - 140), 'COCOA', font=font(56), fill=(120, 75, 40), anchor='mm')
+            d.ellipse([tx - 150, ty - 290, tx + 150, ty - 230], fill=(205, 155, 95), outline=(120, 85, 45), width=6)
+            if t >= pw:
+                u = ease_back(clamp01((t - pw) / 0.3), 2)
+                d.chord([600 - 170 * u, 1330 - 140 * u, 600 + 170 * u, 1330 + 70 * u], 180, 360, fill=(190, 140, 95))
+                for k in range(16):
+                    ph = (t * 1.5 + k / 16) % 1
+                    x = 600 - 120 + (k * 37) % 240
+                    y = 1170 - 60 * ph
+                    d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(200, 155, 105, int(255 * (1 - ph))))
+                d.ellipse([430, 1282, 770, 1318], fill=(140, 140, 150))
+            if t >= dr:
+                hx, hy = a['hand_l']
+                mug(img, hx - 40, hy - 60, 0.7, (150, 100, 65), t)
+
+
+
+# 9  Years later, his company became part of Nestlé. And it all started because...
+class C9(Sc):
+    def events(self):
+        an = ww(self, 'and') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'company') - 0.05, 'pop', 0.4), (ww(self, 'became') - 0.05, 'whoosh', 0.35) if False else (ww(self, 'became') - 0.05, 'swipe', 0.4),
+                (ww(self, 'part') + 0.1, 'thud', 0.45), (ww(self, 'nestlé') - 0.03, 'ding', 0.4), (an, 'riser', 0.35), (ww(self, 'because') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        an = ww(self, 'and') - 0.05
+        return [(0.0, 1.0, 1.06, CX, 1250), (an, 1.0, 1.08, 640, 1180)]
+    def plate(self):
+        return swiss_street_plate()
+    def dyn(self, img, t):
+        cp = ww(self, 'company') - 0.05
+        bc = ww(self, 'became') - 0.05
+        pt = ww(self, 'part') + 0.1
+        an = ww(self, 'and') - 0.05
+        if t < an:
+            # cover the houses with a factory skyline
+            d = ImageDraw.Draw(img)
+            d.rectangle([0, 1100, PW, 1660], fill=(150, 195, 120))
+            v = ease_in_out(clamp01((t - bc) / 0.6)) if t >= bc else 0
+            if t < pt:
+                u = ease_back(clamp01((t - cp) / 0.3), 2) if t >= cp else 0.0
+                if u > 0.2:
+                    factory_bld(d, 330 + 120 * v, 1660, 440 * u, 560 * u, (190, 110, 80), 2)
+                factory_bld(d, 980 - 120 * v, 1660, 460, 600, (120, 130, 160), 2)
+            else:
+                u = ease_back(clamp01((t - pt) / 0.3), 2)
+                factory_bld(d, CX, 1660, 900 * (0.8 + 0.2 * u), 680 * (0.8 + 0.2 * u), (160, 120, 100), 3)
+                bang(img, CX, 900, t, pt, 160, (255, 214, 40))
+            steam(img, 300, 820, t, 2, 300)
+            chip_at(img, '1929', CX, 760, t, pt, dot=(220, 60, 70))
+            P(img, MGIRL, 1050, 2620, t, 'smile' if t < pt else 'shocked', talk=False, arm_l=130 if t >= pt else 40, arm_r=30, scale=0.9, look_dir=-1)
+        else:
+            # loop back to the opening: the bar, the candle, the puzzled girl
+            img.alpha_composite(kitchen_plate())
+            table_front(img, 1780)
+            bar_hero(img, t, bite=1)
+            ering(img, 540, 1190, 350, 440, t, an + 0.1, col=(255, 214, 40), width=16)
+            candle(img, 1020, 1780, 420, 120, (250, 240, 215), True, t, 2)
+            P(img, MGIRL, 1040, 2640, t, 'think', talk=False, arm_l=128 + 6 * math.sin(t * 7), arm_r=20, scale=0.95, look_dir=-1)
+
+
+SCENES = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9]

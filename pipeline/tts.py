@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'henri': 'ɑnɹˈi', 'nestlé': 'nˈɛslA', 'nestle': 'nˈɛslA', "you'd": 'jˈud', "he'd": 'hˈid',
     'microsoft': 'mˈIkɹOsˌɔft',
     'footrests': 'fˈʊtɹˌɛsts', 'janitor': 'ʤˈænəɾəɹ',
     'orange-red': 'ˈɔɹᵊnʤ ɹˈɛd', 'yellow-orange': 'jˈɛlO ˈɔɹᵊnʤ', 'horse-drawn': 'hˈɔɹs dɹˈɔn',
@@ -49,7 +50,7 @@ MANUAL = {
     'swallowed': 'swˈɑlOd', 'raced': 'ɹˈAst', 'centuries': 'sˈɛnʧəɹiz', 'bodies': 'bˈɑdiz', 'to': 'tə',
     'forties': 'fˈɔɹtiz', 'raytheon': 'ɹˈAθiˌɑn', 'percy': 'pˈɜɹsi', 'gets': 'ɡˈɛts',
     'chavannes': 'ʃɑvˈɑn', 'sealed': 'sˈild', 'ibm': 'ˌIbˌiˈɛm',
-    'coover': 'kˈuvəɹ', 'joyner': 'ʤˈYnəɹ', 'canopies': 'kˈænəpiz', 'hardens': 'hˈɑɹdᵊnz', 'tv': 'tˌivˈi', 'realized': 'ɹˈiəlˌIzd', 'howe': 'hˈW', 'noticed': 'nˈOtɪst', 'goldman': 'ɡˈOldmən', 'orla': 'ˈɔɹlə', 'thirties': 'θˈɜɹtiz', 'wanted': 'wˈɑntɪd', 'ed': 'ˈɛd', 'frisbie': 'fɹˈɪzbi', 'hated': 'hˈAɾɪd', 'headrick': 'hˈɛdɹɪk', 'lucile': 'lusˈil', 'morrison': 'mˈɔɹɪsən', 'opened': 'ˈOpənd', 'renamed': 'ɹinˈAmd', 'students': 'stˈudᵊnts', 'kutol': 'kjˈutɔl', 'zufall': 'zˈufɔl', "mcvicker's": 'məkvˈɪkəɹz', 'cans': 'kˈænz', 'remembers': 'ɹəmˈɛmbəɹz', 'lockheed': 'lˈɑkhˌid', "that's": 'ðˈæts', 'epperson': 'ˈɛpəɹsən', 'epsicle': 'ˈɛpsɪkᵊl', "pop's": 'pˈɑps', 'patented': 'pˈætᵊntɪd', 'waited': 'wˈAɾɪd', 'icicle': 'ˈIsɪkᵊl', 'oh': 'ˈO', "here's": 'hˈɪɹz', "it's": 'ˈɪts', 'nestlé': 'nˈɛsli', 'pea-sized': 'pˈisˌIzd', 'pre-scored': 'pɹˌiskˈɔɹd', 'hodgson': 'hˈɑʤsən', 'mentioned': 'mˈɛnʃənd',
+    'coover': 'kˈuvəɹ', 'joyner': 'ʤˈYnəɹ', 'canopies': 'kˈænəpiz', 'hardens': 'hˈɑɹdᵊnz', 'tv': 'tˌivˈi', 'realized': 'ɹˈiəlˌIzd', 'howe': 'hˈW', 'noticed': 'nˈOtɪst', 'goldman': 'ɡˈOldmən', 'orla': 'ˈɔɹlə', 'thirties': 'θˈɜɹtiz', 'wanted': 'wˈɑntɪd', 'ed': 'ˈɛd', 'frisbie': 'fɹˈɪzbi', 'hated': 'hˈAɾɪd', 'headrick': 'hˈɛdɹɪk', 'lucile': 'lusˈil', 'morrison': 'mˈɔɹɪsən', 'opened': 'ˈOpənd', 'renamed': 'ɹinˈAmd', 'students': 'stˈudᵊnts', 'kutol': 'kjˈutɔl', 'zufall': 'zˈufɔl', "mcvicker's": 'məkvˈɪkəɹz', 'cans': 'kˈænz', 'remembers': 'ɹəmˈɛmbəɹz', 'lockheed': 'lˈɑkhˌid', "that's": 'ðˈæts', 'epperson': 'ˈɛpəɹsən', 'epsicle': 'ˈɛpsɪkᵊl', "pop's": 'pˈɑps', 'patented': 'pˈætᵊntɪd', 'waited': 'wˈAɾɪd', 'icicle': 'ˈIsɪkᵊl', 'oh': 'ˈO', "here's": 'hˈɪɹz', "it's": 'ˈɪts', 'pea-sized': 'pˈisˌIzd', 'pre-scored': 'pɹˌiskˈɔɹd', 'hodgson': 'hˈɑʤsən', 'mentioned': 'mˈɛnʃənd',
     'ceo': 'sˌiˌiˈO', 'eighty-nine': 'ˈAɾi nˈIn', 'ninety-one': 'nˈInti wˈʌn', 'eva': 'ˈAvə', 'montañez': 'mˌɑntənjˈɛz', "flamin'": 'flˈAmɪn', 'longoria': 'lˌɔŋɡˈɔɹiə', 'cheetos': 'ʧˈiɾOz',
 }
 VOWEL_START = set('aeiouæɑɐɒɔəɛɜɪʊʌAIOWYˈˌ')
