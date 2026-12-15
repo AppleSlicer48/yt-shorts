@@ -14009,3 +14009,865 @@ class C9(Sc):
 
 
 SCENES = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9]
+
+
+# ================================================================ Why Your Cat Can Live Indoors (kitty litter, 2026-12-15)
+ORANGE = (238, 150, 70)
+GREYCAT = (150, 150, 160)
+CLAY = (196, 186, 170)
+SAND = (226, 196, 140)
+ASH = (128, 126, 128)
+KRAFT = (196, 150, 98)
+
+_CAT = {}
+def cat_sit(w=500, col=ORANGE, expr='open', tail=0.0, look=0.0, stripes=True, belly=(255, 246, 232)):
+    """Front-facing sitting cartoon cat. Sprite is w x 1.3w; bottom-centre = where it sits.
+    expr: open, happy, shocked, closed, think. tail: -1..1 sway."""
+    key = (int(w), col, expr, round(tail, 1), round(look, 1), stripes, belly)
+    if key in _CAT:
+        return _CAT[key]
+    H_ = int(w * 1.3)
+    im, d = _ss(w * 1.5, H_)
+    s = SS
+    W2 = w * 1.5 * s
+    cx = W2 / 2
+    hh = H_ * s
+    ink = dk(col, 0.45)
+    # tail (behind body)
+    tp = []
+    for k in range(12):
+        u = k / 11
+        ang = math.radians(-20 + 120 * u) if True else 0
+        x = cx + w * s * (0.30 + 0.32 * u) + math.sin(u * 3.0) * w * s * 0.05 * tail * 3
+        y = hh * 0.96 - hh * 0.62 * u ** 1.2 + tail * w * s * 0.08 * u
+        tp.append((x, y))
+    d.line(tp, fill=ink, width=int(w * 0.13 * s), joint='curve')
+    d.line(tp, fill=col, width=int(w * 0.10 * s), joint='curve')
+    ex_, ey_ = tp[-1]
+    d.ellipse([ex_ - w * 0.05 * s, ey_ - w * 0.05 * s, ex_ + w * 0.05 * s, ey_ + w * 0.05 * s], fill=dk(col, 0.8))
+    # body
+    bx0, by0, bx1, by1 = cx - w * 0.36 * s, hh * 0.36, cx + w * 0.36 * s, hh * 0.99
+    d.ellipse([bx0, by0, bx1, by1], fill=col, outline=ink, width=int(5 * s))
+    d.ellipse([cx - w * 0.2 * s, hh * 0.45, cx + w * 0.2 * s, hh * 0.97], fill=belly)
+    if stripes:
+        for k in range(3):
+            y = hh * (0.55 + 0.11 * k)
+            for sx in (-1, 1):
+                d.arc([cx + sx * w * 0.36 * s - w * 0.14 * s, y - w * 0.05 * s, cx + sx * w * 0.36 * s + w * 0.14 * s, y + w * 0.05 * s],
+                      0 if sx < 0 else 180, 180 if sx < 0 else 360, fill=dk(col, 0.72), width=int(10 * s))
+    # front legs + paws
+    for sx in (-1, 1):
+        lx = cx + sx * w * 0.11 * s
+        d.rounded_rectangle([lx - w * 0.075 * s, hh * 0.68, lx + w * 0.075 * s, hh * 0.97], int(w * 0.07 * s), fill=col, outline=ink, width=int(4 * s))
+        d.ellipse([lx - w * 0.095 * s, hh * 0.92, lx + w * 0.095 * s, hh * 0.995], fill=belly, outline=ink, width=int(4 * s))
+        for j in (-1, 0, 1):
+            d.line([(lx + j * w * 0.03 * s, hh * 0.94), (lx + j * w * 0.03 * s, hh * 0.98)], fill=ink, width=int(3 * s))
+    # head
+    hy = hh * 0.29
+    r = w * 0.33 * s
+    for sx in (-1, 1):
+        ear = [(cx + sx * r * 0.95, hy - r * 0.15), (cx + sx * r * 0.8, hy - r * 1.18), (cx + sx * r * 0.2, hy - r * 0.78)]
+        d.polygon(ear, fill=col, outline=ink, width=int(5 * s))
+        inner = [(cx + sx * r * 0.82, hy - r * 0.3), (cx + sx * r * 0.76, hy - r * 0.98), (cx + sx * r * 0.36, hy - r * 0.72)]
+        d.polygon(inner, fill=(245, 160, 170))
+    d.ellipse([cx - r * 1.08, hy - r * 0.92, cx + r * 1.08, hy + r * 0.88], fill=col, outline=ink, width=int(5 * s))
+    if stripes:
+        for k in (-1, 0, 1):
+            d.line([(cx + k * r * 0.22, hy - r * 0.9), (cx + k * r * 0.18, hy - r * 0.55)], fill=dk(col, 0.72), width=int(12 * s))
+    # muzzle
+    d.ellipse([cx - r * 0.48, hy + r * 0.12, cx + r * 0.02, hy + r * 0.62], fill=belly)
+    d.ellipse([cx - r * 0.02, hy + r * 0.12, cx + r * 0.48, hy + r * 0.62], fill=belly)
+    d.polygon([(cx - r * 0.13, hy + r * 0.12), (cx + r * 0.13, hy + r * 0.12), (cx, hy + r * 0.26)], fill=(240, 120, 140))
+    # mouth
+    if expr == 'shocked':
+        d.ellipse([cx - r * 0.13, hy + r * 0.34, cx + r * 0.13, hy + r * 0.66], fill=(120, 40, 50), outline=ink, width=int(4 * s))
+    else:
+        d.arc([cx - r * 0.24, hy + r * 0.16, cx, hy + r * 0.42], 0, 160, fill=ink, width=int(5 * s))
+        d.arc([cx, hy + r * 0.16, cx + r * 0.24, hy + r * 0.42], 20, 180, fill=ink, width=int(5 * s))
+        if expr == 'happy':
+            d.chord([cx - r * 0.12, hy + r * 0.3, cx + r * 0.12, hy + r * 0.56], 0, 180, fill=(235, 100, 120))
+    # whiskers
+    for sx in (-1, 1):
+        for j in (-1, 0, 1):
+            d.line([(cx + sx * r * 0.42, hy + r * 0.34 + j * r * 0.06), (cx + sx * r * 1.15, hy + r * 0.26 + j * r * 0.16)], fill=ink, width=int(3 * s))
+    # eyes
+    for sx in (-1, 1):
+        exx, eyy = cx + sx * r * 0.42, hy - r * 0.12
+        if expr in ('happy', 'closed'):
+            d.arc([exx - r * 0.2, eyy - r * 0.12, exx + r * 0.2, eyy + r * 0.2], 200, 340, fill=ink, width=int(7 * s))
+        else:
+            er = r * (0.25 if expr == 'shocked' else 0.21)
+            d.ellipse([exx - er, eyy - er * 1.15, exx + er, eyy + er * 1.15], fill=(250, 250, 240), outline=ink, width=int(4 * s))
+            d.ellipse([exx - er * 0.86, eyy - er, exx + er * 0.86, eyy + er], fill=(150, 200, 90))
+            pr = er * (0.25 if expr == 'shocked' else 0.42)
+            px = exx + look * er * 0.4
+            py = eyy - (er * 0.3 if expr == 'think' else 0)
+            d.ellipse([px - pr, py - pr * 1.6, px + pr, py + pr * 1.6], fill=(25, 20, 25))
+            d.ellipse([px - pr * 0.9 + er * 0.25, py - er * 0.55, px - pr * 0.1 + er * 0.25, py - er * 0.2], fill=(255, 255, 255))
+    out = _down(im)
+    _CAT[key] = out
+    return out
+
+
+def put_cat(img, x, base, w=500, **kw):
+    sp = cat_sit(w, **kw)
+    floor_shadow(img, x, base, w * 0.6, 0.3)
+    paste_at(img, sp, int(x - sp.width / 2), int(base - sp.height))
+    return (x, base - sp.height * 0.71)  # approx head centre
+
+
+_CW = {}
+def cat_walk(w=420, col=ORANGE, ph=0.0, flip=False):
+    """Side-view walking cat facing right (flip=True faces left). Sprite w x 0.8w, bottom-centre = feet."""
+    key = (int(w), col, int(ph * 8) % 8, flip)
+    if key in _CW:
+        return _CW[key]
+    H_ = int(w * 0.8)
+    im, d = _ss(w, H_)
+    s = SS
+    W_, hh = w * s, H_ * s
+    ink = dk(col, 0.45)
+    a = (int(ph * 8) % 8) / 8 * 2 * math.pi
+    # tail
+    tp = [(W_ * 0.2 - k * W_ * 0.03, hh * 0.45 - k * hh * 0.06 + math.sin(k * 0.8 + a) * 6 * s) for k in range(7)]
+    d.line(tp, fill=ink, width=int(w * 0.07 * s), joint='curve')
+    d.line(tp, fill=col, width=int(w * 0.05 * s), joint='curve')
+    # legs
+    for k, (lx, off) in enumerate(((0.3, 0), (0.38, math.pi), (0.66, math.pi), (0.74, 0))):
+        sw = math.sin(a + off) * W_ * 0.05
+        c_ = col if k in (1, 2) else dk(col, 0.85)
+        d.line([(W_ * lx, hh * 0.55), (W_ * lx + sw, hh * 0.95)], fill=ink, width=int(w * 0.075 * s))
+        d.line([(W_ * lx, hh * 0.55), (W_ * lx + sw, hh * 0.95)], fill=c_, width=int(w * 0.055 * s))
+        d.ellipse([W_ * lx + sw - w * 0.04 * s, hh * 0.92, W_ * lx + sw + w * 0.05 * s, hh * 0.99], fill=c_, outline=ink, width=int(3 * s))
+    # body
+    d.ellipse([W_ * 0.18, hh * 0.33, W_ * 0.82, hh * 0.68], fill=col, outline=ink, width=int(4 * s))
+    for k in range(3):
+        x = W_ * (0.36 + 0.11 * k)
+        d.line([(x, hh * 0.35), (x - 8 * s, hh * 0.5)], fill=dk(col, 0.72), width=int(9 * s))
+    # head
+    hx, hy, r = W_ * 0.82, hh * 0.3, w * 0.15 * s
+    for dx in (-0.55, 0.35):
+        d.polygon([(hx + dx * r - r * 0.35, hy - r * 0.6), (hx + dx * r, hy - r * 1.45), (hx + dx * r + r * 0.4, hy - r * 0.6)], fill=col, outline=ink, width=int(3 * s))
+    d.ellipse([hx - r, hy - r * 0.9, hx + r, hy + r * 0.85], fill=col, outline=ink, width=int(4 * s))
+    d.ellipse([hx + r * 0.25, hy + r * 0.05, hx + r * 1.05, hy + r * 0.62], fill=(255, 246, 232))
+    d.ellipse([hx + r * 0.85, hy + r * 0.05, hx + r * 1.1, hy + r * 0.25], fill=(240, 120, 140))
+    d.ellipse([hx + r * 0.2, hy - r * 0.38, hx + r * 0.52, hy - r * 0.02], fill=(25, 20, 25))
+    d.ellipse([hx + r * 0.28, hy - r * 0.32, hx + r * 0.38, hy - r * 0.2], fill=(255, 255, 255))
+    out = _down(im)
+    if flip:
+        out = out.transpose(Image.FLIP_LEFT_RIGHT)
+    _CW[key] = out
+    return out
+
+
+def litter_box(img, cx, top, w=700, fill='clay', col=(90, 170, 210), old=False, t=0.0, mess=0.0):
+    """Box seen slightly from above. top = y of the back rim. Returns y of the front rim."""
+    d = ImageDraw.Draw(img)
+    h = w * 0.42
+    floor_shadow(img, cx, top + h + 10, w * 0.75, 0.35)
+    lc = {'clay': CLAY, 'sand': SAND, 'ash': ASH}[fill]
+    if old:
+        col = (150, 105, 65)
+    back = [(cx - w * 0.5, top), (cx + w * 0.5, top), (cx + w * 0.44, top + h * 0.35), (cx - w * 0.44, top + h * 0.35)]
+    d.polygon(back, fill=dk(col, 0.7))
+    # litter surface
+    surf = [(cx - w * 0.46, top + h * 0.08), (cx + w * 0.46, top + h * 0.08), (cx + w * 0.42, top + h * 0.42), (cx - w * 0.42, top + h * 0.42)]
+    d.polygon(surf, fill=lc)
+    rng = np.random.RandomState(int(w) + len(fill))
+    for k in range(int(w * 0.5)):
+        u, v = rng.uniform(0, 1), rng.uniform(0, 1)
+        x = cx + (u - 0.5) * (w * 0.9 - v * w * 0.06)
+        y = top + h * (0.1 + 0.3 * v)
+        r = rng.uniform(2, 6) * (w / 700)
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=dk(lc, rng.uniform(0.75, 0.95)) if k % 3 else lt(lc, 0.3))
+    # front wall
+    front = [(cx - w * 0.5, top + h * 0.35), (cx + w * 0.5, top + h * 0.35), (cx + w * 0.46, top + h), (cx - w * 0.46, top + h)]
+    d.polygon(front, fill=col, outline=dk(col, 0.6))
+    d.line([(cx - w * 0.5, top + h * 0.35), (cx + w * 0.5, top + h * 0.35)], fill=lt(col, 0.45), width=int(w * 0.025))
+    if old:
+        for k in range(1, 3):
+            y = top + h * 0.35 + (h * 0.65) * k / 3
+            d.line([(cx - w * 0.48, y), (cx + w * 0.48, y)], fill=dk(col, 0.6), width=5)
+        for x in (cx - w * 0.4, cx + w * 0.4):
+            d.ellipse([x - 8, top + h * 0.5 - 8, x + 8, top + h * 0.5 + 8], fill=(80, 70, 60))
+    else:
+        d.rounded_rectangle([cx - w * 0.38, top + h * 0.5, cx - w * 0.3, top + h * 0.9], 8, fill=lt(col, 0.3))
+    if mess > 0:
+        for k in range(int(30 * mess)):
+            x = cx + rng.uniform(-0.7, 0.7) * w
+            y = top + h + rng.uniform(-10, 60)
+            r = rng.uniform(4, 10)
+            d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=lc)
+    return top + h * 0.35
+
+
+_BAG = {}
+def paper_bag(w=300, label=None, fold=True, col=KRAFT, price=None):
+    key = (int(w), label, fold, col, price)
+    if key in _BAG:
+        return _BAG[key]
+    H_ = int(w * 1.45)
+    im, d = _ss(w * 1.2, H_)
+    s = SS
+    W_, hh = w * 1.2 * s, H_ * s
+    x0, x1 = W_ * 0.08, W_ * 0.92
+    d.polygon([(x0, hh * 0.12), (x1, hh * 0.12), (x1 + 4 * s, hh * 0.98), (x0 - 4 * s, hh * 0.98)], fill=col, outline=dk(col, 0.6))
+    d.rectangle([x0, hh * 0.12, x0 + (x1 - x0) * 0.14, hh * 0.98], fill=dk(col, 0.88))
+    if fold:
+        d.polygon([(x0, hh * 0.12), (x1, hh * 0.12), (x1 - 6 * s, hh * 0.02), (x0 + 6 * s, hh * 0.02)], fill=lt(col, 0.15), outline=dk(col, 0.6))
+        d.line([(x0, hh * 0.12), (x1, hh * 0.12)], fill=dk(col, 0.6), width=int(5 * s))
+        for k in range(5):
+            x = x0 + (x1 - x0) * (0.12 + 0.18 * k)
+            d.line([(x, hh * 0.03), (x + 4 * s, hh * 0.11)], fill=dk(col, 0.75), width=int(3 * s))
+    for k in range(6):
+        y = hh * (0.3 + 0.11 * k)
+        d.line([(x0 + 14 * s, y), (x0 + 30 * s, y + 6 * s)], fill=dk(col, 0.8), width=int(3 * s))
+    if label:
+        lx0, lx1 = x0 + (x1 - x0) * 0.16, x1 - (x1 - x0) * 0.06
+        ly0, ly1 = hh * 0.34, hh * 0.74
+        d.rectangle([lx0, ly0, lx1, ly1], fill=(250, 244, 228), outline=(60, 50, 40), width=int(4 * s))
+        words = label.split(' ')
+        f = font(int(w * 0.17 * s), FONT_BLACK)
+        while max(f.getlength(x) for x in words) > (lx1 - lx0) * 0.88:
+            f = font(int(f.size * 0.92), FONT_BLACK)
+        lh = f.size * 1.08
+        y = (ly0 + ly1) / 2 - lh * len(words) / 2 + lh / 2
+        for k, wd in enumerate(words):
+            d.text(((lx0 + lx1) / 2, y + k * lh), wd, font=f, fill=(200, 50, 50) if k == 0 else (40, 60, 120), anchor='mm')
+        # tiny cat face doodle
+        cxx, cyy, rr = (lx0 + lx1) / 2, ly1 - (ly1 - ly0) * 0.02 + rr_off(w, s), w * 0.06 * s
+    out = _down(im)
+    _BAG[key] = out
+    return out
+
+
+def rr_off(w, s):
+    return 0
+
+
+def price_tag(img, x, y, txt, t, t0, ang0=0.0):
+    if t < t0:
+        return
+    u = t - t0
+    sw = 18 * math.exp(-u * 2.2) * math.sin(u * 10) + ang0
+    sc = ease_back(clamp01(u / 0.25), 2.2)
+    f = font(int(86))
+    tw = f.getlength(txt)
+    tg = Image.new('RGBA', (int(tw + 120), 190), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tg)
+    td.polygon([(0, 95), (55, 10), (tg.width - 6, 10), (tg.width - 6, 180), (55, 180)], fill=(255, 225, 70), outline=(120, 90, 20))
+    td.ellipse([30, 82, 54, 106], fill=(120, 90, 20))
+    td.text((70 + tw / 2, 95), txt, font=f, fill=(40, 30, 20), anchor='mm')
+    d = ImageDraw.Draw(img)
+    put(img, tg, x, y, max(0.05, sc), sw)
+
+
+def frozen_pile(img, cx, base, w=760, t=0.0, crack=None):
+    d = ImageDraw.Draw(img)
+    h = w * 0.55
+    floor_shadow(img, cx, base + 5, w * 0.7, 0.3)
+    pts = []
+    for k in range(25):
+        u = k / 24
+        x = cx - w / 2 + w * u
+        y = base - h * (math.sin(u * math.pi) ** 0.8) * (1 + 0.06 * math.sin(u * 17))
+        pts.append((x, y))
+    d.polygon(pts + [(cx + w / 2, base), (cx - w / 2, base)], fill=(205, 180, 130), outline=(150, 125, 85))
+    rng = np.random.RandomState(4)
+    for k in range(160):
+        u = rng.uniform(0.05, 0.95)
+        yy = base - rng.uniform(0, 1) * h * (math.sin(u * math.pi) ** 0.8) * 0.95
+        x = cx - w / 2 + w * u
+        d.ellipse([x - 3, yy - 2, x + 3, yy + 2], fill=(170, 145, 100))
+    # icy sheen + snow cap
+    cap = [(x, y - 4) for x, y in pts[5:20]]
+    capb = [(x, y + 40 + 14 * math.sin(i * 1.7)) for i, (x, y) in enumerate(pts[5:20])][::-1]
+    d.polygon(cap + capb, fill=(250, 252, 255), outline=(200, 215, 235))
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    ld.polygon(pts + [(cx + w / 2, base), (cx - w / 2, base)], fill=(150, 200, 255, 70))
+    img.alpha_composite(lay)
+    d = ImageDraw.Draw(img)
+    for k in range(4):
+        x = cx - w * 0.3 + k * w * 0.18
+        y = base - h * 0.55 + (k % 2) * 30
+        d.line([(x, y), (x + 40, y - 40)], fill=(255, 255, 255), width=8)
+    # icicles along base
+    for k in range(9):
+        x = cx - w * 0.4 + k * w * 0.1
+        L = 30 + (k * 13) % 30
+        d.polygon([(x - 10, base - 6), (x + 10, base - 6), (x, base + L - 30)], fill=(220, 238, 255))
+    if crack is not None and t >= crack:
+        u = clamp01((t - crack) / 0.15)
+        pp = [(cx, base - h * 0.85)]
+        for k in range(5):
+            pp.append((cx + (k % 2 * 2 - 1) * 26, base - h * 0.85 + (k + 1) * h * 0.12 * u))
+        d.line(pp, fill=(255, 255, 255), width=10)
+        d.line(pp, fill=(90, 120, 160), width=4)
+
+
+def shovel(img, x, y, ang, L=520):
+    lay = Image.new('RGBA', (220, L + 200), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    ld.rectangle([102, 20, 118, L], fill=(150, 105, 60), outline=(90, 60, 30))
+    ld.rounded_rectangle([75, 0, 145, 30], 10, fill=(60, 50, 45))
+    ld.polygon([(50, L - 10), (170, L - 10), (165, L + 150), (110, L + 190), (55, L + 150)], fill=(170, 175, 185), outline=(90, 95, 105))
+    put(img, lay, x, y, 1.0, ang)
+
+
+def paw_prints(img, pts, t, t_list, col=(70, 68, 70)):
+    d = ImageDraw.Draw(img)
+    for (x, y), tt in zip(pts, t_list):
+        if t < tt:
+            continue
+        a = clamp01((t - tt) / 0.12)
+        r = 24 * (0.6 + 0.4 * a)
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.8], fill=col)
+        for j in range(4):
+            aa = math.radians(-150 + j * 40)
+            px, py = x + math.cos(aa) * r * 1.35, y + math.sin(aa) * r * 1.1
+            d.ellipse([px - r * 0.33, py - r * 0.3, px + r * 0.33, py + r * 0.3], fill=col)
+
+
+def granule_fall(img, x0, x1, y0, y1, t, t0, dur=1.0, col=CLAY, n=40):
+    if t < t0 or t > t0 + dur + 0.4:
+        return
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        ph = ((k * 0.618) % 1)
+        st = t0 + ph * dur
+        if t < st:
+            continue
+        u = (t - st) / 0.45
+        if u > 1:
+            continue
+        x = x0 + (x1 - x0) * ((k * 0.37) % 1)
+        y = y0 + (y1 - y0) * u * u
+        d.ellipse([x - 6, y - 5, x + 6, y + 5], fill=dk(col, 0.85) if k % 2 else col)
+
+
+def bills(img, cx, base, n, t=0.0, w=230):
+    d = ImageDraw.Draw(img)
+    for k in range(n):
+        y = base - k * 22
+        x = cx + (k * 17 % 9) - 4
+        d.rounded_rectangle([x - w / 2, y - 26, x + w / 2, y], 6, fill=(120, 175, 110), outline=(60, 110, 60), width=3)
+        d.rectangle([x - w * 0.12, y - 22, x + w * 0.12, y - 4], fill=(240, 235, 210))
+        d.ellipse([x - 10, y - 20, x + 10, y - 6], fill=(120, 175, 110))
+
+
+def money_rain(img, t, t0, n=22, seed=3):
+    if t < t0:
+        return
+    rng = np.random.RandomState(seed)
+    for k in range(n):
+        x = rng.uniform(60, PW - 60)
+        st = t0 + rng.uniform(0, 0.8)
+        if t < st:
+            continue
+        y = 300 + (t - st) * rng.uniform(380, 620)
+        if y > 2100:
+            continue
+        b = Image.new('RGBA', (140, 70), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(b)
+        bd.rounded_rectangle([2, 2, 138, 68], 6, fill=(130, 185, 115), outline=(60, 110, 60), width=3)
+        bd.ellipse([52, 14, 88, 56], fill=(240, 235, 210))
+        put(img, b, x + 30 * math.sin(t * 3 + k), y, 1.0, (t * 120 + k * 40) % 360 * (1 if k % 2 else -1))
+
+
+def big_check(img, cx, cy, sc=1.0, rot=0.0):
+    w, h = 820, 360
+    c = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(c)
+    cd.rounded_rectangle([0, 0, w - 1, h - 1], 18, fill=(235, 248, 238), outline=(60, 120, 80), width=8)
+    cd.rectangle([0, 50, w, 70], fill=(150, 210, 170))
+    f = font(92)
+    cd.text((w / 2, 175), '$200,000,000', font=f, fill=(30, 80, 50), anchor='mm')
+    cd.line([(60, 290), (480, 290)], fill=(60, 120, 80), width=5)
+    cd.line([(560, 290), (760, 290)], fill=(60, 120, 80), width=5)
+    put(img, c, cx, cy, sc, rot)
+
+
+# characters (1940s look, original designs)
+KAY = dict(skin='light', hair='bun', hair_color=(120, 75, 45), top=(70, 120, 150), bottom=(70, 120, 150), dress=True)
+KAY_COAT = dict(KAY, top=(170, 60, 60), bottom=(170, 60, 60), hat='fedora', hat_color=(90, 40, 40))
+ED = dict(skin='light', hair='side', hair_color=(60, 40, 28), top=(200, 170, 120), bottom=(70, 70, 90), apron=(110, 140, 90))
+ED_OLD = dict(skin='light', hair='side', hair_color=(200, 200, 205), top=(50, 55, 75), bottom=(40, 45, 60), tie=(170, 40, 50), glasses=True)
+TEEN = dict(PRESETS['girl'], top=(150, 110, 220), bottom=(70, 100, 180), hair_color=(70, 45, 30))
+OWNER = dict(PRESETS['boss'], top=(120, 90, 70), tie=None, apron=(60, 110, 160), hair_color=(150, 150, 150), mustache=True)
+SHOPPER = dict(PRESETS['woman'], skin='tan', top=(230, 140, 60), bottom=(230, 140, 60))
+LADY40 = dict(PRESETS['grandma'], glasses=False, hair_color=(90, 60, 40), top=(80, 140, 110), bottom=(80, 140, 110))
+
+
+@cached
+def night_yard_plate():
+    im = Image.new('RGBA', (PW, PH), (25, 35, 75))
+    d = ImageDraw.Draw(im)
+    for y in range(0, 1500, 10):
+        u = y / 1500
+        d.rectangle([0, y, PW, y + 10], fill=(int(20 + 30 * u), int(28 + 40 * u), int(70 + 50 * u)))
+    rng = np.random.RandomState(11)
+    for k in range(70):
+        x, y = rng.uniform(0, PW), rng.uniform(0, 1100)
+        r = rng.uniform(1.5, 4)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 230))
+    d.ellipse([930, 640, 1150, 860], fill=(250, 245, 215))
+    d.ellipse([970, 680, 1010, 720], fill=(230, 225, 195))
+    d.ellipse([1060, 760, 1090, 790], fill=(230, 225, 195))
+    # neighbours' rooftops
+    for x0, w, c in ((-60, 420, (45, 50, 80)), (900, 480, (50, 55, 85))):
+        d.rectangle([x0, 1180, x0 + w, 1500], fill=c)
+        d.polygon([(x0 - 30, 1180), (x0 + w / 2, 1000), (x0 + w + 30, 1180)], fill=dk(c, 0.8))
+        d.rectangle([x0 + 80, 1260, x0 + 160, 1350], fill=(250, 210, 120))
+        d.rectangle([x0 + w - 170, 1260, x0 + w - 90, 1350], fill=(250, 210, 120))
+    tree(d, 640, 1450, 150, (35, 70, 55))
+    # grass
+    d.rectangle([0, 1500, PW, PH], fill=(45, 85, 60))
+    for k in range(240):
+        x, y = rng.uniform(0, PW), rng.uniform(1520, PH)
+        d.line([(x, y), (x + 6, y - 22)], fill=(60, 110, 75), width=4)
+    # wooden fence
+    for x in range(0, PW, 92):
+        d.polygon([(x + 6, 1560), (x + 80, 1560), (x + 80, 1240), (x + 43, 1210), (x + 6, 1240)], fill=(140, 110, 85), outline=(90, 70, 55))
+    d.rectangle([0, 1300, PW, 1325], fill=(120, 92, 70))
+    d.rectangle([0, 1480, PW, 1505], fill=(120, 92, 70))
+    return finish_plate(im, 0.5, 31)
+
+
+def back_door(img, x, base, opened=1.0):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x - 280, base - 900, x + 280, base], fill=(225, 215, 190), outline=(150, 140, 120), width=6)
+    d.rectangle([x - 180, base - 760, x + 180, base], fill=(255, 220, 140))
+    w = 360 * (1 - 0.75 * opened)
+    d.polygon([(x - 180, base - 760), (x - 180 + w, base - 730), (x - 180 + w, base + 10), (x - 180, base)], fill=(130, 80, 55), outline=(80, 50, 35))
+    d.rectangle([x - 320, base, x + 320, base + 60], fill=(170, 160, 150))
+
+
+class _K(Sc):
+    def bob(self, t, f=4.0, a=6):
+        return a * math.sin(t * f)
+
+
+# 0  Why can your cat even live inside your house?
+class K0(_K):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'cat') - 0.03, 'squeak', 0.35), (ww(self, 'live') - 0.05, 'pop', 0.35),
+                (ww(self, 'inside') - 0.03, 'chime', 0.3), (ww(self, 'house') - 0.03, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.12, 600, 1260)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        ct = ww(self, 'cat') - 0.05
+        lv = ww(self, 'live') - 0.05
+        hs = ww(self, 'house') - 0.05
+        fr = litter_box(img, 540, 1560, 900, 'clay', t=t)
+        put_cat(img, 540, 1770 + self.bob(t, 3, 4), 640, expr='open' if t < lv else 'happy', tail=math.sin(t * 3), look=0.6 if t < ct else 0)
+        litter_box_front(img, 540, 1560, 900)
+        ering(img, 540, 1700, 500, 230, t, -0.5, col=(255, 214, 40), width=16)
+        arrow(img, 1240, 2000, 1010, 1820, t, -0.5, col=(255, 214, 40))
+        a = P(img, TEEN, 1110, 2480, t, 'think' if t < lv else 'shocked', arm_l=125 + 8 * math.sin(t * 6), arm_r=20 if t < hs else 160,
+              scale=0.98, look_dir=-1)
+        if t >= lv:
+            d = ImageDraw.Draw(img)
+            for k in range(3):
+                aa = math.radians(k * 120 + t * 80)
+                glint(d, 540 + math.cos(aa) * 380, 1300 + math.sin(aa) * 330, 22)
+
+
+def litter_box_front(img, cx, top, w=700, col=(90, 170, 210), old=False):
+    """Redraw just the front wall so the cat sits INSIDE the box."""
+    d = ImageDraw.Draw(img)
+    h = w * 0.42
+    if old:
+        col = (150, 105, 65)
+    front = [(cx - w * 0.5, top + h * 0.35), (cx + w * 0.5, top + h * 0.35), (cx + w * 0.46, top + h), (cx - w * 0.46, top + h)]
+    d.polygon(front, fill=col, outline=dk(col, 0.6))
+    d.line([(cx - w * 0.5, top + h * 0.35), (cx + w * 0.5, top + h * 0.35)], fill=lt(col, 0.45), width=int(w * 0.025))
+    if old:
+        for k in range(1, 3):
+            y = top + h * 0.35 + (h * 0.65) * k / 3
+            d.line([(cx - w * 0.48, y), (cx + w * 0.48, y)], fill=dk(col, 0.6), width=5)
+    else:
+        d.rounded_rectangle([cx - w * 0.38, top + h * 0.5, cx - w * 0.3, top + h * 0.9], 8, fill=lt(col, 0.3))
+
+
+# 1  It's not because cats changed. It's the box.
+class K1(_K):
+    def events(self):
+        bx = ww(self, 'box') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'cats') - 0.05, 'squeak', 0.3), (ww(self, 'changed') + 0.15, 'buzzer', 0.3),
+                (bx, 'bigpop', 0.45), (bx + 0.2, 'ding', 0.4)]
+    def shots(self):
+        bx = ww(self, 'box') - 0.12
+        return [(0.0, 1.0, 1.04, CX, 1250), (bx, 1.1, 1.16, 760, 1500)]
+    def plate(self):
+        return laundry_plate()
+    def dyn(self, img, t):
+        cg = ww(self, 'changed') + 0.1
+        bx = ww(self, 'box') - 0.05
+        # cat on the left: "before" and "after" look the same
+        put_cat(img, 330, 1930, 470, col=GREYCAT, expr='open' if t < cg else 'closed', tail=math.sin(t * 4), look=0.4)
+        if t >= cg and t < bx:
+            xmark(img, 330, 1450, t, cg, 170)
+        s_ = ease_back(clamp01((t - bx) / 0.3), 2.2) if t >= bx else 0.0
+        bw = 560 + 140 * s_
+        litter_box(img, 820, 1720 - 40 * s_, bw, 'clay', t=t)
+        if t >= bx:
+            ering(img, 820, 1720 - 40 * s_ + bw * 0.15, bw * 0.62, bw * 0.3, t, bx, col=(255, 214, 40))
+            sparks(img, 820, 1600, t, bx, 14, 300)
+        P(img, PRESETS['boy'], 1060, 2150, t, 'think' if t < bx else 'happy', arm_l=30 if t < bx else 140 + 6 * math.sin(t * 8),
+          arm_r=20, scale=0.92, look_dir=-1)
+
+
+# 2  Back in the 1940s, most cats were kept outside.
+class K2(_K):
+    def events(self):
+        ot = ww(self, 'outside') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, '1940s') - 0.05, 'chime', 0.35), (ww(self, 'cats') - 0.05, 'squeak', 0.3),
+                (ww(self, 'kept') - 0.05, 'pop', 0.3), (ot, 'thud', 0.4), (ot + 0.2, 'wind', 0.3)]
+    def shots(self):
+        return [(0.0, 1.04, 1.0, CX, 1300), (ww(self, 'kept') - 0.1, 1.04, 1.1, 700, 1450)]
+    def plate(self):
+        return night_yard_plate()
+    def dyn(self, img, t):
+        dc = ww(self, '1940s') - 0.05
+        ct = ww(self, 'cats') - 0.05
+        kp = ww(self, 'kept') - 0.05
+        ot = ww(self, 'outside') - 0.05
+        chip_at(img, '1940s', CX, 760, t, dc, dot=(240, 180, 60)) if t < kp else None
+        # cats on the fence
+        for k, (x, c) in enumerate(((180, GREYCAT), (420, (80, 70, 70)))):
+            if t >= ct + k * 0.15:
+                u = ease_back(clamp01((t - ct - k * 0.15) / 0.3), 2)
+                sp = cat_sit(int(250 * max(0.2, u)), col=c, expr='open', tail=math.sin(t * 3 + k), look=0.5 - k)
+                paste_at(img, sp, int(x - sp.width / 2), int(1225 - sp.height))
+        back_door(img, 900, 1950, opened=1.0 if t < ot else 1 - clamp01((t - ot) / 0.25))
+        if t < ot + 0.1:
+            P(img, LADY40, 960, 2200, t, 'smile', arm_l=20, arm_r=40, scale=0.9, look_dir=-1)
+        # orange cat being put out on the step
+        x = 900 - 500 * ease_out(clamp01((t - kp) / 0.6)) if t >= kp else 900
+        put_cat(img, x, 2030, 380, expr='open' if t < ot else 'shocked', tail=math.sin(t * 5), look=0.8)
+
+
+# 3  Indoor boxes used sand or ashes, and cats tracked it everywhere.
+class K3(_K):
+    def events(self):
+        tr = ww(self, 'tracked') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'sand') - 0.05, 'rustle', 0.4), (ww(self, 'ashes') - 0.05, 'pop', 0.35),
+                (tr, 'tick', 0.35), (tr + 0.3, 'tick', 0.35), (tr + 0.6, 'tick', 0.35), (ww(self, 'everywhere') - 0.05, 'buzzer', 0.25)]
+    def shots(self):
+        tr = ww(self, 'tracked') - 0.12
+        return [(0.0, 1.06, 1.1, 500, 1500), (tr, 1.0, 1.04, CX, 1350)]
+    def plate(self):
+        return kitchen_plate()
+    def dyn(self, img, t):
+        sd = ww(self, 'sand') - 0.05
+        ah = ww(self, 'ashes') - 0.05
+        tr = ww(self, 'tracked') - 0.05
+        ev = ww(self, 'everywhere') - 0.05
+        fill = 'sand' if t < ah else 'ash'
+        litter_box(img, 340, 1560, 600, fill, old=True, t=t)
+        # bucket of ashes / sack of sand
+        d = ImageDraw.Draw(img)
+        if t >= sd:
+            u = ease_back(clamp01((t - sd) / 0.3), 2)
+            put(img, paper_bag(240, None, True, (215, 185, 130)), 700, 1560, max(0.1, u), -6)
+        if t >= ah:
+            u = ease_back(clamp01((t - ah) / 0.3), 2)
+            s = max(0.1, u)
+            d.polygon([(760 - 90 * s, 1600 - 160 * s), (760 + 90 * s, 1600 - 160 * s), (760 + 70 * s, 1600 + 40 * s), (760 - 70 * s, 1600 + 40 * s)],
+                      fill=(150, 150, 160), outline=(90, 90, 100))
+            d.ellipse([760 - 90 * s, 1600 - 180 * s, 760 + 90 * s, 1600 - 140 * s], fill=(80, 78, 80))
+            d.arc([760 - 80 * s, 1600 - 260 * s, 760 + 80 * s, 1600 - 100 * s], 200, 340, fill=(90, 90, 100), width=6)
+        # paw-print trail
+        pts = [(380 + k * 130, 1960 + (k % 2) * 70 + 10 * math.sin(k)) for k in range(7)]
+        tl = [tr + k * 0.28 for k in range(7)]
+        paw_prints(img, pts, t, tl, col=(85, 82, 85))
+        if t >= tr:
+            k = clamp01((t - tr) / (0.28 * 7))
+            x = 360 + k * 900
+            put(img, cat_walk(460, GREYCAT, t * 3), x, 1860, 1.0) if k < 1 else None
+        elif True:
+            put_cat(img, 340, 1720, 440, col=GREYCAT, expr='open', tail=math.sin(t * 3), look=0.6)
+            litter_box_front(img, 340, 1560, 600, old=True)
+        P(img, LADY40, 1060, 2120, t, 'nervous' if t < tr else ('shocked' if t < ev else 'angry'), arm_l=60 if t < ev else 150,
+          arm_r=20 if t < ev else 150, scale=0.9, look_dir=-1)
+
+
+# 4  Then, in 1947, a Michigan woman named Kay Draper found her sand pile frozen.
+class K4(_K):
+    def events(self):
+        fz = ww(self, 'frozen') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, '1947') - 0.05, 'chime', 0.35), (ww(self, 'kay') - 0.05, 'pop', 0.4),
+                (ww(self, 'pile') - 0.05, 'thud', 0.4), (fz, 'crack', 0.5), (fz + 0.3, 'wind', 0.3)]
+    def shots(self):
+        return [(0.0, 1.02, 1.06, CX, 1300), (ww(self, 'kay') - 0.12, 1.06, 1.1, 820, 1400), (ww(self, 'frozen') - 0.12, 1.12, 1.18, 480, 1600)]
+    def plate(self):
+        return snow_plate()
+    def dyn(self, img, t):
+        yr = ww(self, '1947') - 0.05
+        ky = ww(self, 'kay') - 0.05
+        pl = ww(self, 'pile') - 0.05
+        fz = ww(self, 'frozen') - 0.05
+        frozen_pile(img, 420, 1900, 720, t, crack=fz)
+        if t < ky:
+            chip_at(img, '1947', CX, 760, t, yr, dot=(120, 180, 240))
+        else:
+            chip_at(img, 'KAY DRAPER', CX, 760, t, ky, dot=(240, 90, 110))
+        # Kay with a shovel: stab at the pile at 'frozen' -> bounce
+        hit = clamp01((t - fz) / 0.2) if t >= fz else 0.0
+        bounce = math.sin(clamp01((t - fz - 0.2) / 0.4) * math.pi) if t >= fz + 0.2 else 0.0
+        a = P(img, KAY_COAT, 960, 2060, t, 'happy' if t < pl else ('think' if t < fz else 'shocked'),
+              arm_l=70 + 30 * hit - 40 * bounce, arm_r=60 + 20 * hit, scale=0.95, look_dir=-1)
+        hx, hy = a['hand_l']
+        shovel(img, hx - 60 - 80 * hit + 50 * bounce, hy + 120 + 60 * hit - 60 * bounce, 35 + 15 * hit - 20 * bounce, 520)
+        if t >= fz + 0.15:
+            sparks(img, 560, 1650, t, fz + 0.15, 12, 260)
+        snowfall(img, t, 45, 3)
+
+
+def inset(img, plate_fn, cx, cy, w, h, t, t0, dyn=None):
+    """Picture-in-picture panel that pops in at t0."""
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.3), 1.8)
+    pl = plate_fn().convert('RGBA')
+    sc = w / PW
+    pane = pl.resize((int(PW * sc), int(PH * sc)), Image.BILINEAR)
+    top = int((pane.height - h) * 0.62)
+    pane = pane.crop((0, top, pane.width, top + h))
+    if dyn:
+        dyn(pane, t, sc, top)
+    fr = Image.new('RGBA', (w + 28, h + 28), (255, 255, 255, 255))
+    fr.paste(pane, (14, 14))
+    ImageDraw.Draw(fr).rectangle([0, 0, w + 27, h + 27], outline=(40, 40, 50), width=5)
+    put(img, fr, cx, cy, max(0.05, u), 3 * math.sin((t - t0) * 2))
+
+
+# 5  Her neighbor, Ed Lowe, gave her clay that factories used to soak up grease.
+class K5(_K):
+    def events(self):
+        fc = ww(self, 'factories') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'ed') - 0.05, 'pop', 0.4), (ww(self, 'gave') - 0.05, 'rustle', 0.4),
+                (ww(self, 'clay') - 0.05, 'bloop', 0.4), (fc, 'swipe', 0.4), (ww(self, 'soak') - 0.05, 'sizzle', 0.3),
+                (ww(self, 'grease') + 0.05, 'ding', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1300), (ww(self, 'gave') - 0.12, 1.06, 1.1, CX, 1450), (ww(self, 'factories') - 0.12, 1.0, 1.04, CX, 1100)]
+    def plate(self):
+        return garage_plate()
+    def dyn(self, img, t):
+        ed = ww(self, 'ed') - 0.05
+        gv = ww(self, 'gave') - 0.05
+        fc = ww(self, 'factories') - 0.05
+        sk = ww(self, 'soak') - 0.05
+        # stacked sacks of clay
+        for k, (x, y) in enumerate(((150, 1760), (290, 1770), (220, 1600))):
+            put(img, paper_bag(230, None, True, (210, 200, 185)), x, y, 1.0, (k - 1) * 4)
+        if fc - 0.4 > t >= ed:
+            chip_at(img, 'ED LOWE', 400, 760, t, ed, dot=(110, 140, 90))
+        give = ease_in_out(clamp01((t - gv) / 0.6)) if t >= gv else 0.0
+        a = P(img, ED, 430, 2060, t, 'happy' if t < gv else 'smile', arm_l=20, arm_r=40 + 60 * give, scale=0.95, look_dir=1)
+        b = P(img, KAY_COAT, 1000, 2060, t, 'nervous' if t < gv else 'happy', arm_l=20 + 70 * give, arm_r=20, scale=0.92, look_dir=-1)
+        bx = a['hand_r'][0] + (b['hand_l'][0] - a['hand_r'][0]) * give
+        by = a['hand_r'][1] + (b['hand_l'][1] - a['hand_r'][1]) * give
+        put(img, paper_bag(200, None, True, (210, 200, 185)), bx, by - 60, 1.0, 6 * math.sin(t * 5))
+
+        def fac(pane, tt, sc, top):
+            d = ImageDraw.Draw(pane)
+            cxp, cyp = pane.width * 0.5, pane.height * 0.72
+            soak = clamp01((tt - sk) / 0.9) if tt >= sk else 0.0
+            r = 210 * (1 - 0.85 * soak)
+            d.ellipse([cxp - r * 1.4, cyp - r * 0.45, cxp + r * 1.4, cyp + r * 0.45], fill=(30, 28, 35))
+            d.ellipse([cxp - r * 0.6, cyp - r * 0.25, cxp - r * 0.1, cyp - r * 0.05], fill=(90, 80, 110))
+            if tt >= sk - 0.3:
+                rng = np.random.RandomState(2)
+                for k in range(int(90 * clamp01((tt - sk + 0.3) / 0.5))):
+                    x = cxp + rng.uniform(-1.3, 1.3) * 210
+                    y = cyp + rng.uniform(-0.45, 0.45) * 210
+                    d.ellipse([x - 7, y - 5, x + 7, y + 5], fill=CLAY if k % 2 else dk(CLAY, 0.85))
+                granule_fall(pane, cxp - 160, cxp + 160, 0, cyp, tt, sk - 0.3, 0.8)
+            a2 = P(pane, PRESETS['worker'], int(pane.width * 0.86), int(pane.height * 1.25), tt, 'happy' if tt >= sk else 'nervous',
+                   arm_l=120, arm_r=20, scale=0.55, look_dir=-1)
+        inset(img, factory_plate, CX, 980, 900, 620, t, fc, fac)
+
+
+# 6  It worked so well, she came back for more.
+class K6(_K):
+    def events(self):
+        cm = ww(self, 'came') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'worked') - 0.05, 'chime', 0.35), (ww(self, 'well') - 0.05, 'ding', 0.35),
+                (cm, 'swipe', 0.35), (ww(self, 'more') - 0.05, 'bigpop', 0.35)]
+    def shots(self):
+        return [(0.0, 1.08, 1.12, 520, 1500), (ww(self, 'came') - 0.1, 1.0, 1.04, CX, 1350)]
+    def plate(self):
+        return cabin_plate()
+    def dyn(self, img, t):
+        wl = ww(self, 'well') - 0.05
+        cm = ww(self, 'came') - 0.05
+        mr = ww(self, 'more') - 0.05
+        litter_box(img, 420, 1640, 640, 'clay', old=True, t=t)
+        put_cat(img, 420, 1790 + self.bob(t, 3, 3), 440, expr='happy' if t >= wl - 0.3 else 'open', tail=math.sin(t * 2.5), look=0.3)
+        litter_box_front(img, 420, 1640, 640, old=True)
+        d = ImageDraw.Draw(img)
+        for k in range(4):
+            aa = math.radians(k * 90 + t * 60)
+            glint(d, 420 + math.cos(aa) * 330, 1600 + math.sin(aa) * 260, 18 + 6 * math.sin(t * 8 + k))
+        # clean floor: shiny streak
+        d.line([(620, 2000), (900, 1980)], fill=(255, 255, 255, 140), width=10)
+        walk = ease_in_out(clamp01((t - cm) / 0.9)) if t >= cm else 0.0
+        a = P(img, KAY, 980 + 260 * walk, 2060, t, 'happy' if t < cm else 'proud', arm_l=40, arm_r=30 + 100 * (t >= mr), scale=0.92,
+              look_dir=-1 if t < cm else 1, bob=1.0 + 1.5 * (0 < walk < 1))
+        put(img, paper_bag(170, None, False, (210, 200, 185)), a['hand_l'][0], a['hand_l'][1] + 40, 1.0, 10 * math.sin(t * 6))
+        if t >= mr:
+            heart_pop(img, a['head'][0] - 100, a['head'][1] - 200, t, mr, 60)
+
+
+# 7  So Ed bagged it, called it Kitty Litter, and charged 65 cents.
+class K7(_K):
+    def events(self):
+        kl = ww(self, 'kitty') - 0.05
+        pr = ww(self, '65') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'bagged') - 0.05, 'rustle', 0.45), (ww(self, 'bagged') + 0.25, 'tape', 0.35),
+                (kl, 'bigpop', 0.45), (kl + 0.3, 'chime', 0.35), (pr, 'cash', 0.45), (ww(self, 'cents') + 0.1, 'ding', 0.3)]
+    def shots(self):
+        kl = ww(self, 'kitty') - 0.12
+        return [(0.0, 1.0, 1.04, CX, 1350), (kl, 1.08, 1.14, 820, 1200)]
+    def plate(self):
+        return basement_plate()
+    def dyn(self, img, t):
+        bg = ww(self, 'bagged') - 0.05
+        kl = ww(self, 'kitty') - 0.05
+        pr = ww(self, '65') - 0.05
+        d = ImageDraw.Draw(img)
+        # workbench
+        d.rectangle([0, 1640, PW, 1680], fill=(170, 120, 75))
+        d.rectangle([0, 1680, PW, 1760], fill=(130, 90, 55))
+        # clay heap
+        d.ellipse([60, 1520, 420, 1700], fill=CLAY, outline=dk(CLAY, 0.7), width=4)
+        rng = np.random.RandomState(6)
+        for k in range(80):
+            x, y = rng.uniform(90, 390), rng.uniform(1540, 1660)
+            d.ellipse([x - 5, y - 4, x + 5, y + 4], fill=dk(CLAY, 0.82))
+        a = P(img, ED, 300, 2120, t, 'happy' if t < kl else 'proud', arm_l=150 if t >= kl else 60 + 50 * abs(math.sin(t * 6)),
+              arm_r=40 + 40 * abs(math.sin(t * 6 + 1)), scale=0.95, look_dir=1)
+        # filled bags appear one by one
+        nb = 0 if t < bg else min(3, 1 + int((t - bg) / 0.35))
+        for k in range(nb):
+            put(img, paper_bag(170, None, True), 520 + k * 120, 1560, 1.0, (k - 1) * 3)
+        granule_fall(img, 500, 560, 1420, 1540, t, bg, 1.0)
+        if t >= kl:
+            u = ease_back(clamp01((t - kl) / 0.3), 2)
+            bag = paper_bag(380, 'KITTY LITTER', True)
+            put(img, bag, 880, 1060 - 20 * (1 - u), max(0.1, u), -4 + 2 * math.sin(t * 3))
+            price_tag(img, 1080, 760, '65¢', t, pr, -12)
+
+
+# 8  Sand was way cheaper, so at first he just gave bags away free.
+class K8(_K):
+    def events(self):
+        fr = ww(self, 'free') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'sand') - 0.05, 'rustle', 0.35), (ww(self, 'cheaper') - 0.05, 'buzzer', 0.3),
+                (ww(self, 'gave') - 0.05, 'swipe', 0.35), (ww(self, 'bags') - 0.05, 'pop', 0.35), (fr, 'party', 0.4)]
+    def shots(self):
+        return [(0.0, 1.06, 1.1, 420, 1250), (ww(self, 'gave') - 0.12, 1.0, 1.04, CX, 1350)]
+    def plate(self):
+        return oldshop_plate()
+    def dyn(self, img, t):
+        ch = ww(self, 'cheaper') - 0.05
+        gv = ww(self, 'gave') - 0.05
+        fr = ww(self, 'free') - 0.05
+        shop_counter(img, 1700)
+        d = ImageDraw.Draw(img)
+        d.rectangle([60, 1250, 760, 1280], fill=(110, 72, 42))
+        d.rectangle([60, 1280, 760, 1300], fill=(80, 50, 30))
+        put(img, paper_bag(220, None, True, (225, 195, 135)), 230, 1095, 1.0, -3)
+        put(img, paper_bag(220, 'KITTY LITTER', True), 560, 1095, 1.0, 3)
+        if t >= ch:
+            sm = text_img('CHEAP', 60, (255, 255, 255), 6, (60, 150, 80))
+            put(img, sm, 230, 860, ease_back(clamp01((t - ch) / 0.3), 2) * 0.9 + 0.1, -5)
+        if t >= ch:
+            # sand sack gets the smaller price; arrows suggest 'cheaper'
+            u = ease_back(clamp01((t - ch) / 0.3), 2)
+            pass
+        P(img, OWNER, 340, 2140, t, 'smile' if t < ch else 'nervous', arm_l=20, arm_r=20 if t < ch else 100, scale=0.85, look_dir=1)
+        gw = ease_out(clamp01((t - gv) / 0.5)) if t >= gv else 0.0
+        a = P(img, ED, 760, 2100, t, 'happy', arm_l=20, arm_r=30 + 90 * gw, scale=0.92, look_dir=1)
+        if t >= gv:
+            put(img, paper_bag(150, None, True), a['hand_r'][0] + 30, a['hand_r'][1] - 30, 1.0, 8)
+        if t >= gv + 0.2:
+            u = ease_out(clamp01((t - gv - 0.2) / 0.5))
+            b = P(img, SHOPPER, 1450 - 280 * u, 2120, t, 'happy' if t < fr else 'shocked', arm_l=60 + 50 * (t >= fr), arm_r=20 + 130 * (t >= fr),
+                  scale=0.9, look_dir=-1, bob=1.3)
+        if t >= fr:
+            u = ease_back(clamp01((t - fr) / 0.3), 2)
+            sg = text_img('FREE!', 120, (255, 255, 255), 10, (210, 40, 60))
+            put(img, sg, 900, 900, max(0.1, u), -6 + 3 * math.sin(t * 6))
+            hearts_burst(img, 1100, 1400, t, fr, 7, 360, 36)
+
+
+# 9  In 1990, his company sold for around $200 million.
+class K9(_K):
+    def events(self):
+        sd = ww(self, 'sold') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, '1990') - 0.05, 'chime', 0.35), (ww(self, 'company') - 0.05, 'pop', 0.35),
+                (sd, 'cash', 0.45), (ww(self, '$200') - 0.05, 'bigpop', 0.45), (ww(self, '$200') + 0.2, 'party', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1300), (ww(self, '$200') - 0.12, 1.08, 1.14, CX, 1250)]
+    def plate(self):
+        return office_plate()
+    def dyn(self, img, t):
+        yr = ww(self, '1990') - 0.05
+        sd = ww(self, 'sold') - 0.05
+        mn = ww(self, '$200') - 0.05
+        if t < sd:
+            chip_at(img, '1990', CX, 760, t, yr, dot=(90, 170, 110))
+        d = ImageDraw.Draw(img)
+        d.rectangle([180, 1720, 1120, 1760], fill=(120, 80, 50))
+        d.rectangle([220, 1760, 1080, 2304], fill=(95, 62, 38))
+        for k in range(4):
+            bills(img, 300 + k * 90, 1715, int(4 + 10 * clamp01((t - sd) / 0.8)) if t >= sd else 2)
+        shake = clamp01((t - sd) / 0.2) if t >= sd else 0
+        a = P(img, ED_OLD, 360, 2060, t, 'happy' if t < mn else 'proud', arm_l=20 if t < mn else 160, arm_r=40 + 50 * shake, scale=0.92, look_dir=1)
+        b = P(img, PRESETS['boss'], 950, 2060, t, 'smile', arm_l=40 + 50 * shake, arm_r=20, scale=0.92, look_dir=-1)
+        if t >= mn:
+            u = ease_back(clamp01((t - mn) / 0.3), 2)
+            big_check(img, CX, 960, max(0.1, u), -4 + 2 * math.sin(t * 3))
+            money_rain(img, t, mn)
+
+
+# 10 All from one frozen sand pile. And that's why your cat can live inside.
+class K10(_K):
+    def events(self):
+        nd = ww(self, 'and') - 0.05
+        return [(0.03, 'swipe', 0.3), (ww(self, 'frozen') - 0.05, 'crack', 0.4), (ww(self, 'pile') - 0.05, 'wind', 0.3),
+                (nd, 'swipe', 0.4), (ww(self, 'cat') - 0.05, 'squeak', 0.35), (ww(self, 'inside') - 0.05, 'chime', 0.4)]
+    def shots(self):
+        nd = ww(self, 'and') - 0.1
+        return [(0.0, 1.0, 1.04, CX, 1350), (nd, 1.0, 1.12, 600, 1260)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        fz = ww(self, 'frozen') - 0.05
+        nd = ww(self, 'and') - 0.05
+        lv = ww(self, 'live') - 0.05
+        if t < nd:
+            # memory of the frozen sand pile
+            def snowy(pane, tt, sc, top):
+                frozen_pile(pane, pane.width // 2, int(pane.height * 0.85), 520, tt, crack=fz)
+                snowfall(pane, tt, 25, 5)
+            inset(img, snow_plate, CX, 1150, 960, 900, t, -0.3, snowy)
+            put_cat(img, 300, 2150, 380, expr='open', tail=math.sin(t * 3), look=0.7)
+            P(img, TEEN, 1050, 2500, t, 'think', arm_l=120, arm_r=20, scale=0.95, look_dir=-1)
+        else:
+            litter_box(img, 540, 1560, 900, 'clay', t=t)
+            put_cat(img, 540, 1770 + self.bob(t, 3, 4), 640, expr='happy', tail=math.sin(t * 3), look=0.0)
+            litter_box_front(img, 540, 1560, 900)
+            a = P(img, TEEN, 1110, 2480, t, 'happy' if t < lv else 'proud', arm_l=125 + 8 * math.sin(t * 6), arm_r=20, scale=0.98, look_dir=-1)
+            if t >= lv:
+                heart_pop(img, 540, 1050, t, lv, 70)
+                heart_pop(img, 420, 1120, t, lv + 0.15, 45, (250, 120, 150))
+
+
+SCENES = [K0, K1, K2, K3, K4, K5, K6, K7, K8, K9, K10]

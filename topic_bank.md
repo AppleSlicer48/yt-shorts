@@ -33,7 +33,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why the bottom of highway walls is slanted (202K, 59x, Fantastic Architecture) - skipped 2026-12-13: the answer is about cars crashing into barriers (no-crash rule)
 - [x] The real Flamin' Hot Cheetos story (5.2M, 352x, Madness Recap) - the famous janitor story is disputed by Frito-Lay; tell it as "the story everyone knows vs what Frito-Lay says" - done 2026-12-13 (both sides attributed; lawsuit/settlement left out)
 - [x] How milk chocolate was invented (867K, BigDanBabys) - done 2026-12-14 (told as "invented by a candle maker"; years-of-effort, 1879 partnership and 1887 bar date left out: sources disagree)
-- [ ] Indoor cats exist because of kitty litter (2.2M, Backroads)
+- [x] Indoor cats exist because of kitty litter (2.2M, Backroads) - done 2026-12-15 (told as "Why your cat can live indoors"; 69-cent and aquarium-sand-dime figures and clumping-litter inventor left out: single-source)
 - [ ] Ovaltine's name came from a spelling mistake (140K, 5.2x, Echoes Of Fame)
 - [ ] The man behind Duncan Hines couldn't cook / wasn't a baker (144K, 16x, Echoes Of Fame)
 - [ ] The tea bag was a complete accident (127K, 14x, Bizzare Historical Facts)

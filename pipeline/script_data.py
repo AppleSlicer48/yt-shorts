@@ -1,35 +1,44 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: How milk chocolate was invented (2026-12-14) - a candle maker invented it
-# Sources: Wikipedia "Daniel Peter": candle business in Vevey; candle demand fell "owing to the introduction of affordable
-#            kerosene lamps"; married into Cailler chocolate family; water in milk "caused mildew to form"; neighbour of
-#            Henri Nestle in Vevey; Peter, Cailler and Kohler brands bought by Nestle in 1929.
-#          Swissinfo (2017) "Cocoa kings": "the burgeoning success of oil lamps forced Daniel Peter ... into a change of career";
-#            married Fanny Cailler; "mildew issues"; "his friend and neighbour Henri"; asked Henri for condensed milk; 1875.
-#          Wikipedia "Milk chocolate": 1875 Peter combined cocoa with condensed milk, with help of neighbour and friend Henri
-#            Nestle; first product "meant to be used for chocolate milk drinks"; milk "softened the bitterness"; early chocolate dark.
-#          Cailler.ch history: candle maker turns to chocolate, married Fanny-Louise Cailler, 1875 "mixes cocoa and condensed milk
-#            to create a deliciously sweet powder"; brands come together under the Nestle Group (1929).
-#          HLS (Historical Dictionary of Switzerland): candle business in Vevey 1856; married Cailler 1863; merged with Nestle 1929.
-# Left out: exact years of effort (sources disagree), 1879 "Nestle partnership" (single source), Gala Peter 1887 date.
-TITLE = "Milk Chocolate Was Invented by a Candle Maker \U0001F36B"
-HOOK_TEXT = "WHO INVENTED\nMILK CHOCOLATE?"
+# Topic: Indoor cats exist because of kitty litter (2026-12-15)
+# Sources: Wikipedia "Ed Lowe (businessman)": January 1947, Cassopolis, Michigan; neighbor Mrs. Draper's sand pile was frozen,
+#            she had been using ashes that tracked all over her house; Lowe gave her fuller's earth clay; father's business sold
+#            sand, sawdust and clay to heavy industries as absorbents; five-pound bags called "Kitty Litter"; 65 cents; store owner
+#            said sand was much cheaper, Lowe told him to give it away free until people would pay; before, people kept cats
+#            outside; sold 1990, NYT estimated $200 million.
+#          Mental Floss "Ed Lowe, the Inventor Behind Kitty Litter": 1947, Kay Draper, ashes; industrial absorbents; 5-lb bags 65 cents;
+#            "give the bags away"; cat owners "tried to keep their pets outdoors at night"; sold for $200 million, 1990.
+#          Vetstreet "Cat Litter: How Was It Invented?": Kay Draper, frozen sand piles, ashes; clay "used to absorb oil and grease in
+#            factories"; cats "came and went as they pleased"; worth $200 million in 1990.
+#          Edward Lowe Foundation (edwardlowe.org/the-1940s): neighbor Kay Draper, sooty paw prints from ashes, fuller's earth clay.
+#          NPR (2017): Lowe's daughter: "The cat would still be an outdoor animal without kitty litter."
+TITLE = "Why Your Cat Can Live Indoors \U0001F431"
+HOOK_TEXT = "WHY CAN CATS\nLIVE INDOORS?"
 
-NUM = {"1875,": "eighteen seventy-five,"}
+NUM = {"1947,": "nineteen forty seven,", "65": "sixty five", "$200": "two hundred", "1940s,": "nineteen forties,", "1990,": "nineteen ninety,"}
 
 def ws(text):
-    return [W(x, NUM.get(x)) for x in text.split()]
+    out = []
+    for x in text.split():
+        if x == "$200":
+            out.append(W(x, "two hundred"))
+        elif x == "million.":
+            out.append(W(x, "million dollars."))
+        else:
+            out.append(W(x, NUM.get(x)))
+    return out
 
 SENTENCES = [
-    ws("The milk chocolate we know was invented by a guy who made candles."),
-    ws("Not a chef. Not a chocolate maker. Candles."),
-    ws("Daniel Peter ran a candle business in Switzerland, until cheap oil lamps stole his customers."),
-    ws("Luckily, he'd married the daughter of a chocolate maker, so he switched to chocolate."),
-    ws("Back then, chocolate was dark and bitter, and he wanted to soften it with milk."),
-    ws("But milk is mostly water, and his chocolate kept going moldy."),
-    ws("Then his neighbor helped out, a guy named Henri Nestlé."),
-    ws("Yep, that Nestlé."),
-    ws("In 1875, Peter cracked it with condensed milk, and at first it was a sweet powder you'd drink."),
-    ws("Years later, his company became part of Nestlé. And it all started because"),
+    ws("Why can your cat even live inside your house?"),
+    ws("It's not because cats changed. It's the box."),
+    ws("Back in the 1940s, most cats were kept outside."),
+    ws("Indoor boxes used sand or ashes, and cats tracked it everywhere."),
+    ws("Then, in 1947, a Michigan woman named Kay Draper found her sand pile frozen."),
+    ws("Her neighbor, Ed Lowe, gave her clay that factories used to soak up grease."),
+    ws("It worked so well, she came back for more."),
+    ws("So Ed bagged it, called it Kitty Litter, and charged 65 cents."),
+    ws("Sand was way cheaper, so at first he just gave bags away free."),
+    ws("In 1990, his company sold for around $200 million."),
+    ws("All from one frozen sand pile. And that's why your cat can live inside."),
 ]
