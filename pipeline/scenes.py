@@ -14871,3 +14871,658 @@ class K10(_K):
 
 
 SCENES = [K0, K1, K2, K3, K4, K5, K6, K7, K8, K9, K10]
+
+
+# ================================================================ Why Is It Called Ovaltine? (2026-12-16)
+JAR_BLUE = (52, 96, 176)
+POWDER = (176, 124, 78)
+EGG = (250, 240, 220)
+GOLD = (255, 214, 40)
+
+
+def word_sprite(txt, size, fill=(255, 255, 255), stroke=8, stroke_fill=(30, 30, 40)):
+    return text_img(txt, size, fill=fill, stroke=stroke, stroke_fill=stroke_fill)
+
+
+def jar(img, cx, top, w=560, name='OVALTINE', t=0.0, rot=0.0, lid=JAR_BLUE, band=JAR_BLUE, egg_on=None):
+    """Generic malt-drink jar (no logo): blue lid, glass with powder, blue band with the name in plain letters.
+    Returns label rect (x0, y0, x1, y1) in img coords (ignoring rot)."""
+    h = w * 1.35
+    lay, d = _ss(w + 40, h + 40)
+    s = SS
+    x0, x1 = 20 * s, (w + 20) * s
+    y0, y1 = 20 * s, (h + 20) * s
+    lid_h = h * 0.16 * s
+    # glass body
+    d.rounded_rectangle([x0, y0 + lid_h * 0.8, x1, y1], int(w * 0.12 * s), fill=(232, 238, 240), outline=(120, 130, 140), width=int(6 * s))
+    d.rounded_rectangle([x0 + 14 * s, y0 + lid_h * 1.4, x1 - 14 * s, y1 - 14 * s], int(w * 0.1 * s), fill=POWDER)
+    rng = np.random.RandomState(4)
+    for k in range(70):
+        px, py = rng.uniform(x0 + 30 * s, x1 - 30 * s), rng.uniform(y0 + lid_h * 1.6, y1 - 30 * s)
+        d.ellipse([px - 5 * s, py - 5 * s, px + 5 * s, py + 5 * s], fill=dk(POWDER, 0.85))
+    # lid
+    d.rounded_rectangle([x0 + 10 * s, y0, x1 - 10 * s, y0 + lid_h], int(18 * s), fill=lid, outline=dk(lid, 0.6), width=int(5 * s))
+    for k in range(1, 12):
+        xx = x0 + 10 * s + (x1 - x0 - 20 * s) * k / 12
+        d.line([(xx, y0 + 10 * s), (xx, y0 + lid_h - 10 * s)], fill=dk(lid, 0.8), width=int(4 * s))
+    # glass shine
+    d.rounded_rectangle([x0 + 34 * s, y0 + lid_h * 1.5, x0 + 64 * s, y1 - 60 * s], int(14 * s), fill=(255, 255, 255, 110))
+    # label band
+    ly0, ly1 = y0 + h * 0.36 * s, y0 + h * 0.72 * s
+    d.rectangle([x0 + 3 * s, ly0, x1 - 3 * s, ly1], fill=(250, 246, 232))
+    d.rectangle([x0 + 3 * s, ly0 + 18 * s, x1 - 3 * s, ly1 - 18 * s], fill=band)
+    size = int(w * 0.2)
+    while size > 20 and font(size * s).getlength(name) > (w - 130) * s:
+        size -= 2
+    d.text(((x0 + x1) / 2, (ly0 + ly1) / 2 - 10 * s), name, font=font(size * s), fill=(255, 255, 255), anchor='mm')
+    sp = _down(lay)
+    floor_shadow(img, cx, top + h + 6, w * 0.95, 0.35)
+    put(img, sp, cx, top + h / 2, 1.0, rot)
+    tw = font(size).getlength(name)
+    lcy = top + h * 0.54 - 10
+    return (cx - tw / 2, lcy - size * 0.55, cx + tw / 2, lcy + size * 0.45, size)
+
+
+def egg_draw(img, cx, cy, r, rot=0.0, col=EGG):
+    if r < 10:
+        return
+    lay, d = _ss(r * 2.2, r * 2.8)
+    s = SS
+    W_, H_ = r * 2.2 * s, r * 2.8 * s
+    d.ellipse([W_ * 0.08, H_ * 0.06, W_ * 0.92, H_ * 0.94], fill=col, outline=dk(col, 0.72), width=int(5 * s))
+    d.ellipse([W_ * 0.24, H_ * 0.18, W_ * 0.42, H_ * 0.42], fill=(255, 255, 255, 200))
+    put(img, _down(lay), cx, cy, 1.0, rot)
+
+
+def grain_sack(img, cx, base, w=300, label='MALT'):
+    if w < 10:
+        return
+    d = ImageDraw.Draw(img)
+    h = w * 1.1
+    floor_shadow(img, cx, base, w, 0.3)
+    d.polygon([(cx - w * 0.45, base), (cx + w * 0.45, base), (cx + w * 0.4, base - h * 0.85), (cx + w * 0.2, base - h),
+               (cx - w * 0.2, base - h), (cx - w * 0.4, base - h * 0.85)], fill=(214, 184, 130), outline=(150, 120, 75))
+    d.ellipse([cx - w * 0.25, base - h * 1.08, cx + w * 0.25, base - h * 0.92], fill=(236, 196, 96), outline=(170, 130, 60), width=3)
+    rng = np.random.RandomState(2)
+    for k in range(18):
+        px, py = cx + rng.uniform(-w * 0.2, w * 0.2), base - h + rng.uniform(-w * 0.05, w * 0.05)
+        d.ellipse([px - 9, py - 5, px + 9, py + 5], fill=(226, 170, 70))
+    d.text((cx, base - h * 0.45), label, font=font(int(w * 0.2)), fill=(120, 85, 45), anchor='mm')
+
+
+def cocoa_tin(img, cx, base, w=200):
+    if w < 10:
+        return
+    d = ImageDraw.Draw(img)
+    h = w * 1.2
+    floor_shadow(img, cx, base, w, 0.3)
+    d.rectangle([cx - w / 2, base - h, cx + w / 2, base], fill=(110, 60, 35), outline=(70, 38, 20), width=4)
+    d.rectangle([cx - w / 2, base - h * 0.7, cx + w / 2, base - h * 0.3], fill=(240, 220, 180))
+    d.text((cx, base - h * 0.5), 'COCOA', font=font(int(w * 0.2)), fill=(110, 60, 35), anchor='mm')
+    d.ellipse([cx - w / 2, base - h - w * 0.12, cx + w / 2, base - h + w * 0.12], fill=(150, 90, 55), outline=(70, 38, 20), width=4)
+
+
+def mix_bowl(img, cx, cy, w=520, t=0.0, fill=0.0):
+    d = ImageDraw.Draw(img)
+    floor_shadow(img, cx, cy + w * 0.42, w * 0.9, 0.3)
+    d.chord([cx - w / 2, cy - w * 0.5, cx + w / 2, cy + w * 0.45], 0, 180, fill=(235, 235, 240), outline=(150, 155, 165), width=6)
+    col = (int(250 - 80 * fill), int(240 - 120 * fill), int(220 - 150 * fill))
+    d.ellipse([cx - w / 2, cy - w * 0.1, cx + w / 2, cy + w * 0.1], fill=(200, 205, 215), outline=(150, 155, 165), width=6)
+    d.ellipse([cx - w * 0.45, cy - w * 0.07, cx + w * 0.45, cy + w * 0.08], fill=col)
+    a = t * 6
+    d.arc([cx - w * 0.3, cy - w * 0.05, cx + w * 0.3, cy + w * 0.06], math.degrees(a) % 360, math.degrees(a) % 360 + 140, fill=dk(col, 0.8), width=6)
+    # spoon
+    sx, sy = cx + math.cos(a) * w * 0.18, cy + math.sin(a) * w * 0.03
+    d.line([(sx, sy), (sx + 60, sy - 320)], fill=(170, 120, 70), width=18)
+
+
+def pop_word(img, txt, cx, cy, t, t0, size=120, fill=(255, 255, 255), rot=0.0):
+    if t < t0:
+        return
+    u = ease_back(clamp01((t - t0) / 0.28), 2.2)
+    put(img, word_sprite(txt, size, fill), cx, cy, max(0.05, u), rot)
+
+
+def ship(img, x, base, w=900, t=0.0, crates=3):
+    d = ImageDraw.Draw(img)
+    bob = 8 * math.sin(t * 2.5)
+    b = base + bob
+    # funnel + cabin
+    d.rectangle([x - w * 0.12, b - w * 0.42, x + w * 0.02, b - w * 0.18], fill=(200, 60, 50), outline=(120, 35, 30), width=5)
+    d.rectangle([x - w * 0.12, b - w * 0.44, x + w * 0.02, b - w * 0.4], fill=(30, 30, 35))
+    for k in range(4):
+        sm = (t * 0.7 + k * 0.25) % 1
+        r = 30 + 60 * sm
+        d.ellipse([x - w * 0.05 - r - sm * 160, b - w * 0.46 - sm * 260 - r, x - w * 0.05 + r - sm * 160, b - w * 0.46 - sm * 260 + r],
+                  fill=(225, 225, 230, int(200 * (1 - sm))))
+    d.rectangle([x - w * 0.3, b - w * 0.2, x + w * 0.15, b - w * 0.08], fill=(245, 240, 230), outline=(140, 130, 120), width=4)
+    for k in range(5):
+        xx = x - w * 0.27 + k * w * 0.085
+        d.ellipse([xx, b - w * 0.175, xx + w * 0.04, b - w * 0.135], fill=(150, 200, 230), outline=(90, 90, 100), width=3)
+    for k in range(crates):
+        cx_ = x + w * 0.2 + k * w * 0.09
+        d.rectangle([cx_, b - w * 0.16, cx_ + w * 0.08, b - w * 0.08], fill=(196, 150, 90), outline=(120, 85, 45), width=4)
+        d.line([(cx_, b - w * 0.16), (cx_ + w * 0.08, b - w * 0.08)], fill=(120, 85, 45), width=3)
+    hull = [(x - w * 0.5, b - w * 0.08), (x + w * 0.5, b - w * 0.08), (x + w * 0.42, b + w * 0.06), (x - w * 0.44, b + w * 0.06)]
+    d.polygon(hull, fill=(40, 50, 70), outline=(20, 25, 35))
+    d.rectangle([x - w * 0.47, b + w * 0.0, x + w * 0.46, b + w * 0.025], fill=(200, 60, 50))
+
+
+def crate(img, cx, cy, w=260, label='OVOMALTINE', rot=0.0):
+    lay, d = _ss(w, w * 0.8)
+    s = SS
+    W_, H_ = w * s, w * 0.8 * s
+    d.rectangle([0, 0, W_ - 1, H_ - 1], fill=(200, 155, 95), outline=(120, 85, 45), width=int(8 * s))
+    for k in range(1, 4):
+        d.line([(0, H_ * k / 4), (W_, H_ * k / 4)], fill=(160, 115, 65), width=int(4 * s))
+    f = font(int(w * 0.12 * s))
+    d.text((W_ / 2, H_ * 0.5), label, font=f, fill=(90, 55, 30), anchor='mm')
+    put(img, _down(lay), cx, cy, 1.0, rot)
+
+
+def uk_flag(img, cx, cy, w=200, t=0.0):
+    h = w * 0.5
+    lay = Image.new('RGBA', (int(w), int(h)), (20, 50, 130, 255))
+    d = ImageDraw.Draw(lay)
+    d.line([(0, 0), (w, h)], fill=(255, 255, 255), width=int(h * 0.2))
+    d.line([(0, h), (w, 0)], fill=(255, 255, 255), width=int(h * 0.2))
+    d.line([(0, 0), (w, h)], fill=(200, 30, 45), width=int(h * 0.07))
+    d.line([(0, h), (w, 0)], fill=(200, 30, 45), width=int(h * 0.07))
+    d.rectangle([w / 2 - h * 0.17, 0, w / 2 + h * 0.17, h], fill=(255, 255, 255))
+    d.rectangle([0, h / 2 - h * 0.17, w, h / 2 + h * 0.17], fill=(255, 255, 255))
+    d.rectangle([w / 2 - h * 0.1, 0, w / 2 + h * 0.1, h], fill=(200, 30, 45))
+    d.rectangle([0, h / 2 - h * 0.1, w, h / 2 + h * 0.1], fill=(200, 30, 45))
+    put(img, lay, cx, cy, 1.0, 4 * math.sin(t * 4))
+
+
+def oval_frame(img, cx, cy, rx, ry, inner=(170, 210, 235), col=(200, 160, 70)):
+    if rx < 10:
+        return
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col, outline=dk(col, 0.6), width=6)
+    d.ellipse([cx - rx * 0.82, cy - ry * 0.85, cx + rx * 0.82, cy + ry * 0.85], fill=inner, outline=dk(col, 0.7), width=4)
+    d.ellipse([cx - rx * 0.5, cy - ry * 0.6, cx - rx * 0.2, cy - ry * 0.2], fill=lt(inner, 0.5))
+
+
+def football(img, cx, cy, w=300, rot=-20):
+    if w < 10:
+        return
+    lay, d = _ss(w, w * 0.62)
+    s = SS
+    W_, H_ = w * s, w * 0.62 * s
+    d.ellipse([0, 0, W_ - 1, H_ - 1], fill=(150, 80, 40), outline=(90, 45, 20), width=int(6 * s))
+    d.line([(W_ * 0.3, H_ * 0.5), (W_ * 0.7, H_ * 0.5)], fill=(255, 255, 255), width=int(8 * s))
+    for k in range(5):
+        x = W_ * (0.36 + k * 0.07)
+        d.line([(x, H_ * 0.42), (x, H_ * 0.58)], fill=(255, 255, 255), width=int(6 * s))
+    put(img, _down(lay), cx, cy, 1.0, rot)
+
+
+@cached
+def pharmacy_plate():
+    im = Image.new('RGBA', (PW, PH), (214, 226, 210))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 90):
+        d.rectangle([x, 0, x + 44, 1650], fill=(206, 220, 202))
+    # big wooden shelf unit with apothecary bottles
+    d.rectangle([60, 260, PW - 60, 1420], fill=(120, 78, 45), outline=(80, 50, 30), width=8)
+    cols = [(120, 70, 40), (60, 110, 80), (60, 90, 160), (240, 235, 225), (150, 60, 60)]
+    for r, sy in enumerate((520, 780, 1040, 1300)):
+        d.rectangle([80, sy, PW - 80, sy + 24], fill=(90, 58, 34))
+        x = 110
+        k = r * 2
+        while x < PW - 150:
+            c = cols[k % len(cols)]
+            bw, bh = 70 + (k * 17) % 30, 120 + (k * 31) % 70
+            if k % 3 == 0:
+                d.rounded_rectangle([x, sy - bh, x + bw, sy], 14, fill=c, outline=dk(c, 0.6), width=3)
+                d.rectangle([x + bw * 0.2, sy - bh - 26, x + bw * 0.8, sy - bh + 4], fill=(60, 50, 45))
+            else:
+                d.ellipse([x, sy - bh * 0.8, x + bw, sy], fill=c, outline=dk(c, 0.6), width=3)
+                d.rectangle([x + bw * 0.35, sy - bh, x + bw * 0.65, sy - bh * 0.7], fill=c, outline=dk(c, 0.6), width=3)
+            d.rectangle([x + bw * 0.15, sy - bh * 0.5, x + bw * 0.85, sy - bh * 0.3], fill=(250, 245, 230))
+            x += bw + 26
+            k += 1
+    # sign with a green cross
+    d.rounded_rectangle([430, 60, 866, 220], 20, fill=(250, 248, 240), outline=(90, 60, 35), width=8)
+    d.rectangle([620, 85, 676, 195], fill=(40, 160, 80))
+    d.rectangle([593, 112, 703, 168], fill=(40, 160, 80))
+    d.rectangle([0, 1650, PW, PH], fill=(150, 110, 75))
+    wood_floor(d, 1650, (150, 110, 75))
+    return finish_plate(im, 0.42, 31)
+
+
+@cached
+def record_office_plate():
+    im = Image.new('RGBA', (PW, PH), (120, 82, 52))
+    d = ImageDraw.Draw(im)
+    for x in range(0, PW, 216):
+        d.rectangle([x + 10, 120, x + 206, 900], fill=(132, 90, 58), outline=(95, 62, 38), width=6)
+        d.rectangle([x + 10, 960, x + 206, 1600], fill=(132, 90, 58), outline=(95, 62, 38), width=6)
+    d.rectangle([0, 900, PW, 960], fill=(95, 62, 38))
+    window(d, 380, 200, 900, 820, 'city', (235, 225, 205))
+    # rain on the window
+    for k in range(40):
+        x = 400 + (k * 97) % 480
+        y = 230 + (k * 53) % 560
+        d.line([(x, y), (x - 6, y + 30)], fill=(220, 230, 245), width=3)
+    # filing cabinets
+    for x in (40, 1040):
+        d.rectangle([x, 1000, x + 220, 1650], fill=(110, 115, 105), outline=(70, 72, 66), width=6)
+        for k in range(4):
+            y = 1020 + k * 155
+            d.rectangle([x + 16, y, x + 204, y + 140], fill=(125, 130, 120), outline=(70, 72, 66), width=4)
+            d.rectangle([x + 90, y + 60, x + 130, y + 76], fill=(200, 190, 150))
+        for k in range(3):
+            d.rectangle([x + 20 + k * 60, 950 - k * 18, x + 70 + k * 60, 1000], fill=[(240, 235, 220), (220, 200, 160), (240, 235, 220)][k],
+                        outline=(150, 140, 120), width=3)
+    d.rectangle([0, 1650, PW, PH], fill=(90, 50, 40))
+    for y in range(1650, PH, 90):
+        d.line([(0, y), (PW, y)], fill=(75, 40, 32), width=4)
+    return finish_plate(im, 0.42, 32)
+
+
+def desk(img, y=1720, col=(110, 70, 40)):
+    d = ImageDraw.Draw(img)
+    d.rectangle([-20, y, PW + 20, y + 50], fill=lt(col, 0.2), outline=dk(col, 0.7), width=4)
+    d.rectangle([60, y + 50, PW - 60, PH], fill=col)
+    d.rectangle([120, y + 110, 520, PH - 40], outline=dk(col, 0.7), width=8)
+    d.rectangle([PW - 520, y + 110, PW - 120, PH - 40], outline=dk(col, 0.7), width=8)
+
+
+def form_paper(img, cx, cy, w=820, rot=0.0, name=None, type_n=None):
+    h = w * 1.18
+    lay, d = _ss(w, h)
+    s = SS
+    W_, H_ = w * s, h * s
+    d.rectangle([0, 0, W_ - 1, H_ - 1], fill=(250, 246, 232), outline=(170, 160, 140), width=int(5 * s))
+    d.text((W_ / 2, H_ * 0.09), 'TRADE MARK', font=font(int(w * 0.075 * s)), fill=(40, 40, 50), anchor='mm')
+    d.text((W_ / 2, H_ * 0.16), 'APPLICATION FORM', font=font(int(w * 0.045 * s)), fill=(90, 90, 100), anchor='mm')
+    d.line([(W_ * 0.08, H_ * 0.21), (W_ * 0.92, H_ * 0.21)], fill=(40, 40, 50), width=int(4 * s))
+    d.text((W_ * 0.08, H_ * 0.28), 'NAME OF PRODUCT:', font=font(int(w * 0.042 * s)), fill=(90, 90, 100), anchor='lm')
+    d.rectangle([W_ * 0.08, H_ * 0.32, W_ * 0.92, H_ * 0.46], outline=(120, 120, 130), width=int(4 * s))
+    for k in range(4):
+        y = H_ * (0.56 + k * 0.09)
+        d.text((W_ * 0.08, y - H_ * 0.03), ['APPLICANT:', 'ADDRESS:', 'GOODS:', 'DATE:'][k], font=font(int(w * 0.035 * s)), fill=(120, 120, 130), anchor='lm')
+        d.line([(W_ * 0.08, y), (W_ * 0.92, y)], fill=(170, 170, 180), width=int(3 * s))
+        sq = [(0.1, 0.4), (0.1, 0.6), (0.1, 0.5), (0.1, 0.25)][k]
+        for j in range(int(sq[1] * 12)):
+            x = W_ * (0.36 + j * 0.045)
+            d.line([(x, y - H_ * 0.02), (x + W_ * 0.03, y - H_ * 0.035)], fill=(70, 80, 140), width=int(3 * s))
+    if name:
+        txt = name if type_n is None else name[:type_n]
+        size = int(w * 0.085)
+        f = font(size * s)
+        d.text((W_ * 0.12, H_ * 0.395), txt, font=f, fill=(40, 50, 120), anchor='lm')
+    put(img, _down(lay), cx, cy, 1.0, rot)
+
+
+class _V(Sc):
+    def bob(self, t, f=4.0, a=6):
+        return a * math.sin(t * f)
+
+
+# 0  Why is the chocolate malt drink called Ovaltine?
+class V0(_V):
+    punch = 0.0
+    def events(self):
+        return [(0.0, 'bigpop', 0.5), (ww(self, 'chocolate') - 0.03, 'pop', 0.3), (ww(self, 'drink') - 0.03, 'bloop', 0.35),
+                (ww(self, 'called') - 0.03, 'chime', 0.3), (ww(self, 'Ovaltine') - 0.03, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.12, 560, 1250)]
+    def plate(self):
+        im = kitchen_plate()
+        table_front(im, 1900)
+        return im
+    def dyn(self, img, t):
+        ov = ww(self, 'Ovaltine') - 0.05
+        dr = ww(self, 'drink') - 0.05
+        z = 1.0 + 0.02 * math.sin(t * 3)
+        lab = jar(img, 560, 770, 770, 'OVALTINE', t, rot=-2 + 1.2 * math.sin(t * 2))
+        x0, y0, x1, y1, sz = lab
+        ering(img, 560, (y0 + y1) / 2, (x1 - x0) / 2 + 70, sz * 0.85, t, -0.5, col=GOLD, width=16)
+        # extra emphasis on "OVAL" at the name
+        if t >= ov:
+            fw = font(sz).getlength('OVAL')
+            ering(img, x0 + fw / 2, (y0 + y1) / 2, fw / 2 + 24, sz * 0.62, t, ov, col=(240, 60, 60), width=12)
+        arrow(img, 1240, 1640, 1000, 1400, t, -0.5, col=GOLD)
+        P(img, TEEN, 1090, 2620, t, 'think' if t < ov else 'shocked', arm_l=128 + 6 * math.sin(t * 7), arm_r=20 if t < ov else 150,
+          scale=0.95, look_dir=-1)
+
+
+# 1  It has nothing to do with ovals.
+class V1(_V):
+    def events(self):
+        ov = ww(self, 'ovals') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, 'nothing') - 0.05, 'pop', 0.35), (ww(self, 'do') - 0.05, 'pop', 0.35),
+                (ov, 'pop', 0.35), (ov + 0.3, 'buzzer', 0.35)]
+    def shots(self):
+        return [(0.0, 1.0, 1.05, CX, 1250)]
+    def plate(self):
+        return living_plate()
+    def dyn(self, img, t):
+        n = ww(self, 'nothing') - 0.05
+        dd = ww(self, 'do') - 0.05
+        ov = ww(self, 'ovals') - 0.05
+        items = [(n, 340, 820), (dd, 960, 820), (ov, 650, 1180)]
+        for k, (t0, x, y) in enumerate(items):
+            if t < t0:
+                continue
+            u = ease_back(clamp01((t - t0) / 0.3), 2)
+            if k == 0:
+                oval_frame(img, x, y, 170 * u, 230 * u)
+            elif k == 1:
+                football(img, x, y + 10 * math.sin(t * 5), 340 * u, -20 + 10 * math.sin(t * 3))
+            else:
+                dd_ = ImageDraw.Draw(img)
+                dd_.ellipse([x - 230 * u, y - 120 * u, x + 230 * u, y + 120 * u], fill=(250, 250, 248), outline=(170, 170, 180), width=6)
+                dd_.ellipse([x - 170 * u, y - 80 * u, x + 170 * u, y + 80 * u], outline=(120, 160, 210), width=8)
+        if t >= ov + 0.3:
+            for t0, x, y in items:
+                xmark(img, x, y, t, ov + 0.3, 150)
+        P(img, PRESETS['boy'], 300, 2520, t, 'happy' if t < ov + 0.3 else 'shocked', talk=talk_frame(t) if t < ov + 0.3 else False,
+          arm_l=30, arm_r=140 + 8 * math.sin(t * 6), scale=0.92, look_dir=1)
+        P(img, TEEN, 1020, 2560, t, 'think' if t < ov + 0.3 else 'nervous', arm_l=130, arm_r=20, scale=0.92, look_dir=-1, phase=1.3)
+
+
+# 2  In 1904, a chemist in Bern, Switzerland, mixed malt with milk, eggs and cocoa.
+class V2(_V):
+    def events(self):
+        return [(0.03, 'whoosh' if False else 'swipe', 0.35), (ww(self, '1904') - 0.05, 'chime', 0.35), (ww(self, 'chemist') - 0.05, 'pop', 0.35),
+                (ww(self, 'Switzerland') - 0.05, 'ding', 0.3), (ww(self, 'mixed') - 0.05, 'rustle', 0.35),
+                (ww(self, 'malt') - 0.05, 'thud', 0.4), (ww(self, 'milk') - 0.05, 'bloop', 0.4), (ww(self, 'eggs') - 0.05, 'crack', 0.4),
+                (ww(self, 'cocoa') - 0.05, 'pop', 0.4)]
+    def shots(self):
+        mx = ww(self, 'mixed') - 0.15
+        return [(0.0, 1.0, 1.05, CX, 1150), (mx, 1.08, 1.14, 640, 1500)]
+    def plate(self):
+        im = lab_plate()
+        table_front(im, 1900, (200, 200, 205), (230, 230, 235))
+        return im
+    def dyn(self, img, t):
+        sw = ww(self, 'Switzerland') - 0.05
+        mx = ww(self, 'mixed') - 0.05
+        ml, mk, eg, cc = [ww(self, w_) - 0.05 for w_ in ('malt', 'milk', 'eggs', 'cocoa')]
+        chip_at(img, '1904 · BERN', CX, 700, t, ww(self, '1904') - 0.05, dot=(220, 40, 50))
+        swiss_flag(img, 1110, 980, 150, t) if t >= sw else None
+        fill = clamp01((t - ml) / 2.5) if t >= ml else 0
+        P(img, PRESETS['scientist'], 1010, 2560, t, 'happy' if t < mx else 'proud', talk=talk_frame(t) if t < mx else False,
+          arm_l=110 + 25 * math.sin(t * 8) if t >= mx else 20, arm_r=120 if t >= cc else 30, scale=0.9, look_dir=-1)
+        mix_bowl(img, 560, 1720, 600, t if t >= mx else 0, fill)
+        if t >= ml:
+            u = ease_back(clamp01((t - ml) / 0.3), 2)
+            grain_sack(img, 230, 1900, 300 * u)
+        if t >= mk:
+            u = ease_out(clamp01((t - mk) / 0.4))
+            milk_jug(img, 860, 1250 - 60 * u, 0.8, rot=35 * u, t=t)
+            if u > 0.6:
+                d = ImageDraw.Draw(img)
+                d.line([(760, 1230), (640, 1660)], fill=(255, 255, 255), width=22)
+        if t >= eg:
+            for k in range(2):
+                u = clamp01((t - eg - k * 0.15) / 0.4)
+                egg_draw(img, 560 + k * 120, 900 + 640 * ease_in_out(u), 60, 40 * u)
+        if t >= cc:
+            u = ease_back(clamp01((t - cc) / 0.3), 2)
+            cocoa_tin(img, 860, 1960, 190 * u)
+
+
+# 3  At first, it was sold in pharmacies to help sick and weak people get stronger.
+class V3(_V):
+    def events(self):
+        st = ww(self, 'stronger') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, 'sold') - 0.05, 'cash', 0.35), (ww(self, 'pharmacies') - 0.05, 'ding', 0.35),
+                (ww(self, 'sick') - 0.05, 'bloop', 0.3), (ww(self, 'weak') - 0.05, 'squeak', 0.3), (st, 'bigpop', 0.45), (st + 0.15, 'party', 0.35)]
+    def shots(self):
+        sk = ww(self, 'sick') - 0.15
+        st = ww(self, 'stronger') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1150), (sk, 1.08, 1.12, 860, 1350), (st, 1.0, 1.04, CX, 1250)]
+    def plate(self):
+        im = pharmacy_plate()
+        shop_counter(im, 1700, (120, 78, 45))
+        return im
+    def dyn(self, img, t):
+        sd = ww(self, 'sold') - 0.05
+        sk = ww(self, 'sick') - 0.05
+        st = ww(self, 'stronger') - 0.05
+        an = P(img, dict(PRESETS['scientist'], hair='side', hair_color=(80, 55, 35), glasses=False, mustache=True), 330, 2350, t,
+               'happy', talk=talk_frame(t) if t < sk else False, arm_l=20, arm_r=150, scale=0.82)
+        hx, hy = an['hand_r']
+        jx = hx + (230 * ease_out(clamp01((t - sk) / 0.6)) if t >= sk else 0)
+        jar(img, jx, hy - 660, 340, 'OVOMALTINE', t, rot=4 + 3 * math.sin(t * 3))
+        strong = t >= st
+        P(img, dict(PRESETS['grandma']), 1000, 2420, t, 'sad' if not strong else 'proud',
+          arm_l=150 if strong else 40, arm_r=160 if strong else 20, scale=0.9, look_dir=-1, bob=2.0 if strong else 0.4)
+        if not strong and t >= sk:
+            squiggle(img, 1000, 1300, t, 4, 170, (120, 200, 90))
+        if strong:
+            sparks(img, 1000, 1350, t, st, 16, 360)
+
+
+# 4  Its name was Ovomaltine: ovo, Latin for egg, plus malt.
+class V4(_V):
+    def events(self):
+        return [(0.03, 'swipe', 0.35), (ww(self, 'Ovomaltine') - 0.03, 'bigpop', 0.45), (ww(self, 'ovo,') - 0.03, 'pop', 0.4),
+                (ww(self, 'Latin') - 0.05, 'chime', 0.3), (ww(self, 'egg') - 0.05, 'crack', 0.4), (ww(self, 'plus') - 0.05, 'pop', 0.35),
+                (ww(self, 'malt.') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1100)]
+    def plate(self):
+        return classroom_plate()
+    def dyn(self, img, t):
+        om = ww(self, 'Ovomaltine') - 0.05
+        ov = ww(self, 'ovo,') - 0.05
+        eg = ww(self, 'egg') - 0.05
+        pl = ww(self, 'plus') - 0.05
+        mt = ww(self, 'malt.') - 0.05
+        d = ImageDraw.Draw(img)
+        f = font(150)
+        word = 'OVOMALTINE'
+        tw = f.getlength(word)
+        x0 = CX - tw / 2
+        y = 640
+        if t >= om:
+            n = min(len(word), int((t - om) / 0.05) + 1)
+            d.text((x0, y), word[:n], font=f, fill=(40, 60, 140), anchor='lm')
+        w_ovo = f.getlength('OVO')
+        w_malt = f.getlength('OVOMALT') - w_ovo
+        if t >= ov:
+            ering(img, x0 + w_ovo / 2, y + 5, w_ovo / 2 + 20, 105, t, ov, col=(240, 60, 60), width=12)
+        if t >= eg:
+            u = ease_back(clamp01((t - eg) / 0.3), 2)
+            egg_draw(img, x0 + w_ovo / 2, y + 230, 62 * u, 8 * math.sin(t * 4))
+            pop_word(img, 'EGG', x0 + w_ovo / 2, y + 370, t, eg, 56, (230, 60, 60))
+        if t >= mt:
+            ering(img, x0 + w_ovo + w_malt / 2, y + 5, w_malt / 2 + 20, 105, t, mt, col=(240, 150, 40), width=12)
+            grain_sack(img, x0 + w_ovo + w_malt / 2, y + 400, 190 * ease_back(clamp01((t - mt) / 0.3), 2))
+        if t >= pl:
+            pop_word(img, '+', x0 + w_ovo + 20, y + 270, t, pl, 130, GOLD)
+        P(img, PRESETS['scientist'], 1060, 2620, t, 'happy' if t < eg else 'proud', talk=talk_frame(t),
+          arm_l=150 + 8 * math.sin(t * 5), arm_r=20, scale=0.88, look_dir=-1)
+        P(img, dict(PRESETS['kid']), 250, 2520, t, 'think' if t < eg else 'shocked', arm_l=20, arm_r=120, scale=0.9, look_dir=1, phase=2)
+
+
+# 5  Then in 1909, it was shipped to Britain.
+class V5(_V):
+    def events(self):
+        sh = ww(self, 'shipped') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, '1909') - 0.05, 'chime', 0.35), (sh, 'thud', 0.4), (sh + 0.2, 'whoosh' if False else 'wind', 0.35),
+                (ww(self, 'Britain') - 0.05, 'ding', 0.4)]
+    def shots(self):
+        return [(0.0, 1.0, 1.06, CX, 1150)]
+    def plate(self):
+        return harbor_plate()
+    def dyn(self, img, t):
+        sh = ww(self, 'shipped') - 0.05
+        br = ww(self, 'Britain') - 0.05
+        sx = 560 + (380 * ease_in_out(clamp01((t - sh) / 1.6)) if t >= sh else 0)
+        ship(img, sx, 1250, 900, t)
+        # crate swings from dock onto the ship before "shipped"
+        u = clamp01(t / max(0.1, sh))
+        crate(img, 1050 - 300 * ease_in_out(u) + (sx - 560), 1660 - 520 * math.sin(u * math.pi * 0.5) + 20 * math.sin(t * 4), 250)
+        chip_at(img, '1909', CX, 640, t, ww(self, '1909') - 0.05, dot=(40, 110, 190))
+        if t >= br:
+            uk_flag(img, 1120, 960, 220, t)
+            swiss_flag(img, 170, 980, 130, t)
+            arrow(img, 300, 1000, 960, 980, t, br, col=GOLD)
+        P(img, PRESETS['worker'], 1040, 2560, t, 'happy', arm_l=150 if t < sh else 60, arm_r=150 if t < sh else 120, scale=0.85, look_dir=-1)
+
+
+# 6  And Ovaltine's British makers say the name got misspelled on the trademark form.
+class V6(_V):
+    def events(self):
+        ms = ww(self, 'misspelled') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, 'British') - 0.05, 'pop', 0.35), (ww(self, 'say') - 0.05, 'pop', 0.3),
+                (ww(self, 'name') - 0.05, 'scratch', 0.35), (ms, 'buzzer', 0.35), (ww(self, 'form.') - 0.05, 'rustle', 0.35)]
+    def shots(self):
+        ms = ww(self, 'misspelled') - 0.15
+        return [(0.0, 1.0, 1.04, CX, 1150), (ms, 1.1, 1.16, 640, 1200)]
+    def plate(self):
+        return record_office_plate()
+    def dyn(self, img, t):
+        nm = ww(self, 'name') - 0.05
+        ms = ww(self, 'misspelled') - 0.05
+        typed = 0 if t < nm else min(10, int((t - nm) / 0.07) + 1)
+        name = 'OVOMALTINE'
+        if t >= ms:
+            name = 'OVALTINE'
+            typed = 8
+        form_paper(img, 640, 1100, 640, rot=-2, name=name, type_n=typed)
+        if t >= ms:
+            ering(img, 650, 1035, 290, 72, t, ms, col=(240, 60, 60), width=14)
+        desk(img, 1760)
+        P(img, dict(PRESETS['salesman'], glasses=True, hat='fedora'), 1030, 2500, t, 'happy' if t < ms else 'nervous',
+          talk=False, arm_l=140 + 10 * math.sin(t * 14) if nm <= t < ms else 60, arm_r=20, scale=0.85, look_dir=-1)
+        P(img, TEEN, 250, 2650, t, 'think' if t < ms else 'shocked', arm_l=20, arm_r=150 if t >= ms else 110, scale=0.88, look_dir=1, phase=1)
+
+
+# 7  Two letters vanished, and Ovomaltine became Ovaltine.
+class V7(_V):
+    def events(self):
+        vn = ww(self, 'vanished') - 0.05
+        bc = ww(self, 'became') - 0.05
+        return [(0.03, 'swipe', 0.35), (ww(self, 'Two') - 0.03, 'pop', 0.4), (vn, 'whoosh' if False else 'swipe', 0.45), (vn + 0.35, 'thud', 0.35),
+                (bc, 'riser', 0.3), (ww(self, 'Ovaltine.') - 0.05, 'bigpop', 0.5)]
+    def shots(self):
+        return [(0.0, 1.1, 1.18, CX, 1050)]
+    def plate(self):
+        return desk_plate()
+    def dyn(self, img, t):
+        tw_ = ww(self, 'Two') - 0.05
+        vn = ww(self, 'vanished') - 0.05
+        bc = ww(self, 'became') - 0.05
+        ot = ww(self, 'Ovaltine.') - 0.05
+        f = font(132)
+        word = 'OVOMALTINE'
+        widths = [f.getlength(c) for c in word]
+        full = sum(widths)
+        final_w = full - widths[2] - widths[3]
+        y = 1060
+        x = CX - full / 2
+        slide = ease_in_out(clamp01((t - bc) / 0.5)) if t >= bc else 0
+        # paper card behind
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([CX - full / 2 - 60, y - 200, CX + full / 2 + 60, y + 170], 24, fill=(250, 246, 232), outline=(170, 160, 140), width=6)
+        xs = []
+        acc = 0
+        for i, c in enumerate(word):
+            xs.append(CX - full / 2 + acc)
+            acc += widths[i]
+        acc2 = 0
+        tgt = {}
+        for i, c in enumerate(word):
+            if i in (2, 3):
+                continue
+            tgt[i] = CX - final_w / 2 + acc2
+            acc2 += widths[i]
+        for i, c in enumerate(word):
+            if i in (2, 3):
+                if t < vn:
+                    col = (220, 40, 50) if t >= tw_ else (40, 50, 120)
+                    put(img, word_sprite(c, 132, col, 6), xs[i] + widths[i] / 2, y, 1.0 + (0.12 * math.sin(t * 14) if t >= tw_ else 0), 0)
+                else:
+                    u = (t - vn)
+                    if u < 1.2:
+                        put(img, word_sprite(c, 132, (220, 40, 50), 6), xs[i] + widths[i] / 2 + (i - 2.5) * 200 * u,
+                            y + 900 * u * u, 1.0, 200 * u * (1 if i == 3 else -1), alpha=clamp01(1.2 - u))
+                continue
+            xx = xs[i] + (tgt[i] - xs[i]) * slide
+            col = (40, 50, 120) if t < ot else (30, 120, 60)
+            put(img, word_sprite(c, 132, col, 6), xx + widths[i] / 2, y, 1.0, 0)
+        if t >= tw_ and t < vn:
+            ering(img, xs[2] + (widths[2] + widths[3]) / 2, y, (widths[2] + widths[3]) / 2 + 20, 120, t, tw_, col=GOLD, width=12)
+        if t >= ot:
+            sparks(img, CX, y, t, ot, 18, 520)
+        P(img, dict(PRESETS['salesman'], glasses=True, hat='fedora'), 300, 2560, t, 'nervous' if t < ot else 'shocked', arm_l=30,
+          arm_r=150 if t >= vn else 40, scale=0.86, look_dir=1)
+        P(img, TEEN, 1020, 2600, t, 'think' if t < vn else 'shocked', arm_l=150 if t >= ot else 20, arm_r=20, scale=0.86, look_dir=-1, phase=2)
+
+
+# 8  The typo stuck in English-speaking countries, but in Switzerland, it's still Ovomaltine.
+class V8(_V):
+    def events(self):
+        return [(0.03, 'swipe', 0.35), (ww(self, 'stuck') - 0.05, 'tape', 0.4), (ww(self, 'English-speaking') - 0.05, 'pop', 0.4),
+                (ww(self, 'but') - 0.05, 'swipe', 0.35), (ww(self, 'Switzerland') - 0.05, 'pop', 0.4), (ww(self, 'Ovomaltine') - 0.05, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.0, 1.04, CX, 1150)]
+    def plate(self):
+        im = Image.new('RGBA', (PW, PH), (0, 0, 0, 255))
+        a = kitchen_plate().convert('RGBA').crop((0, 0, PW // 2, PH))
+        b = swiss_street_plate().convert('RGBA').crop((PW // 4, 0, PW // 4 + PW // 2, PH))
+        im.paste(a, (0, 0))
+        im.paste(b, (PW // 2, 0))
+        ImageDraw.Draw(im).rectangle([PW // 2 - 8, 0, PW // 2 + 8, PH], fill=(255, 255, 255))
+        return im
+    def dyn(self, img, t):
+        en = ww(self, 'English-speaking') - 0.05
+        sw = ww(self, 'Switzerland') - 0.05
+        om = ww(self, 'Ovomaltine') - 0.05
+        if t >= en:
+            u = ease_back(clamp01((t - en) / 0.3), 2)
+            jar(img, 330, 900 - 40 * u, 420, 'OVALTINE', t, rot=-4)
+            uk_flag(img, 200, 560, 160, t)
+            d = ImageDraw.Draw(img)
+            fl = [(40, 110, 190), (200, 30, 45), (255, 255, 255)]
+        else:
+            jar(img, 330, 900, 420, 'OVALTINE', t, rot=-4)
+        P(img, PRESETS['boy'], 360, 2600, t, 'happy', talk=False, arm_l=20, arm_r=140 if t >= en else 30, scale=0.8, look_dir=1)
+        if t >= sw:
+            swiss_flag(img, 1100, 560, 130, t)
+            jar(img, 970, 880, 420, 'OVOMALTINE', t, rot=4, lid=(230, 230, 235))
+        if t >= om:
+            ering(img, 970, 880 + 420 * 1.35 * 0.54 - 10, 230, 70, t, om, col=GOLD, width=12)
+        P(img, dict(PRESETS['girl'], hair='bun', hair_color=(200, 150, 80), top=(220, 40, 50)), 960, 2620, t,
+          'happy' if t < om else 'proud', arm_l=150 if t >= om else 30, arm_r=20, scale=0.8, look_dir=-1, phase=1.5)
+
+
+# 9  So the egg is still hiding in the name, and that's why it's called Ovaltine.
+class V9(_V):
+    def events(self):
+        eg = ww(self, 'egg') - 0.05
+        return [(0.03, 'swipe', 0.35), (eg, 'crack', 0.4), (ww(self, 'hiding') - 0.05, 'pop', 0.4), (ww(self, 'name,') - 0.05, 'chime', 0.35),
+                (ww(self, 'why') - 0.05, 'pop', 0.3), (ww(self, 'Ovaltine.') - 0.05, 'ding', 0.45)]
+    def shots(self):
+        return [(0.0, 1.06, 1.0, 560, 1250)]
+    def plate(self):
+        im = kitchen_plate()
+        table_front(im, 1900)
+        return im
+    def dyn(self, img, t):
+        eg = ww(self, 'egg') - 0.05
+        hd = ww(self, 'hiding') - 0.05
+        ot = ww(self, 'Ovaltine.') - 0.05
+        lab = jar(img, 560, 770, 770, 'OVALTINE', t, rot=-2 + 1.2 * math.sin(t * 2))
+        x0, y0, x1, y1, sz = lab
+        fw = font(sz).getlength('OV')
+        if t >= eg:
+            ering(img, x0 + fw / 2, (y0 + y1) / 2, fw / 2 + 26, sz * 0.62, t, eg, col=(240, 60, 60), width=12)
+        if t >= hd:
+            u = ease_back(clamp01((t - hd) / 0.35), 2)
+            egg_draw(img, x0 + fw / 2 + 60, y0 - 200 - 60 * u + 10 * math.sin(t * 5), 95 * u, 12 * math.sin(t * 4))
+            pop_word(img, 'OVO = EGG', 660, y0 - 470, t, hd + 0.2, 100, GOLD)
+        mug(img, 1080, 1760, 0.9, t=t)
+        P(img, TEEN, 1090, 2620, t, 'happy' if t < ot else 'proud', talk=False, arm_l=128 + 6 * math.sin(t * 7) if t < ot else 150,
+          arm_r=20, scale=0.95, look_dir=-1)
+
+
+SCENES = [V0, V1, V2, V3, V4, V5, V6, V7, V8, V9]
