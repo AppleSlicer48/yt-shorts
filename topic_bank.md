@@ -41,4 +41,4 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [ ] The factory accident that created the Cadbury Flake (124K, 6.4x, Echoes Of Fame)
 - [ ] 3 products invented for something completely different (918K, 20x, FantasticFamily) - listicle, pick 3 we haven't covered
 - [ ] Things that used to be luxury items (2M, 195x, Earth facts) - listicle, pick 3 fun ones (e.g. pineapples, ketchup is done so skip it)
-- [ ] Who eats the most KitKats (Japan, and why) (2.2M, 9x, Nuvora)
+- [x] Who eats the most KitKats (Japan, and why) (2.2M, 9x, Nuvora) — done 2026-12-17 as "Why Japanese Students Eat KitKats Before Tests"
