@@ -51,17 +51,19 @@ def _darker(c, f=0.78):
 def person(scale=1.0, skin='tan', hair='short', hair_color=(70, 45, 35), top=(90, 140, 210), bottom=(60, 70, 110),
            hat=None, hat_color=(220, 60, 60), apron=None, tie=None, coat=False, dress=False, glasses=False,
            mustache=False, child=False, expr='happy', talk=False, arm_l=15, arm_r=15, look=0.0, blink=False,
-           facing=0):
+           facing=0, sailor=None, skirt=None, buttons=None):
     """Return (sprite, anchors). look: -1..1 moves the pupils left/right. facing: -1/0/1 small head turn."""
     key = (round(scale, 3), skin, hair, tuple(hair_color), tuple(top), tuple(bottom), hat, tuple(hat_color),
            tuple(apron) if apron else None, tuple(tie) if tie else None, coat, dress, glasses, mustache, child,
-           expr, talk, int(round(arm_l)), int(round(arm_r)), round(look, 2), blink, facing)
+           expr, talk, int(round(arm_l)), int(round(arm_r)), round(look, 2), blink, facing,
+           tuple(map(tuple, sailor)) if sailor else None, tuple(skirt) if skirt else None,
+           tuple(buttons) if buttons else None)
     return _person(*key)
 
 
 @lru_cache(maxsize=512)
 def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, tie, coat, dress, glasses, mustache,
-            child, expr, talk, arm_l, arm_r, look, blink, facing):
+            child, expr, talk, arm_l, arm_r, look, blink, facing, sailor=None, skirt=None, buttons=None):
     k = SS * scale * (0.78 if child else 1.0)
     W, H = int(BASE_W * SS * scale), int(BASE_H * SS * scale)
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -79,7 +81,13 @@ def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, t
     head_cx = cx + P(14) * facing
 
     # ---- legs + shoes
-    if not dress:
+    if skirt:
+        for sx in (-1, 1):
+            d.rounded_rectangle([cx + sx * P(52) - P(28), hip_y + P(40), cx + sx * P(52) + P(28), feet_y - P(20)],
+                                radius=P(24), fill=skin_c)
+            d.rounded_rectangle([cx + sx * P(52) - P(31), feet_y - P(95), cx + sx * P(52) + P(31), feet_y - P(20)],
+                                radius=P(20), fill=(250, 250, 250))
+    elif not dress:
         for sx in (-1, 1):
             d.rounded_rectangle([cx + sx * P(55) - P(40), hip_y - P(30), cx + sx * P(55) + P(40), feet_y - P(20)],
                                 radius=P(34), fill=bottom)
@@ -120,6 +128,32 @@ def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, t
         d.rounded_rectangle([cx - P(135), body_top, cx + P(135), hip_y - P(40)], radius=P(80), fill=top)
     else:
         d.rounded_rectangle([cx - P(145), body_top, cx + P(145), hip_y + P(25)], radius=P(85), fill=top)
+    if skirt:
+        sk = skirt
+        top_y, bot_y = hip_y - P(45), hip_y + P(120)
+        d.polygon([(cx - P(150), top_y), (cx + P(150), top_y), (cx + P(200), bot_y), (cx - P(200), bot_y)], fill=sk)
+        for j in range(-4, 5):
+            xt = cx + j * P(32)
+            xb = cx + j * P(44)
+            d.line([(xt, top_y + P(18)), (xb, bot_y - P(4))], fill=_darker(sk, 0.72), width=int(P(5)))
+        d.rectangle([cx - P(150), top_y, cx + P(150), top_y + P(22)], fill=_darker(sk, 0.85))
+    if sailor:
+        col_c, scarf_c = sailor[0], sailor[1]
+        bt = body_top
+        d.polygon([(cx - P(150), bt + P(8)), (cx + P(150), bt + P(8)), (cx + P(118), bt + P(95)), (cx, bt + P(215)),
+                   (cx - P(118), bt + P(95))], fill=col_c)
+        d.polygon([(cx - P(62), bt), (cx + P(62), bt), (cx, bt + P(150))], fill=top)
+        for off in (P(20), P(34)):
+            d.line([(cx - P(132) + off * 0.3, bt + P(40) + off * 0.2), (cx - P(8), bt + P(200) - off * 1.2)], fill=(250, 250, 250), width=int(P(5)))
+            d.line([(cx + P(132) - off * 0.3, bt + P(40) + off * 0.2), (cx + P(8), bt + P(200) - off * 1.2)], fill=(250, 250, 250), width=int(P(5)))
+        d.polygon([(cx - P(52), bt + P(165)), (cx + P(52), bt + P(165)), (cx + P(10), bt + P(300)), (cx - P(10), bt + P(300))], fill=scarf_c)
+        d.rounded_rectangle([cx - P(30), bt + P(150), cx + P(30), bt + P(195)], radius=P(10), fill=_darker(scarf_c, 0.82))
+    if buttons:
+        bt = body_top
+        d.rectangle([cx - P(70), bt - P(6), cx + P(70), bt + P(30)], fill=_darker(top, 0.8))
+        for j in range(4):
+            yb = bt + P(80) + j * P(95)
+            d.ellipse([cx - P(15), yb - P(15), cx + P(15), yb + P(15)], fill=buttons, outline=_darker(buttons, 0.7), width=int(P(3)))
     if coat:
         d.rounded_rectangle([cx - P(155), body_top, cx + P(155), hip_y + P(120)], radius=P(80), fill=(250, 250, 250), outline=(205, 205, 210), width=int(P(5)))
         d.polygon([(cx - P(40), body_top), (cx + P(40), body_top), (cx, body_top + P(150))], fill=top)
