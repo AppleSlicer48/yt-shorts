@@ -100,7 +100,12 @@ def sentence_phonemes(sent):
 
 sess = ort.InferenceSession(f'/home/claude/dl/kokoro/kokoro-v1.0.onnx', providers=['CPUExecutionProvider'])
 voices = np.load('/home/claude/dl/kokoro/voices-v1.0.bin')
-vstyle = voices[VOICE]
+def _style(spec):
+    # "af_heart" or "af_heart:0.5+af_bella:0.5" (weights are normalized)
+    parts = [x.split(':') for x in spec.split('+')]
+    tot = sum(float(w[1]) if len(w) > 1 else 1.0 for w in parts)
+    return sum(voices[w[0]] * ((float(w[1]) if len(w) > 1 else 1.0) / tot) for w in parts)
+vstyle = _style(VOICE)
 
 meta = []
 for i, sent in enumerate(SENTENCES):
