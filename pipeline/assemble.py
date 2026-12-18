@@ -14,8 +14,8 @@ def env(x):
     return np.sqrt((f ** 2).mean(1) + 1e-12)
 
 LEAD = 0.05  # voice starts immediately: early words stop the swipe
-GAP = 0.2
-TAIL = 1.2
+GAP = 0.15
+TAIL = 1.0
 BREAK_CHARS = ',:?;.'
 
 track = [np.zeros(int(LEAD * SR), np.float32)]

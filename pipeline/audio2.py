@@ -241,6 +241,9 @@ def sfx_swipe(g):
     s = bp(noise(n), 800, 5000) * np.sin(np.pi * tt / 0.22) ** 2
     return norm(s, g * 0.45)
 
+def note(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
 def sfx_trombone(g):
     notes = [(58, 0.25), (57, 0.25), (56, 0.25), (55, 0.62)]
     out = []
@@ -341,7 +344,7 @@ FX = {'ding': sfx_ding, 'thud': sfx_thud, 'sizzle': sfx_sizzle, 'pop': sfx_pop, 
       'rattle': sfx_rattle, 'riser': sfx_riser, 'cash': sfx_cash, 'tick': sfx_tick, 'scratch': sfx_scratch,
       'swipe': sfx_swipe, 'trombone': sfx_trombone, 'bigpop': sfx_bigpop, 'bloop': sfx_bloop, 'buzzer': sfx_buzzer,
       'wind': sfx_wind, 'crack': sfx_crack, 'rustle': sfx_rustle, 'tape': sfx_tape, 'party': sfx_party, 'chime': sfx_chime,
-      'squeak': sfx_squeak}
+      'squeak': sfx_squeak, 'whoosh': sfx_whoosh}
 
 sfx = np.zeros(N)
 sfx_d = np.zeros(N)
