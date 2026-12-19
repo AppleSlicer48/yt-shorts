@@ -1,36 +1,36 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: The man behind Duncan Hines wasn't a baker (2026-12-18)
-# Sources: NPR The Salt (2017) "Duncan Hines, The Original Road Warrior Who Shaped Restaurant History": real person, traveling
-#            salesman (letter openers, paper clips), 1935 pamphlet in his Christmas cards listing 167 restaurants in 33 states,
-#            turned into Adventures in Good Eating, restaurants put up "Recommended by Duncan Hines" signs, "could barely cook".
-#          JSTOR Daily "Duncan Hines, Cake Mix Maker Extraordinaire": born Bowling Green, Kentucky, 1880; traveling salesman;
-#            "Duncan Hines couldn't cook"; not created by a marketing department, unlike Betty Crocker; Roy Park licensed his name;
-#            cake mix debuted July 1951.
-#          Mental Floss "5 things you didn't know about Duncan Hines": salesman for a printing company, ate most of his meals in
-#            restaurants, unlike Betty Crocker a real person, wasn't a chef or a master baker; first cake mixes summer 1951.
-#          Tasting Table (2026): 167 restaurants in 33 states with his Christmas card; "couldn't cook a lick".
-#          Saveur "The Man and the Mix": born Bowling Green, Kentucky; salesman for printing businesses; cake mixes 1951.
-# Left out: 48% market share in three weeks (single source), guidebook first year (sources disagree 1935/36/38), Park
-#           partnership year (disagree), P&G purchase year (single source), miles per year (single source).
-TITLE = "Was Duncan Hines a Real Person? \U0001F382"
-HOOK_TEXT = "WAS DUNCAN HINES\nA REAL PERSON?"
+# Topic: The tea bag was a complete accident (2026-12-19), told as "the story everyone knows vs the truth"
+# Sources: TIME (2015) "A Brief History of the Tea Bag": "One of the most popular legends", 1908, American tea importer Thomas
+#            Sullivan, silk pouches, later switched from silk to gauze; Lawson & Molaren patent seven years earlier.
+#          Smithsonian (2016) "Ever Wonder Who Invented the Tea Bag?": "In 1908, the story goes", tea merchant, small silk bags
+#            "as a way of encouraging sales"; customers who used the bags as infusers complained, so he began offering tea in
+#            bags; Roberta Lawson and Mary Molaren of Milwaukee, Tea-Leaf Holder.
+#          99% Invisible (2017): New York-based importer, silk bags, buyers were meant to remove the leaves; "customers started
+#            dunking them directly instead".
+#          Today I Found Out (2015): New York tea importer, small silk bags, replaced silk with gauze; patent filed 1901, granted 1903.
+#          Google Patents US723287 "Tea-leaf holder": Roberta C. Lawson and Mary Molaren, Milwaukee, Wisconsin; filed Aug 26 1901;
+#            "open-mesh woven fabric ... made of cotton thread".
+# Left out: whether the patent ever reached stores (sources disagree), string/tag inventor (no source), Tetley 1953 (single source),
+#           cheaper-than-tins (no source), why customers complained (unstated).
+TITLE = "Were Tea Bags Invented by Accident? \U0001F375"
+HOOK_TEXT = "WERE TEA BAGS\nAN ACCIDENT?"
 
-NUM = {"1935,": "nineteen thirty five,", "1951,": "nineteen fifty one,", "167": "a hundred sixty seven"}
+NUM = {"1908,": "nineteen oh eight,", "1901.": "nineteen oh one."}
 
 def ws(text):
     return [W(x, NUM.get(x)) for x in text.split()]
 
 SENTENCES = [
-    ws("Wait, was Duncan Hines, the name on your cake mix, a real person?"),
-    ws("Most people guess he's made up, like Betty Crocker."),
-    ws("Nope! He was a real guy from Kentucky, a traveling salesman."),
-    ws("He drove all over the country selling printing supplies, and he ate out constantly."),
-    ws("So he kept notes on every restaurant that was actually good."),
-    ws("In 1935, he tucked a list of 167 favorites into his Christmas cards."),
-    ws("Everyone wanted one, so it became a guidebook, and restaurants hung signs saying, Recommended by Duncan Hines."),
-    ws("His name got so trusted that in 1951, it went on a cake mix."),
-    ws("But here's the twist: he could barely cook."),
-    ws("So the name on your cake mix belonged to a guy famous for eating, not baking."),
+    ws("Wait, were tea bags really invented by accident?"),
+    ws("Most people guess somebody designed them on purpose."),
+    ws("The famous story says in 1908, a New York tea importer mailed out samples in tiny silk bags."),
+    ws("He expected people to cut them open and pour out the leaves."),
+    ws("Instead, they dunked the whole bag straight into hot water!"),
+    ws("And then they wanted all their tea that way."),
+    ws("So he started selling tea in bags, and later switched to gauze."),
+    ws("But here's the twist: two women from Milwaukee filed a patent for a tea leaf holder in 1901."),
+    ws("Made of cotton mesh, it was basically a tea bag, seven years earlier."),
+    ws("So were tea bags really an accident, or did that story just steal the spotlight?"),
 ]
