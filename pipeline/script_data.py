@@ -1,36 +1,37 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: The tea bag was a complete accident (2026-12-19), told as "the story everyone knows vs the truth"
-# Sources: TIME (2015) "A Brief History of the Tea Bag": "One of the most popular legends", 1908, American tea importer Thomas
-#            Sullivan, silk pouches, later switched from silk to gauze; Lawson & Molaren patent seven years earlier.
-#          Smithsonian (2016) "Ever Wonder Who Invented the Tea Bag?": "In 1908, the story goes", tea merchant, small silk bags
-#            "as a way of encouraging sales"; customers who used the bags as infusers complained, so he began offering tea in
-#            bags; Roberta Lawson and Mary Molaren of Milwaukee, Tea-Leaf Holder.
-#          99% Invisible (2017): New York-based importer, silk bags, buyers were meant to remove the leaves; "customers started
-#            dunking them directly instead".
-#          Today I Found Out (2015): New York tea importer, small silk bags, replaced silk with gauze; patent filed 1901, granted 1903.
-#          Google Patents US723287 "Tea-leaf holder": Roberta C. Lawson and Mary Molaren, Milwaukee, Wisconsin; filed Aug 26 1901;
-#            "open-mesh woven fabric ... made of cotton thread".
-# Left out: whether the patent ever reached stores (sources disagree), string/tag inventor (no source), Tetley 1953 (single source),
-#           cheaper-than-tins (no source), why customers complained (unstated).
-TITLE = "Were Tea Bags Invented by Accident? \U0001F375"
-HOOK_TEXT = "WERE TEA BAGS\nAN ACCIDENT?"
+# Topic: Fritos started with a $100 deal (2026-12-20)
+# Sources: Smithsonian Magazine "Frito Pie and the Chip Technology that Changed the World": 1932 San Antonio, Elmer Doolin;
+#            seller Gustavo Olquin "wanted to go home to Mexico"; $100 bought "a customized, hand-operated potato ricer, their 19
+#            business accounts and the recipe"; borrowed $20, his mother "hocked her wedding ring for $80"; Doolin "did not eat
+#            meat or salt", brought home Fritos off the line before salting; he "would go on to create Cheetos".
+#          Mental Floss "11 Crunchy Facts About Fritos": his San Antonio shop (ice cream) 1932; Gustavo Olguin, a Mexican cook,
+#            moving back to Oaxaca; clients + modified potato ricer + recipe for $100; mother pawned her wedding ring; cooked
+#            "in her kitchen"; strict vegetarian diet with very little fat or salt, unsalted chips off the line; 1961 merger -> Frito-Lay.
+#          UIW Journal of San Antonio "Fritos in the Hands of the Doolin Family": manager of Highland Park Confectionary (ice cream);
+#            seller eager to return to Mexico; adapted potato ricer, $100; made in the kitchen of their home; five-cent bags.
+#          NPR The Salt (2012): equipment, recipe and business contacts for $100; Doolin invented the Cheeto; 1961 merger with Lay.
+#          Wikipedia "Cheetos": Fritos creator Charles Elmer Doolin invented Cheetos.
+# Left out: how he found the seller (ad vs cafe: sources disagree), number of accounts (19 vs 39), Model T (single source),
+#           Cheetos year 1948 (single source), meaning of the name (sources disagree), Frito pie inventor (sources disagree).
+TITLE = "Fritos Started With a $100 Deal \U0001F33D"
+HOOK_TEXT = "FRITOS STARTED\nWITH $100?"
 
-NUM = {"1908,": "nineteen oh eight,", "1901.": "nineteen oh one."}
+NUM = {"$100": "hundred dollar", "$100,": "a hundred dollars,", "1932,": "nineteen thirty two,"}
 
 def ws(text):
     return [W(x, NUM.get(x)) for x in text.split()]
 
 SENTENCES = [
-    ws("Wait, were tea bags really invented by accident?"),
-    ws("Most people guess somebody designed them on purpose."),
-    ws("The famous story says in 1908, a New York tea importer mailed out samples in tiny silk bags."),
-    ws("He expected people to cut them open and pour out the leaves."),
-    ws("Instead, they dunked the whole bag straight into hot water!"),
-    ws("And then they wanted all their tea that way."),
-    ws("So he started selling tea in bags, and later switched to gauze."),
-    ws("But here's the twist: two women from Milwaukee filed a patent for a tea leaf holder in 1901."),
-    ws("Made of cotton mesh, it was basically a tea bag, seven years earlier."),
-    ws("So were tea bags really an accident, or did that story just steal the spotlight?"),
+    ws("Wait, did Fritos really start with a $100 deal?"),
+    ws("You'd think a giant snack company invented them."),
+    ws("Nope. In 1932, Elmer Doolin ran a little ice cream shop in San Antonio."),
+    ws("He found a Mexican cook selling his corn chip business to move back home."),
+    ws("For $100, Elmer got the recipe, the customers, and a tweaked potato ricer."),
+    ws("But he was short on cash, so his mom pawned her wedding ring!"),
+    ws("They fried the chips in her kitchen and sold them for a nickel a bag."),
+    ws("Here's the twist: Elmer barely ate salt, so he snacked on Fritos before the salt went on."),
+    ws("And his company later invented Cheetos, then joined Lay's to become Frito-Lay."),
+    ws("All from one $100 deal."),
 ]
