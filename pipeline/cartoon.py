@@ -225,9 +225,9 @@ def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, t
         # brows
         by = ey - P(48)
         if expr == 'angry':
-            d.line([ex - sx * P(28), by - P(6), ex + sx * P(22), by + P(12)], fill=_darker(hc, 0.8), width=int(P(9)))
+            d.line([ex - sx * P(28), by + P(10), ex + sx * P(24), by - P(8)], fill=_darker(hc, 0.8), width=int(P(9)))
         elif expr in ('sad', 'nervous'):
-            d.line([ex - sx * P(28), by + P(10), ex + sx * P(22), by - P(6)], fill=_darker(hc, 0.8), width=int(P(9)))
+            d.line([ex - sx * P(28), by - P(12), ex + sx * P(24), by + P(8)], fill=_darker(hc, 0.8), width=int(P(9)))
         elif expr == 'shocked':
             d.arc([ex - P(28), by - P(26), ex + P(28), by + P(6)], 200, 340, fill=_darker(hc, 0.8), width=int(P(9)))
         elif expr == 'think' and sx == 1:
