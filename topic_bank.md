@@ -38,7 +38,7 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] The man behind Duncan Hines couldn't cook / wasn't a baker (144K, 16x, Echoes Of Fame) - done 2026-12-18 (told as "Was Duncan Hines a Real Person?"; 48% market-share claim, P&G year and guidebook first year left out: single-source or sources disagree)
 - [x] The tea bag was a complete accident (127K, 14x, Bizzare Historical Facts) - done 2026-12-19 (told as "Were Tea Bags Invented by Accident?": Sullivan story hedged as "the famous story", twist = 1901 Lawson & Molaren patent; commercial success of the patent left out: sources disagree)
 - [x] Fritos started with a $100 deal (33K, 6.7x, One Bold Move) - done 2026-12-20 (told as "Fritos Started With a $100 Deal"; how he found the seller (ad vs cafe), 19 vs 39 accounts, Model T and Cheetos year left out: sources disagree or single-source)
-- [ ] The factory accident that created the Cadbury Flake (124K, 6.4x, Echoes Of Fame)
+- [x] The factory accident that created the Cadbury Flake (124K, 6.4x, Echoes Of Fame) - done 2026-12-21 (told as "Why Does a Flake Bar Crumble Everywhere?"; worker's name (Wikipedia only), machine-breakdown/oven version (single source) and 99-name theories (unconfirmed) left out)
 - [ ] 3 products invented for something completely different (918K, 20x, FantasticFamily) - listicle, pick 3 we haven't covered
 - [ ] Things that used to be luxury items (2M, 195x, Earth facts) - listicle, pick 3 fun ones (e.g. pineapples, ketchup is done so skip it)
 - [x] Who eats the most KitKats (Japan, and why) (2.2M, 9x, Nuvora) — done 2026-12-17 as "Why Japanese Students Eat KitKats Before Tests"

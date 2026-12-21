@@ -54,6 +54,7 @@ MANUAL = {
     'chavannes': 'ʃɑvˈɑn', 'sealed': 'sˈild', 'ibm': 'ˌIbˌiˈɛm',
     'coover': 'kˈuvəɹ', 'joyner': 'ʤˈYnəɹ', 'canopies': 'kˈænəpiz', 'hardens': 'hˈɑɹdᵊnz', 'tv': 'tˌivˈi', 'realized': 'ɹˈiəlˌIzd', 'howe': 'hˈW', 'noticed': 'nˈOtɪst', 'goldman': 'ɡˈOldmən', 'orla': 'ˈɔɹlə', 'thirties': 'θˈɜɹtiz', 'wanted': 'wˈɑntɪd', 'ed': 'ˈɛd', 'frisbie': 'fɹˈɪzbi', 'hated': 'hˈAɾɪd', 'headrick': 'hˈɛdɹɪk', 'lucile': 'lusˈil', 'morrison': 'mˈɔɹɪsən', 'opened': 'ˈOpənd', 'renamed': 'ɹinˈAmd', 'students': 'stˈudᵊnts', 'kutol': 'kjˈutɔl', 'zufall': 'zˈufɔl', "mcvicker's": 'məkvˈɪkəɹz', 'cans': 'kˈænz', 'remembers': 'ɹəmˈɛmbəɹz', 'lockheed': 'lˈɑkhˌid', "that's": 'ðˈæts', 'epperson': 'ˈɛpəɹsən', 'epsicle': 'ˈɛpsɪkᵊl', "pop's": 'pˈɑps', 'patented': 'pˈætᵊntɪd', 'waited': 'wˈAɾɪd', 'icicle': 'ˈIsɪkᵊl', 'oh': 'ˈO', "here's": 'hˈɪɹz', "it's": 'ˈɪts', 'pea-sized': 'pˈisˌIzd', 'pre-scored': 'pɹˌiskˈɔɹd', 'hodgson': 'hˈɑʤsən', 'mentioned': 'mˈɛnʃənd',
     'ceo': 'sˌiˌiˈO', 'eighty-nine': 'ˈAɾi nˈIn', 'ninety-one': 'nˈInti wˈʌn', 'eva': 'ˈAvə', 'montañez': 'mˌɑntənjˈɛz', "flamin'": 'flˈAmɪn', 'longoria': 'lˌɔŋɡˈɔɹiə', 'cheetos': 'ʧˈiɾOz', 'doolin': 'dˈulɪn', 'antonio': 'æntˈOniˌO', "lay's": 'lˈAz',
+    'cadbury': 'kˈædbəɹi', 'crumbliest': 'kɹˈʌmbliəst', 'dried-out': 'dɹˈId ˈWt', 'u-k': 'jˌukˈA', 'ninety-nines': 'nˈInti nˈInz', "nobody's": 'nˈObˌɑdiz',
 }
 VOWEL_START = set('aeiouæɑɐɒɔəɛɜɪʊʌAIOWYˈˌ')
 
