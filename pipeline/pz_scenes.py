@@ -9,7 +9,10 @@ from kk_scenes import W_, star, twinkles, speech
 from xb_scenes import _X, shake, flying_person
 from xb_assets import night, warm_wash
 from pz_assets import *
+from scenes import catmull
+from xb_assets import thick
 from pz_assets import _C
+from polish import shade, lit, drop, dof, halftone, light_shafts
 
 _B = {}
 
@@ -17,7 +20,7 @@ _B = {}
 def rays(a, b, cy=1080):
     k = (a, b, cy)
     if k not in _B:
-        _B[k] = rays_plate(a, b, 22, CX, cy)
+        _B[k] = halftone(rays_plate(a, b, 22, CX, cy), CX, cy)
     return _B[k]
 
 
@@ -26,6 +29,14 @@ def table_front(img):
     if 'tf' not in _B:
         _B['tf'] = table_plate().convert('RGBA').crop((0, 1080, PW, PH))
     paste_at(img, _B['tf'], 0, 1080)
+
+
+def blurred_room():
+    if 'room' not in _B:
+        b = dof(table_plate(), PH, 9, 0)
+        b = light_shafts(b, [[(500, 0), (900, 0), (1000, PH), (260, PH)]], a=0.20, blur=90)
+        _B['room'] = b
+    return _B['room']
 
 
 def put_box(img, cx, top, w=1150, lid=False, cheese=True, table=True, tw=None, tface=None, ty=0.0, trot=0.0, look=(0, 0), pizza=True):
@@ -41,14 +52,17 @@ def put_box(img, cx, top, w=1150, lid=False, cheese=True, table=True, tw=None, t
         sh = Image.new('RGBA', (int(tw * 1.3), int(tw * 0.5)), (0, 0, 0, 0))
         ImageDraw.Draw(sh).ellipse([tw * 0.1, tw * 0.1, tw * 1.2, tw * 0.4], fill=(110, 50, 20, 110))
         paste_at(img, sh.filter(ImageFilter.GaussianBlur(10)), int(fx - sh.width / 2), int(fy - tw * 0.40))
-        put(img, t_, fx, fy - t_.height / 2 - ty, 1.0, trot)
+        if trot:
+            put(img, t_, fx, fy - t_.height / 2 - ty, 1.0, trot)
+        else:
+            drop(img, t_, fx - t_.width / 2, fy - t_.height - ty, (10, 14, 10, 0.45))
     return fx, fy
 
 
 def ask_scene(img, t, ea='shocked', eb='think', la=60, lb=60, point=0.0, zoom_tab=False, talk=None, th=0.0):
     """The hook composition: two kids behind the table, giant pizza with the tiny table."""
-    an = P(img, TEEN, 290, 1560, t, expr=ea, talk=talk == 0 and talk_frame(t), arm_l=la, arm_r=la + 40 * point, scale=0.98, look_dir=0.7)
-    an2 = P(img, BRO, 1010, 1560, t, expr=eb, talk=talk == 1 and talk_frame(t), arm_l=lb + 40 * point, arm_r=lb, scale=0.98, look_dir=-0.7, phase=1.4)
+    an = P(img, TEEN, 290, 1560, t, expr=ea, talk=talk == 0 and talk_frame(t), arm_l=168, arm_r=34, scale=0.98, look_dir=0.7)
+    an2 = P(img, BRO, 1010, 1560, t, expr=eb, talk=talk == 1 and talk_frame(t), arm_l=34, arm_r=168, scale=0.98, look_dir=-0.7, phase=1.4)
     table_front(img)
     put_box(img, CX, 1165, 1130, False, True, True, 370, None, th)
     steam(img, CX, 1220, t, 5, 460, 70, 620, 0.5)
@@ -79,7 +93,7 @@ class T0(_X):
             ask_scene(img, t)
             ering(img, CX, 1180, 265, 225, t, 0.16, (255, 60, 60), 20)
             return
-        img.paste(rays((255, 196, 84), (255, 214, 120)), (0, 0))
+        img.paste(blurred_room(), (0, 0))
         an = P(img, TEEN, CX, 2230, t, expr='shocked', arm_l=60, arm_r=60, scale=1.45, bob=0.5)
         u = ease_back(u_(t, b, 0.22), 2.0)
         w = 560
@@ -251,19 +265,24 @@ class T3(_X):
         # the lid sneaks off with the loot
         k = ease_in_out(u_(t, b + 0.25, 1.0))
         x = 850 + 230 * k
-        im = Image.new('RGBA', (760, 420), (0, 0, 0, 0))
+        im = thief().copy()
         d = ImageDraw.Draw(im)
-        d.polygon([(40, 60), (720, 30), (740, 330), (20, 360)], fill=CARD_L, outline=CARD_D)
-        d.line([(40, 60), (720, 30), (740, 330), (20, 360), (40, 60)], fill=CARD_D, width=8, joint='curve')
-        d.polygon(catmull([(110, 110), (250, 74), (420, 92), (600, 70), (664, 170), (640, 290), (470, 306), (300, 292), (130, 316), (84, 210)], 8), fill=CHEESE)
-        for (px, py) in ((180, 260), (300, 120), (560, 120), (590, 250), (420, 270), (150, 150)):
-            d.ellipse([px - 34, py - 28, px + 34, py + 28], fill=(200, 54, 42))
-        d.rounded_rectangle([262, 144, 498, 236], 40, fill=(26, 24, 32))
         obj_face(d, 380, 190, 32, 'smug', (0.6, 0))
         for sx in (290, 470):
             a_ = math.sin(t * 24 + sx) * 34
             d.line([(sx, 350), (sx + a_, 408)], fill=INK, width=14)
         put(img, im, x, 850 - 30 * abs(math.sin(t * 12)), 0.92, -5 + 4 * math.sin(t * 12))
+
+
+def thief():
+    if 'thief' not in _B:
+        im = Image.new('RGBA', (760, 420), (0, 0, 0, 0))
+        lit(im, lambda d: d.polygon([(40, 60), (720, 30), (740, 330), (20, 360)], fill=CARD_L), 12, None)
+        lit(im, lambda d: d.polygon(catmull([(110, 110), (250, 74), (420, 92), (600, 70), (664, 170), (640, 290), (560, 286), (548, 340), (520, 292), (470, 306), (300, 292), (284, 352), (252, 296), (130, 316), (84, 210)], 8), fill=CHEESE), 18, (3, 8, 7, 0.4), dark=0.32, light=0.5)
+        lit(im, lambda d: [d.ellipse([px - 36, py - 30, px + 36, py + 30], fill=(204, 56, 44)) for (px, py) in ((180, 260), (300, 118), (560, 120), (590, 246), (420, 270), (150, 150))], 14, (3, 7, 5, 0.45), dark=0.45, light=0.5)
+        lit(im, lambda d: d.rounded_rectangle([262, 144, 498, 236], 40, fill=(38, 34, 48)), 16, (2, 6, 5, 0.4), light=0.5)
+        _B['thief'] = im
+    return _B['thief']
 
 
 # 4 ----------------------------------------------------------- Back in the day, pizza shops in Argentina fixed that with toothpicks. Ouch!
@@ -330,12 +349,24 @@ class T4(_X):
         an = P(img, CUST_C, CX + jit, 2170, t, expr='shocked' if ouch else 'happy', arm_l=112, arm_r=112, scale=1.35, bob=0.3)
         # slice in front of the mouth, toothpicks sticking out
         sx, sy = CX + 40, 1290
-        d = ImageDraw.Draw(img)
         dy = 0 if ouch else 90 * (1 - u_(t, e, f - e))
-        d.polygon([(sx - 210, sy + 190 + dy), (sx + 230, sy + 160 + dy), (sx - 10, sy - 110 + dy)], fill=CHEESE)
-        d.line([(sx - 210, sy + 190 + dy), (sx + 230, sy + 160 + dy)], fill=CRUST, width=74)
-        for (px, py) in ((-60, 70), (70, 60), (0, -10)):
-            d.ellipse([sx + px - 40, sy + py - 30 + dy, sx + px + 40, sy + py + 30 + dy], fill=(200, 54, 42))
+
+        def cru(d):
+            thick(d, [(sx - 212, sy + 196 + dy), (sx + 232, sy + 164 + dy)], 82, CRUST)
+
+        def che(d):
+            pts = [(sx - 200, sy + 168 + dy), (sx + 218, sy + 138 + dy)]
+            for k in range(1, 8):
+                v = k / 8
+                pts.append((sx + 218 - 228 * v + 9 * math.sin(k * 2.2), sy + 138 + dy - 248 * v))
+            pts.append((sx - 8, sy - 118 + dy))
+            for k in range(1, 8):
+                v = k / 8
+                pts.append((sx - 8 - 192 * v + 9 * math.sin(k * 1.7), sy - 118 + dy + 286 * v))
+            d.polygon(pts, fill=CHEESE)
+        lit(img, che, 18, (6, 14, 10, 0.4), dark=0.34, light=0.5)
+        lit(img, cru, 34, (0, -6, 8, 0.35))
+        lit(img, lambda d: [d.ellipse([sx + px - 42, sy + py - 32 + dy, sx + px + 42, sy + py + 32 + dy], fill=(204, 56, 44)) for (px, py) in ((-70, 84), (74, 66), (0, -14))], 16, (3, 7, 5, 0.45), dark=0.45, light=0.5)
         toothpick(img, sx - 110, sy - 120 + dy, sx - 70, sy + 90 + dy, 16)
         toothpick(img, sx + 120, sy - 90 + dy, sx + 60, sy + 110 + dy, 16)
         toothpick(img, sx - 4, sy - 230 + dy, sx - 8, sy + 10 + dy, 16)
@@ -366,19 +397,7 @@ class T5(_X):
         if t < c:
             thinking = t < b
             an = P(img, CLAUDIO, 640, 2010, t, expr='think' if thinking else 'happy', talk=(not thinking) and talk_frame(t), arm_l=30, arm_r=150 if thinking else 60, scale=1.14, look_dir=0.3)
-            # work desk with crumpled paper and sketches
-            d = ImageDraw.Draw(img)
-            floor_shadow(img, CX, 2190, 560, 0.35)
-            d = ImageDraw.Draw(img)
-            d.rectangle([150, 1640, 1150, 1700], fill=(150, 96, 56))
-            d.rectangle([150, 1640, 1150, 1656], fill=(184, 124, 76))
-            for x in (180, 1080):
-                d.rectangle([x, 1700, x + 44, 2200], fill=(120, 74, 42))
-            d.polygon([(420, 1640), (720, 1640), (700, 1590), (450, 1590)], fill=(250, 248, 240))
-            for (x, y, r) in ((240, 1610, 38), (330, 1622, 30), (980, 1606, 40), (880, 1622, 28), (300, 2140, 44), (1010, 2150, 48)):
-                pts = [(x + math.cos(q) * r * (1 + 0.2 * ((k * 5) % 3 - 1)), y + math.sin(q) * r * 0.85) for k, q in enumerate(np.linspace(0, 6.0, 9))]
-                d.polygon(pts, fill=(246, 244, 236))
-                d.line([pts[1], (x, y), pts[5]], fill=(200, 196, 184), width=5)
+            img.alpha_composite(desk70())
             if t >= b:
                 pop_text(img, 'CLAUDIO', 640, 560, t, W_(self, 'Claudio') - 0.04, 150, (255, 255, 255), stroke_fill=(150, 70, 30), rot=-4)
             elif t >= a:
@@ -407,6 +426,28 @@ class T5(_X):
         confetti(img, t, e + 0.02, 60, 6, CX, 1000, 800)
 
 
+def desk70():
+    if 'desk' not in _B:
+        im = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+        floor_shadow(im, CX, 2190, 560, 0.45)
+        lit(im, lambda d: [d.rounded_rectangle([x, 1690, x + 50, 2204], 10, fill=(126, 78, 44)) for x in (180, 1070)], 18, None)
+        lit(im, lambda d: d.rectangle([224, 1700, 1076, 1790], fill=(132, 82, 46)), 12, None)
+        lit(im, lambda d: d.rounded_rectangle([560, 1722, 740, 1742], 8, fill=(226, 186, 96)), 6, (2, 6, 4, 0.5), light=0.7)
+        lit(im, lambda d: d.rounded_rectangle([140, 1634, 1160, 1704], 14, fill=(172, 112, 66)), 14, (0, 14, 12, 0.5))
+        lit(im, lambda d: d.polygon([(410, 1646), (730, 1646), (706, 1586), (442, 1586)], fill=(250, 248, 240)), 6, (4, 8, 6, 0.4), dark=0.2)
+        d = ImageDraw.Draw(im)
+        for (a, b_) in (((500, 1604), (640, 1604)), ((490, 1618), (650, 1618))):
+            d.line([a, b_], fill=(120, 150, 200), width=5)
+        for (x, y, r_) in ((240, 1610, 40), (330, 1624, 32), (980, 1606, 42), (880, 1624, 30), (300, 2140, 46), (1010, 2150, 50)):
+            pts = [(x + math.cos(q) * r_ * (1 + 0.2 * ((k * 5) % 3 - 1)), y + math.sin(q) * r_ * 0.85) for k, q in enumerate(np.linspace(0, 6.0, 9))]
+            lit(im, lambda d: d.polygon(pts, fill=(248, 246, 240)), 16, (4, 8, 6, 0.4), dark=0.5, light=0.3)
+            ImageDraw.Draw(im).line([pts[1], (x, y), pts[5]], fill=(196, 192, 184), width=4)
+        lit(im, lambda d: [d.line([(1080 + k * 16, 1560), (1072 + k * 22, 1500)], fill=c, width=12) for k, c in enumerate(((240, 190, 60), (220, 80, 70), (90, 150, 210)))], 6, None)
+        lit(im, lambda d: d.rounded_rectangle([1064, 1548, 1140, 1642], 12, fill=(90, 160, 150)), 22, (4, 8, 6, 0.4))
+        _B['desk'] = im
+    return _B['desk']
+
+
 def idea_bubble():
     if 'idea' not in _B:
         im = Image.new('RGBA', (560, 460), (0, 0, 0, 0))
@@ -432,19 +473,45 @@ def idea_bubble():
 COLS = [(250, 250, 252), (255, 120, 110), (120, 200, 255), (255, 214, 90), (150, 220, 140), (240, 150, 210)]
 
 
+def sad_room():
+    """His workshop on a blue rainy evening, one spotlight."""
+    if 'sad' not in _B:
+        a = np.asarray(dof(workshop70_plate(), 1500, 6, 0).convert('RGB')).astype(np.float32)
+        g = a.mean(axis=2, keepdims=True)
+        a = (a * 0.35 + g * 0.65) * np.array([0.50, 0.66, 1.0], np.float32) * 0.95
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+        im = light_shafts(im, [[(CX - 90, 0), (CX + 90, 0), (CX + 560, 2150), (CX - 560, 2150)]], (210, 226, 255), 0.42, 50)
+        _B['sad'] = im
+    return _B['sad']
+
+
+def rain(img, t):
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    rng = np.random.default_rng(8)
+    for k in range(70):
+        x, y0, v = rng.uniform(-50, PW), rng.uniform(0, PH), rng.uniform(2300, 3000)
+        y = (y0 + t * v) % (PH + 200) - 100
+        d.line([(x, y), (x - 14, y + 90)], fill=(190, 214, 255, 105), width=4)
+    img.alpha_composite(lay)
+
+
 def wallet(img, x, y, t, t0):
     k = ease_back(u_(t, t0, 0.25), 1.6)
-    d = ImageDraw.Draw(img)
-    c = (120, 74, 44)
-    floor_shadow(img, x, y + 230, 330, 0.35)
-    d = ImageDraw.Draw(img)
+    c = (134, 82, 48)
+    floor_shadow(img, x, y + 230, 380, 0.5)
     op = 260 * k
-    d.polygon([(x - 330, y), (x + 330, y), (x + 300, y - op), (x - 300, y - op)], fill=dk(c, 0.8), outline=INK)
-    d.polygon([(x - 300, y - 14), (x + 300, y - 14), (x + 274, y - op * 0.86), (x - 274, y - op * 0.86)], fill=(60, 36, 26))
-    d.rounded_rectangle([x - 340, y - 20, x + 340, y + 220], 36, fill=c, outline=INK, width=9)
-    d.rounded_rectangle([x - 312, y + 4, x + 312, y + 194], 24, outline=lt(c, 0.35), width=5)
-    d.rounded_rectangle([x + 190, y + 60, x + 360, y + 140], 24, fill=lt(c, 0.12), outline=INK, width=7)
-    d.ellipse([x + 216, y + 78, x + 260, y + 122], fill=(240, 206, 110), outline=INK, width=5)
+    lit(img, lambda d: d.polygon([(x - 330, y), (x + 330, y), (x + 300, y - op), (x - 300, y - op)], fill=dk(c, 0.8)), 14, None)
+    lit(img, lambda d: d.polygon([(x - 300, y - 8), (x + 300, y - 8), (x + 274, y - op * 0.86), (x - 274, y - op * 0.86)], fill=(58, 34, 24)), 26, None, dark=0.7, light=0.05)
+    lit(img, lambda d: d.rounded_rectangle([x - 340, y - 20, x + 340, y + 220], 36, fill=c), 26, (0, -8, 10, 0.4))
+    d = ImageDraw.Draw(img)
+    for q in range(23):
+        xx = x - 300 + q * 27
+        for yy in (y + 6, y + 192):
+            d.line([(xx, yy), (xx + 15, yy)], fill=lt(c, 0.45), width=5)
+    lit(img, lambda d: d.rounded_rectangle([x + 180, y + 56, x + 366, y + 144], 26, fill=lt(c, 0.14)), 16, (4, 10, 7, 0.45))
+    lit(img, lambda d: d.ellipse([x + 212, y + 74, x + 262, y + 124], fill=(240, 202, 100)), 16, (2, 5, 4, 0.5), light=0.8)
+    d = ImageDraw.Draw(img)
     # moth
     if t > t0 + 0.12:
         q = t - t0 - 0.12
@@ -456,6 +523,19 @@ def wallet(img, x, y, t, t0):
         d.ellipse([mx - 17, my - 40, mx + 17, my + 46], fill=(150, 116, 84), outline=INK, width=4)
         d.ellipse([mx - 11, my - 30, mx - 1, my - 18], fill=(255, 255, 255))
         d.ellipse([mx + 1, my - 30, mx + 11, my - 18], fill=(255, 255, 255))
+
+
+def stamper():
+    if 'stamp' not in _B:
+        im = Image.new('RGBA', (220, 520), (0, 0, 0, 0))
+        lit(im, lambda d: d.rectangle([86, 0, 134, 430], fill=(176, 184, 198)), 18, None, light=0.7)
+        lit(im, lambda d: d.rounded_rectangle([64, 380, 156, 430], 10, fill=(120, 128, 144)), 12)
+        lit(im, lambda d: d.rounded_rectangle([8, 420, 212, 508], 16, fill=(232, 176, 60)), 18, light=0.5)
+        d = ImageDraw.Draw(im)
+        for x in range(20, 176, 40):
+            d.polygon([(x, 508), (x + 18, 508), (x + 34, 484), (x + 16, 484)], fill=(48, 46, 54))
+        _B['stamp'] = im
+    return _B['stamp']
 
 
 class T6(_X):
@@ -490,16 +570,13 @@ class T6(_X):
                     bounce = 8 * abs(math.sin(t * 14 + k))
                     paste_at(img, sp, int(x - w / 2), int(y - sp.height + 6 - bounce))
                 conveyor(img, y, t, v)
-            # stampers
-            d = ImageDraw.Draw(img)
             for k in range(3):
                 x = 200 + k * 440
-                yy = 560 + 130 * abs(math.sin(t * 9 + k))
-                d.rectangle([x - 22, 300, x + 22, yy], fill=(170, 178, 192))
-                d.rounded_rectangle([x - 100, yy, x + 100, yy + 84], 14, fill=(214, 170, 70), outline=INK, width=6)
+                yy = int(560 + 130 * abs(math.sin(t * 9 + k)))
+                drop(img, stamper(), x - 110, yy - 420)
             return
         if t < c:
-            img.paste(rays((92, 128, 178), (106, 144, 196)), (0, 0))
+            img.paste(sad_room(), (0, 0))
             # copies rain down behind him
             rng = np.random.default_rng(4)
             for k in range(22):
@@ -509,7 +586,8 @@ class T6(_X):
                 put(img, tiny_table(170, None, col=COLS[k % 6]), x, y, 1.0, 40 * math.sin(t * 3 + k))
             P(img, CLAUDIO, CX, 2120, t, expr='sad', talk=talk_frame(t), arm_l=70, arm_r=70, scale=1.22, look_dir=0.5 * math.sin(t * 6))
             return
-        img.paste(rays((92, 128, 178), (106, 144, 196)), (0, 0))
+        img.paste(sad_room(), (0, 0))
+        rain(img, t)
         if t < e:
             P(img, CLAUDIO, CX, 2050, t, expr='sad', talk=talk_frame(t), arm_l=88, arm_r=88, scale=1.22)
             for sx in (-1, 1):
@@ -558,23 +636,27 @@ class T7(_X):
         floor = 1980
         if t < c and not (a <= t < b):
             # something huge under a sheet
-            pull = 0
-            d = ImageDraw.Draw(img)
-            floor_shadow(img, CX, floor - 10, 520, 0.4)
-            d = ImageDraw.Draw(img)
+            floor_shadow(img, CX, floor - 10, 560, 0.55)
             w1, w2 = 450, 560
             wob = 10 * math.sin(t * (6 if t < a else 26))
-            pts = [(CX - w1 + wob, 1160), (CX + w1 + wob, 1160), (CX + w2, floor)]
-            n = 12
-            for k in range(n + 1):
-                x = CX + w2 - 2 * w2 * k / n
-                pts.append((x, floor - (0 if k % 2 else 46)))
-            pts.append((CX - w2, floor))
-            d.polygon(pts, fill=(196, 60, 72))
-            d.ellipse([CX - w1 + wob, 1090, CX + w1 + wob, 1240], fill=(214, 78, 88))
-            for k in range(7):
-                x = CX - 420 + k * 140
-                d.line([(x + wob, 1210), (x * 1.12 - CX * 0.12, floor - 30)], fill=(166, 44, 58), width=16)
+
+            def cloth(d):
+                n = 24
+                pts = [(CX - w1 + wob, 1160), (CX + w1 + wob, 1160), (CX + w2, floor)]
+                for k in range(n + 1):
+                    pts.append((CX + w2 - 2 * w2 * k / n, floor - 22 + 24 * math.cos(k * math.pi / 2)))
+                pts.append((CX - w2, floor))
+                d.polygon(pts, fill=(204, 58, 72))
+
+            def folds(d):
+                for k in range(8):
+                    x = CX - 430 + k * 123
+                    xb = CX + (x - CX) * 1.22
+                    d.polygon([(x - 6 + wob, 1220), (x + 6 + wob, 1220), (xb + 34, floor - 16), (xb - 34, floor - 16)], fill=(180, 44, 60))
+            lit(img, cloth, 60, None, dark=0.5, light=0.3, fall=0.2)
+            lit(img, folds, 22, None, dark=0.5, light=0.22)
+            lit(img, lambda d: d.ellipse([CX - w1 + wob, 1090, CX + w1 + wob, 1240], fill=(222, 78, 92)), 26, (0, 14, 12, 0.4))
+            lit(img, lambda d: d.arc([CX - w1 + 40 + wob, 1106, CX + w1 - 40 + wob, 1224], 0, 360, fill=(250, 214, 80), width=9), 4, None)
             q = outlined('?', 260, (255, 255, 255), 14)
             put(img, q, CX, 1790, 1.0, 6 * math.sin(t * 5))
             if t < a:
@@ -733,6 +815,7 @@ class T10(_X):
             table_front(img)
             k = ease_out(u_(t, 0.0, 0.22))
             sp = closed_box()
+            floor_shadow(img, CX, 1600, 640, 0.5)
             put(img, sp, CX, 1330 + 420 * (1 - k))
             return
         ask_scene(img, t, 'shocked', 'think')
@@ -749,6 +832,8 @@ def closed_box():
         d.ellipse([330, 80, 770, 340], outline=(214, 70, 54), width=16)
         for (x, y) in ((470, 170), (620, 150), (560, 250), (680, 240), (430, 250)):
             d.ellipse([x - 34, y - 20, x + 34, y + 20], fill=(214, 70, 54))
+        im = shade(im, 16, dark=0.36, light=0.3)
+        d = ImageDraw.Draw(im)
         f = jfont(76)
         d.text((550 - f.getlength('HOT PIZZA') / 2, 398), 'HOT PIZZA', font=f, fill=(190, 54, 42))
         _B['cb'] = im

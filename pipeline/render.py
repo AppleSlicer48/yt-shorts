@@ -3,6 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, '/home/claude/vid4')
 from engine import *
+from polish import grade
 from scenes import SCENES
 
 FPS = 30
@@ -179,6 +180,7 @@ def frame_at(sc, plate, f0, f):
     fr = camera(img, z, fx, fy, rot).convert('RGB')
     if hasattr(sc, 'post'):
         sc.post(fr, t)
+    fr = grade(fr)
     draw_caption(fr, f / FPS)
     draw_hook(fr, f / FPS)
     return fr
