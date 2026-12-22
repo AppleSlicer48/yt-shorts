@@ -135,6 +135,9 @@ def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, t
             d.line([(x + j * P(13) - P(9), feet_y - P(36)), (x + j * P(13) + P(9), feet_y - P(28))], fill=(232, 228, 224), width=int(max(1, P(5))))
     flush(10, shadow=None, dark=0.2, light=0.1)
 
+    if hair == 'long':                      # long hair falls BEHIND the shoulders (in front it reads as a beard)
+        d.rounded_rectangle([head_cx - P(158), head_cy - P(110), head_cx + P(158), head_cy + P(300)], radius=P(80), fill=hair_color)
+        flush(40, shadow=None)
     # ---- arms (drawn behind body), shoulder pivots
     def arm(side, ang):
         a = math.radians(ang)
@@ -245,7 +248,7 @@ def _person(scale, skin, hair, hair_color, top, bottom, hat, hat_color, apron, t
     # ---- hair behind head
     hc = hair_color
     if hair in ('long', 'ponytail'):
-        d.rounded_rectangle([head_cx - P(150), head_cy - P(110), head_cx + P(150), head_cy + P(200 if hair == 'long' else 90)], radius=P(90), fill=hc)
+        d.rounded_rectangle([head_cx - P(150), head_cy - P(110), head_cx + P(150), head_cy + P(90)], radius=P(90), fill=hc)
         if hair == 'ponytail':
             d.ellipse([head_cx + P(110), head_cy - P(40), head_cx + P(230), head_cy + P(170)], fill=hc)
     if hair == 'curly':
