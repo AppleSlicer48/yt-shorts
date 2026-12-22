@@ -39,6 +39,11 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] The tea bag was a complete accident (127K, 14x, Bizzare Historical Facts) - done 2026-12-19 (told as "Were Tea Bags Invented by Accident?": Sullivan story hedged as "the famous story", twist = 1901 Lawson & Molaren patent; commercial success of the patent left out: sources disagree)
 - [x] Fritos started with a $100 deal (33K, 6.7x, One Bold Move) - done 2026-12-20 (told as "Fritos Started With a $100 Deal"; how he found the seller (ad vs cafe), 19 vs 39 accounts, Model T and Cheetos year left out: sources disagree or single-source)
 - [x] The factory accident that created the Cadbury Flake (124K, 6.4x, Echoes Of Fame) - done 2026-12-21 (told as "Why Does a Flake Bar Crumble Everywhere?"; worker's name (Wikipedia only), machine-breakdown/oven version (single source) and 99-name theories (unconfirmed) left out)
+- [x] The red-tipped Christmas bulb isn't just a spare (2.9M in 6 days, 813-sub channel; found 2026-12-21) - hand-made special, scheduled 2026-12-22 as "Never Throw Away This Red-Tipped Christmas Bulb"
+- [x] Why is there a tiny table in your pizza (4.8M in 5 days, 6K-sub channel, and 3.4M, 2.5K-sub channel; found 2026-12-21) - hand-made special, scheduled 2026-12-23 as "Why Does Your Pizza Have a Tiny Table?" (Carmela Vitale's 1985 US patent left out; no-profit claim attributed to Claudio Troglia himself)
+- [ ] Why candy canes are shaped like a hook (1.3M; found 2026-12-21) - CHRISTMAS TOPIC, best made for Dec 24 or Dec 25. The "J for Jesus" and German choirmaster stories are legends: tell them as legends vs what is actually known
+- [ ] Why jeans have a tiny pocket inside the pocket (1.2M in 3 days; found 2026-12-21) - pocket watch story, verify with Levi's own history
+- [ ] Why old teacups had a mustache guard (Victorian mustache cup, 2.9M; found 2026-12-21)
 - [ ] 3 products invented for something completely different (918K, 20x, FantasticFamily) - listicle, pick 3 we haven't covered
 - [ ] Things that used to be luxury items (2M, 195x, Earth facts) - listicle, pick 3 fun ones (e.g. pineapples, ketchup is done so skip it)
 - [x] Who eats the most KitKats (Japan, and why) (2.2M, 9x, Nuvora) — done 2026-12-17 as "Why Japanese Students Eat KitKats Before Tests"
