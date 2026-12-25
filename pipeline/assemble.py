@@ -16,7 +16,7 @@ def env(x):
 LEAD = 0.05  # voice starts immediately: early words stop the swipe
 GAP = 0.15
 TAIL = 1.0
-BREAK_CHARS = ',:?;.'
+BREAK_CHARS = ',:?;.!'
 
 track = [np.zeros(int(LEAD * SR), np.float32)]
 t = LEAD

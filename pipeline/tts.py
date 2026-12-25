@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'jeans': 'ʤˈinz', "levi's": 'lˈivˌIz', 'seventy-three': 'sˈɛvᵊnti θɹˈi', 'rivets': 'ɹˈɪvɪts', "doesn't": 'dˈʌzᵊnt', 'balm': 'bˈɑm',
     'belonged': 'bɪlˈɔŋd', 'duncan': 'dˈʌŋkən', 'hines': 'hˈInz', 'hines,': 'hˈInz', 'he\'s': 'hˈiz',
     'countries': 'kˈʌntɹiz', 'typo': 'tˈIpˌO', 'pharmacies': 'fˈɑɹməsiz', 'ovaltine': 'ˈOvəltˌin', 'ovaltine?': 'ˈOvəltˌin', "ovaltine's": 'ˈOvəltˌinz', 'ovomaltine': 'ˌOvOmˈɔltin', 'ovo': 'ˈOvO', 'english-speaking': 'ˈɪŋɡlɪʃ spˈikɪŋ', 'ovals': 'ˈOvᵊlz',
     'henri': 'ɑnɹˈi', 'nestlé': 'nˈɛslA', 'nestle': 'nˈɛslA', "you'd": 'jˈud', "he'd": 'hˈid',
