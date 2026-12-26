@@ -1,31 +1,29 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why jeans have a tiny pocket inside the pocket (2026-12-25)
-# Sources: Levi Strauss "Pockets: a full history" (2017): small pocket "intended to store a pocket watch"; four original pockets, one back pocket on the
-#            right; the back left pocket "didn't appear on our jeans until 1901". Levi Strauss "official fifth pocket" (2021): part of the original 1873 design.
-#          Smithsonian nmah_371609 (1873-1896 trousers): "small watch pocket is set inside the right front pocket"; "waist overalls".
-#          Yahoo/Fashionista: single back pocket + watch pocket on the originals, second back pocket 1901. Heddels: second back pocket 1902 -> "around 1901".
-#          WWII watch pocket rivets removed: Levi's 501 history PDF, Levi's WWII article, Heddels, Refinery29, Yahoo.
-# Left out: rivets coming back c1947 (Levi's only), "fifth pocket" naming, cowboys / broken-watch reasons, woodcutter's wife (not found in sources read).
-TITLE = "Why Do Jeans Have a Tiny Pocket Inside the Pocket?"
-HOOK_TEXT = "WHY THIS\nTINY POCKET?"
+# Topic: Why some old teacups have a mustache guard (2026-12-26)
+# Sources: Atlas Obscura "Mustache Cups" ("secret shelf", wax melted by hot drink, army rule 1860-1916, trenches/gas masks); National Park Service (Fort Stanwix):
+#          guard, wax melting, left-hand cups "known to exist", WWI end of fashion; Maryland Archaeological Conservation Lab 2017 (ledge, Harvey Adams, 1860-1916 rule);
+#          Snopes 2021 ("widely believed" Harvey Adams); Today I Found Out 2015 (left-handed cups very hard to find); Historic UK (upper lip rule 1860-1916, ended 8 Oct 1916).
+# Left out: invention date (1830/1850s/1860s/1870s: sources disagree), Adams retiring rich (Atlas only), mustache spoons (one source), prison for shaving, gas masks (war theme).
+TITLE = "Why Do Some Old Teacups Have a Secret Shelf?"
+HOOK_TEXT = "WHY THIS\nSECRET SHELF?"
 
-NUM = {"1873,": "eighteen seventy-three,", "1901.": "nineteen oh one."}
+NUM = {"1800s,": "eighteen hundreds,"}
 
 def ws(text):
     return [W(x, NUM.get(x)) for x in text.split()]
 
 SENTENCES = [
-    ws("Why do your jeans have a tiny pocket inside the pocket?"),
-    ws("Coins? Gum? Lip balm? Nope! It wasn't made for any of that."),
-    ws("Go back to 1873, when blue jeans were brand new work pants."),
-    ws("Nobody had a phone, so to check the time, you pulled out a pocket watch."),
-    ws("So the very first Levi's came with a tiny pocket, just for your watch!"),
-    ws("But here's the weird part: it's older than your left back pocket!"),
-    ws("The first jeans only had one pocket in the back. The left one showed up around 1901."),
-    ws("Then in World War Two, metal was precious, so the tiny pocket lost its rivets."),
-    ws("But the pocket itself? Never left."),
-    ws("And today, your phone tells the time, and it doesn't even fit in there!"),
-    ws("So next time you put on jeans, ask somebody:"),
+    ws("Why do some old teacups have a secret shelf inside?"),
+    ws("A tea strainer? A cookie holder? Nope! It's for your mustache."),
+    ws("In the 1800s, big fancy mustaches were a huge deal."),
+    ws("Men shaped them with wax, so they curled up like this."),
+    ws("But wax and hot tea? Bad combo! The wax melted, and the whole thing drooped."),
+    ws("So an English potter, probably Harvey Adams, put a little shelf inside the cup."),
+    ws("Your mustache rests on top, and the tea slips through a hole. Genius!"),
+    ws("They even made cups for left-handed people!"),
+    ws("And get this: for over fifty years, British soldiers weren't allowed to shave their mustaches off!"),
+    ws("Then big mustaches went out of style, and so did the cups."),
+    ws("So if you ever find a weird old cup, ask your friends:"),
 ]
