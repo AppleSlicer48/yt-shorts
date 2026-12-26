@@ -1,0 +1,8 @@
+// node render.js <shard> <of>  : one video file per shot
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs'),{spawn}=require('child_process');const sd=+process.argv[2],of=+process.argv[3],only=process.argv[4];
+(async()=>{fs.mkdirSync('seg',{recursive:true});const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8123/index.html');await p.waitForFunction('window.ready',null,{timeout:120000});const sh=await p.evaluate('shots');const tot=Math.round(JSON.parse(fs.readFileSync('timeline.json')).total*30);
+for(let i=0;i<sh.length;i++){const[n,a,z]=sh[i];if(only?!only.split(',').includes(n):i%of!==sd)continue;const f0=Math.ceil(a*30-1e-6),f1=i===sh.length-1?tot:Math.ceil(z*30-1e-6),out=`seg/${String(i).padStart(2,'0')}.mp4`;if(!only&&fs.existsSync(out))continue;const t0=Date.now();
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-crf','17','-preset','veryfast','-video_track_timescale','15360','-bf','0','-g','30','tmp'+sd+'_'+i+'.mp4'],{stdio:['pipe','inherit','inherit']});
+for(let f=f0;f<f1;f++){const u=await p.evaluate(`jpg(${f/30},.94)`);if(!ff.stdin.write(Buffer.from(u.slice(23),'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+ff.stdin.end();const c=await new Promise(r=>ff.on('close',r));if(c===0)fs.renameSync('tmp'+sd+'_'+i+'.mp4',out);console.log(n,f1-f0,'frames',((Date.now()-t0)/1000).toFixed(1)+'s','ok='+(c===0))}
+await b.close();console.log('DONE',sd)})()
