@@ -39,6 +39,8 @@ From me.
 My teacher even gave me a new video game.
 Then she said, keep it down.
 I live right under you."""
+EMPH = {('It','MY'):'my*', ('From','me.'):'me*.', ('Then','down.'):'down*.', ('My','up.'):'up*.', ('My','down.'):'down*.',
+        ('It\'s','Whittier,'):'whittier;', ('By','nine,'):'nine.', ('By','ten,'):'ten.', ('It\'s','lane,'):'lane;', ('Miss','it,'):'it.', ('By','lunch,'):'lunch:'}
 SENTENCES = []
 for ln in _T.split('\n'):
     s = []
@@ -46,5 +48,6 @@ for ln in _T.split('\n'):
         sp = w.lower()
         if w.startswith('270'):
             sp = 'two hundred seventy'
+        sp = EMPH.get((ln.split(' ')[0], w), sp)
         s.append((w, sp))
     SENTENCES.append(s)

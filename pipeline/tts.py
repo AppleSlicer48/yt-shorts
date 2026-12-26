@@ -29,6 +29,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
         lex[p[0]] = ''.join(p[1:])
 
 MANUAL = {
+    'whittier': 'wˈɪɾiəɹ', "can't": 'kˈænt', "isn't": 'ˈɪzᵊnt', "haven't": 'hˈævᵊnt', "there's": 'ðˈɛɹz', "you're": 'jʊɹ', "we've": 'wiv', 'snuck': 'snˈʌk', 'peeked': 'pˈikt', 'kept': 'kˈɛpt',
     'harvey': 'hˈɑɹvi', 'adams': 'ˈædəmz', 'mustaches': 'mˈʌstˌæʃɪz', 'left-handed': 'lˈɛft hˈændɪd', 'melted': 'mˈɛltɪd', 'fancy': 'fˈænsi',
     'jeans': 'ʤˈinz', "levi's": 'lˈivˌIz', 'seventy-three': 'sˈɛvᵊnti θɹˈi', 'rivets': 'ɹˈɪvɪts', "doesn't": 'dˈʌzᵊnt', 'balm': 'bˈɑm',
     'belonged': 'bɪlˈɔŋd', 'duncan': 'dˈʌŋkən', 'hines': 'hˈInz', 'hines,': 'hˈInz', 'he\'s': 'hˈiz',
@@ -59,6 +60,19 @@ MANUAL = {
     "shepherds'": 'ʃˈɛpəɹdz', 'staffs': 'stˈæfs', 'shush': 'ʃˈʌʃ', 'j': 'ʤˈA', 'brother-in-law': 'bɹˈʌðəɹ ɪn lˌɔ', 'sixteen': 'sɪkstˈin', 'seventy': 'sˈɛvənti', 'canes': 'kˈAnz', 'snapped': 'snˈæpt', 'bent': 'bˈɛnt',
     'cadbury': 'kˈædbəɹi', 'crumbliest': 'kɹˈʌmbliəst', 'dried-out': 'dɹˈId ˈWt', 'u-k': 'jˌukˈA', 'ninety-nines': 'nˈInti nˈInz', "nobody's": 'nˈObˌɑdiz',
 }
+# Words with two pronunciations. The dictionary only knows one, and it is often the wrong one
+# ("lives" came out like "nine lives"). The first entry is the default. To force the other one,
+# write the spoken form as word=2, e.g. ('lives', 'lives=2') for "a cat has nine lives".
+HETERO = {
+    'lives': ('lˈɪvz', 'lˈIvz'), 'live': ('lˈɪv', 'lˈIv'),            # she lives here / nine lives, live TV
+    'close': ('klˈOz', 'klˈOs'), 'read': ('ɹˈid', 'ɹˈɛd'),             # close the door / close by; read now / read yesterday
+    'used': ('jˈuzd', 'jˈust'), 'use': ('jˈuz', 'jˈus'),                # they used it / used to (automatic); use it / the use
+    'wind': ('wˈɪnd', 'wˈInd'), 'tear': ('tˈɛɹ', 'tˈɪɹ'), 'tears': ('tˈɛɹz', 'tˈɪɹz'),
+    'lead': ('lˈid', 'lˈɛd'), 'minute': ('mˈɪnət', 'mInjˈut'), 'wound': ('wˈWnd', 'wˈund'),
+    'record': ('ɹˈɛkəɹd', 'ɹəkˈɔɹd'), 'object': ('ˈɑbʤəkt', 'əbʤˈɛkt'), 'content': ('kˈɑntˌɛnt', 'kəntˈɛnt'),
+    'bow': ('bˈO', 'bˈW'), 'bass': ('bˈAs', 'bˈæs'), 'row': ('ɹˈO', 'ɹˈW'), 'dove': ('dˈʌv', 'dˈOv'),
+    'present': ('pɹˈɛzᵊnt', 'pɹəzˈɛnt'), 'produce': ('pɹədˈus', 'pɹˈOdus'), 'refuse': ('ɹəfjˈuz', 'ɹˈɛfjˌus'),
+}
 VOWEL_START = set('aeiouæɑɐɒɔəɛɜɪʊʌAIOWYˈˌ')
 
 def word_ph(w, nxt=None):
@@ -67,6 +81,16 @@ def word_ph(w, nxt=None):
         nph = word_ph(nxt)
         first = nph.lstrip('ˈˌ')[:1]
         return 'ði' if first in 'aeiouæɑɐɒɔəɛɜɪʊʌAIOWY' else 'ðə'
+    if w.endswith('*'):                      # my* = say it with emphasis
+        ph = word_ph(w[:-1], nxt).replace('ˌ', 'ˈ')
+        return ph if 'ˈ' in ph else re.sub(r'([aeiouæɑɐɒɔəɛɜɪʊʌAIOWY])', r'ˈ\1', ph, count=1)
+    if w[:-2] in HETERO and w[-2:] in ('=1', '=2'):
+        return HETERO[w[:-2]][int(w[-1]) - 1]
+    if w == 'used' and (nxt or '').lower() == 'to':
+        return 'jˈust'
+    if w in HETERO:
+        print(f'  two-way word "{w}" read as {HETERO[w][0]} (use {w}=2 for {HETERO[w][1]})')
+        return HETERO[w][0]
     if w in MANUAL:
         return MANUAL[w]
     if w in lex:

@@ -1,5 +1,6 @@
 import json,glob,numpy as np
 from scipy.io import wavfile
+from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter,sosfilt,resample_poly,lfilter
 SR=48000; W='/home/claude/wt/'
 TL=json.load(open(W+'timeline.json')); S=TL['sentences']; N=int(round(TL['total']*30)/30*SR); rng=np.random.default_rng(5)
@@ -63,7 +64,7 @@ def loop(t0,t1,energy=1,mel=None,oct=0):
             rep+=1
     i0,i1=int(t0*SR),min(N,int(t1*SR)); g=np.zeros(N); g[i0:i1]=1; n=int(.025*SR); g[i0:i0+240]*=np.linspace(0,1,240); g[max(i0,i1-n):i1]*=np.linspace(1,0,len(g[max(i0,i1-n):i1]))
     return seg*g,dr*g
-stop1=a(15)-.02; res1=a(17); stop2=S[20]['t1']+.02; res2=a(21); stop3=w(29,2); sur=S[31]['t0']-.02; bang=a(37)+.62; end=N/SR
+stop1=a(15)-.02; res1=a(17); stop2=S[20]['t1']+.02; res2=a(21); stop3=w(29,2); sur=S[31]['t0']-.02; bang=S[37]['t1']-.04; end=N/SR
 for args in [(0,stop1,1,[M1,M2]),(res1,stop2,.8,[M1]),(res2,stop3,1.1,[M2,M1]),(sur,end,1.2,[M2,M1])]:
     s,d=loop(*args); mus+=s; drm+=d
 # tape wobble and warmth
@@ -115,26 +116,26 @@ P(slide(70,88,.55,.10),a(10)); P(whoosh(.7,.3),w(10,4)-.1); P(squeak(.16),w(10,4
 P(wind(1.7,.3),a(11)); P(slide(52,76,1.0,.09),a(11)+.12); P(pop(.34,.7),a(11)+1.12); P(shh(.25,.1),a(11)+1.1)
 for k in range(56,68):
     q=k*np.pi/9.5
-    if a(12)<q<a(14): P(squeak(.13 if q<a(13) else .07,1+.12*(k%2)),q,.25*(-1)**k)
+    if a(12)<q<a(14): P(squeak(.075 if q<a(13) else .05,1+.12*(k%2)),q,.25*(-1)**k)
 P(whoosh(.3,.22),w(12,4)); P(slide(86,72,.8,.10),a(14)+.05); P(ding(100,.10,.5),a(14)+.9); P(scratch(.36),stop1-.05)
 for i in range(10): P(knock(.24),a(16)+.12+i*.045,.7*(-1)**i); P(pop(.12,1+.06*i),a(16)+.2+i*.045,.7*(-1)**(i+1))
 P(whoosh(.25,.2),a(17)); P(shh(.5,.17),a(17)+1.0); P(chime([92,96],.2,.07),a(18)+.02); P(pop(.3,.7),a(18)+.42); P(whoosh(.25,.2),a(19)-.05)
 for i in range(6): P(shh(.16,.10),a(19)+i*.13,.6*(-1)**i); P(pop(.17,.9+.1*i),a(19)+.05+i*.13,.6*(-1)**(i+1))
 P(whoosh(.34,.34),a(20)); P(slide(60,72,.18,.14),a(20)+.2); P(ding(96,.16,.6),w(20,3))
 P(pop(.16,1.6),w(20,6)+.35)
-t=T(.55); cr=np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*26*t)>.1)*((t%.27)<.17); P(cr*.05,S[20]['t1']+.03,.4)
+t=T(.8); cr=np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*26*t)>.1)*((t%.27)<.17); P(cr*.05,S[20]['t1']+.03,.4)
 P(engine(a(23)-a(21),.15),a(21)); P(horn([69,73],.11,.16),a(21)+.03); P(horn([69,73],.16,.16),a(21)+.2); P(pop(.2,.8),w(21,6)+.45); P(whoosh(.4,.25),a(22)-.12)
-P(engine(w(23,6)-a(23),.2),a(23)); 
-for i in range(8): P(whoosh(.2,.10),a(23)+i*.173,.7*(-1)**i)
-P(horn([63,66,70,75],.95,.34),w(23,6)+.03,.15)
-for i in range(9): P(thud(.2),w(23,6)+.12+i*.11)
-P(wind(1.2,.14),a(24)); P(boom(.68),w(24,5)+.03); P(knock(.4),w(24,5)+.05); P(wind(1.4,.2),a(25))
-for i in range(26): P(bp(nz(240),2200,6000)*np.exp(-np.arange(240)/50)*.35,a(25)+.05+i*.046,.4*(-1)**i)
+P(engine(w(23,6)-a(23),.05),a(23)); 
+for i in range(3): P(whoosh(.2,.05),a(23)+i*.173,.7*(-1)**i)
+P(horn([63,66,70,75],.36,.30),S[23]['t1']+.0,.15)
+for i in range(9): P(thud(.06),w(23,6)+.12+i*.11)
+P(wind(1.2,.14),a(24)); P(boom(.68),w(24,5)+.03); P(knock(.4),w(24,5)+.05); P(wind(1.4,.10),a(25))
+for i in range(26): P(bp(nz(240),2200,6000)*np.exp(-np.arange(240)/50)*.13,a(25)+.05+i*.046,.4*(-1)**i)
 P(engine(1.0,.24),a(26)); P(screech(.38,.10),a(26)+.02); P(whoosh(.55,.4),a(26)+.3,.4); P(boom(.45),a(26)+1.13)
 for i in range(8): P(bp(nz(1200),2500,8000)*np.exp(-np.arange(1200)/130)*.3,a(26)+i*.14)
 for i in range(7): P(gtr([57,60,57,61,58,62,59][i]+12,.09,.2),a(27)+.05+i*.2,.3*(-1)**i)
-P(pop(.3,.8),a(28)+.12); P(chime([81,85,88,93],.15,.07),a(28)+.2); P(pop(.22,.6),a(28)+.62); P(whoosh(.35,.28),a(29)-.05); P(chime([85,90,93],.17,.05),w(29,2))
-P(slide(69,45,.5,.12),stop3); P(pop(.10,1.7),46.62); P(pop(.10,1.7),46.86)
+P(pop(.3,.8),a(28)+.12); P(chime([81,85,88,93],.15,.07),a(28)+.2); P(pop(.22,.6),a(28)+.62); P(whoosh(.35,.2),a(29)-.36); P(chime([85,90,93],.13,.05),w(29,3)+.02)
+P(slide(69,45,.5,.12),stop3); P(pop(.10,1.7),S[29]['t1']+.3); P(pop(.10,1.7),S[29]['t1']+.54)
 P(ding(88,.34,1.0),a(30)+.0); P(ding(84,.3,1.2),a(30)+.13); t=T(.8); P(nm(lp(nz(len(t)),500)*np.sin(np.pi*t/.8),.2),a(30)+.12)
 # the crowd
 room=np.zeros((2,N)); R=lambda n:wavfile.read(n)[1].astype(np.float32)/32768
@@ -153,19 +154,20 @@ for i in range(4): P(chime([88+i*2,95+i*2],.17,.04),a(33)+i*(a(34)-a(33))/4+.1)
 P(slide(76,70,.4,.06),a(34)+.05); P(chime([81,85,88,93],.18,.06),a(34)+.42); P(whoosh(.3,.25),a(35)); P(pop(.26),a(35)+.3)
 for i,m in enumerate([69,73,76,81,85,88]): P(blip(m,.07,.09),w(35,6)+i*.065)
 P(whoosh(.25,.2),a(36)-.03); P(shh(.4,.15),w(36,3)+.05)
-for i in range(9): P(blip(G[i%8],.06,.055),a(37)+i*.075,.35)
+for i in range(int((bang+.1-a(37))/.075)): P(blip(G[i%8],.06,.05),a(37)+i*.075,.35)
 for k in range(4): P(knock(.75),bang+.14+k*.2856)
 # ------------------------------------------------ mix
+hum=lp(nz(N),380); hum=hp(hum,70); hum*=.0035/np.sqrt((hum**2).mean()); fx+=hum      # faint room tone so the comic stops are not dead digital silence
 sr,v=wavfile.read(W+'voice.wav'); v=v.astype(np.float32)/32768; v=np.pad(v,(0,max(0,N-len(v))))[:N]
-env=np.sqrt(np.convolve(v**2,np.ones(3600)/3600,'same')); act=np.clip(env/.05,0,1); act=np.convolve(act,np.ones(4800)/4800,'same')
+lift=np.ones(N); lift[int((S[23]['words'][4]['t0']-.03)*SR):int((S[23]['words'][7]['t1'])*SR)]=1.0; v=v*uniform_filter1d(lift,int(.05*SR)); env=np.sqrt(np.convolve(v**2,np.ones(3600)/3600,'same')); act=np.clip(env/.05,0,1); act=np.convolve(act,np.ones(19200)/19200,'same')
 vr=np.sqrt((v[env>.03]**2).mean()); mr=np.sqrt((music[:,np.abs(music).sum(0)>.01]**2).mean())
-music*=vr*10**(-6.4/20)/mr; mg=1-.30*act
+tun=np.ones(N); tun[int(a(23)*SR):int((S[23]['t1']-.05)*SR)]=.58; tun=uniform_filter1d(tun,int(.12*SR)); music*=tun*vr*10**(-6.4/20)/mr; mg=1-.30*act
 i=int((bang+.12)*SR); mu=np.stack([lp(m,520) for m in music]); music[:,i:]=mu[:,i:]*.9                      # "keep it down": the music goes muffled
 g=1-.38*act; mix=music*mg+fx*.82*g+v[None]*.98
-mix=np.stack([hp(m,32) for m in mix]); mix/=np.sqrt((mix**2).mean())/10**(-15.0/20)
+mix=np.stack([hp(m,32) for m in mix]); mix/=np.sqrt((mix**2).mean())/10**(-15.8/20)
 # soft limiter
 pk=np.abs(mix).max(0); L=480; from scipy.ndimage import maximum_filter1d,uniform_filter1d
-gr=np.minimum(1,.93/np.maximum(maximum_filter1d(pk,L*2),1e-6)); mix*=uniform_filter1d(gr,L); mix=np.clip(mix,-.97,.97)
+gr=np.minimum(1,.93/np.maximum(maximum_filter1d(pk,L*2),1e-6)); HOT=[(round(i/SR,2),round(float(gr[i]),2)) for i in range(0,N,SR//10) if gr[i]<.8]; print('limited moments',HOT[:20],len(HOT),'of',N//(SR//10)); mix*=uniform_filter1d(gr,L); mix=np.clip(mix,-.97,.97)
 n=int(.03*SR); mix[:,-n:]*=np.linspace(1,0,n)
 wavfile.write(W+'mix.wav',SR,(mix.T*.83*32767).astype(np.int16)); mm=music*mg+fx*.82*g
 wavfile.write(W+'music.wav',SR,(np.clip(mm.T/np.abs(mm).max()*.8,-1,1)*32767).astype(np.int16))
