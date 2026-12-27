@@ -1,0 +1,2 @@
+Whittier with the ElevenLabs voice Adam, made in chat on 2026-12-27 through the vidIQ connector (28 credits for 1,254 characters).
+How it works: vidiq_voiceover_generate with scriptLines and output "url_and_audio" saves the MP3 into the workspace (the shell itself can't reach assets.vidiq.com). vidiq_edit_media transcribe_media (1 credit) gives word times: tr.json. voice_adam.py turns both into voice.wav and timeline.json (1.38x speed with pitch, real pauses). Word times run about 0.07 s early, so it shifts them.
