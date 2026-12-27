@@ -28,7 +28,7 @@ for line in open(f'{K}/lexicon-us-en.txt', encoding='utf-8'):
     if p[0] not in lex:
         lex[p[0]] = ''.join(p[1:])
 
-MANUAL = {
+MANUAL = {'lonnie': 'lˈɑni', 'johnson': 'ʤˈɑnsən', 'cooling': 'kˈulɪŋ', 'copied': 'kˈɑpid', 'soaker': 'sˈOkəɹ', 
     'whittier': 'wˈɪɾiəɹ', "can't": 'kˈænt', "isn't": 'ˈɪzᵊnt', "haven't": 'hˈævᵊnt', "there's": 'ðˈɛɹz', "you're": 'jʊɹ', "we've": 'wiv', 'snuck': 'snˈʌk', 'peeked': 'pˈikt', 'kept': 'kˈɛpt',
     'harvey': 'hˈɑɹvi', 'adams': 'ˈædəmz', 'mustaches': 'mˈʌstˌæʃɪz', 'left-handed': 'lˈɛft hˈændɪd', 'melted': 'mˈɛltɪd', 'fancy': 'fˈænsi',
     'jeans': 'ʤˈinz', "levi's": 'lˈivˌIz', 'seventy-three': 'sˈɛvᵊnti θɹˈi', 'rivets': 'ɹˈɪvɪts', "doesn't": 'dˈʌzᵊnt', 'balm': 'bˈɑm',

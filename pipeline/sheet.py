@@ -1,6 +1,6 @@
 """Contact sheet of the middle of every camera shot: python3 sheet.py 0,1,2 -> out/sheet_X.png"""
 import os,sys
-os.environ.setdefault('VDIR','/home/claude/vid4'); os.environ.setdefault('VMOD','mc_scenes')
+os.environ.setdefault('VDIR','/home/claude/vid4'); os.environ.setdefault('VMOD','iv_scenes')
 import render_v as R
 from PIL import Image
 for i in map(int,sys.argv[1].split(',')):

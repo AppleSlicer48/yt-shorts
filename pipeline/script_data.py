@@ -1,29 +1,30 @@
 def W(s, spoken=None):
     return (s, spoken if spoken is not None else s)
 
-# Topic: Why some old teacups have a mustache guard (2026-12-26)
-# Sources: Atlas Obscura "Mustache Cups" ("secret shelf", wax melted by hot drink, army rule 1860-1916, trenches/gas masks); National Park Service (Fort Stanwix):
-#          guard, wax melting, left-hand cups "known to exist", WWI end of fashion; Maryland Archaeological Conservation Lab 2017 (ledge, Harvey Adams, 1860-1916 rule);
-#          Snopes 2021 ("widely believed" Harvey Adams); Today I Found Out 2015 (left-handed cups very hard to find); Historic UK (upper lip rule 1860-1916, ended 8 Oct 1916).
-# Left out: invention date (1830/1850s/1860s/1870s: sources disagree), Adams retiring rich (Atlas only), mustache spoons (one source), prison for shaving, gas masks (war theme).
-TITLE = "Why Do Some Old Teacups Have a Secret Shelf?"
-HOOK_TEXT = "WHY THIS\nSECRET SHELF?"
+# Topic: 3 things invented for something completely different (2026-12-27): high heels, lava lamp, Super Soaker
+# Sources: heels: Popular Science, Today (E. Semmelhack, Bata Shoe Museum: 10th-century Persia, men on horseback, stirrups), Mental Floss (Louis XIV), The Week, 99% Invisible.
+#          lava lamp: History.com, Smithsonian, MIT Lemelson (Edward Craven Walker, egg timer in an English pub, glass shaker, ball of wax floats up = egg done).
+#          Super Soaker: Smithsonian, Biography, Invent.org (National Inventors Hall of Fame), MIT Lemelson, The Henry Ford (cooling system using water, bathroom sink, stream across the room, top-selling toy).
+# Left out: red-heel law, date men stopped, "taller" motive, NASA as his 1982 employer (he was in the Air Force), sales totals: sources disagree or single-source.
+TITLE = "3 Things That Were Invented for Something Else"
+HOOK_TEXT = "INVENTED\nFOR WHAT?!"
 
-NUM = {"1800s,": "eighteen hundreds,"}
 
 def ws(text):
-    return [W(x, NUM.get(x)) for x in text.split()]
+    return [W(x) for x in text.split()]
+
 
 SENTENCES = [
-    ws("Why do some old teacups have a secret shelf inside?"),
-    ws("A tea strainer? A cookie holder? Nope! It's for your mustache."),
-    ws("In the 1800s, big fancy mustaches were a huge deal."),
-    ws("Men shaped them with wax, so they curled up like this."),
-    ws("But wax and hot tea? Bad combo! The wax melted, and the whole thing drooped."),
-    ws("So an English potter, probably Harvey Adams, put a little shelf inside the cup."),
-    ws("Your mustache rests on top, and the tea slips through a hole. Genius!"),
-    ws("They even made cups for left-handed people!"),
-    ws("And get this: for over fifty years, British soldiers weren't allowed to shave their mustaches off!"),
-    ws("Then big mustaches went out of style, and so did the cups."),
-    ws("So if you ever find a weird old cup, ask your friends:"),
+    ws("What were high heels really invented for?"),
+    ws("Fashion? Nope! For riding horses!"),
+    ws("About a thousand years ago, men in Persia wore them to keep their feet steady in the stirrups."),
+    ws("Then fancy European guys copied the look. Even the king of France wore heels!"),
+    ws("And your lava lamp? It started out as an egg timer!"),
+    ws("In an English pub, a man saw a blob of wax in a glass, heating up next to a boiling egg."),
+    ws("When the wax floated up, your egg was done."),
+    ws("But the wildest one is the Super Soaker."),
+    ws("An engineer named Lonnie Johnson was building a cooling system that ran on water."),
+    ws("He tested it at his bathroom sink, and boom! Water shot across the whole room."),
+    ws("He thought: that would make a great water gun! And it became the number one toy in America."),
+    ws("So next time you put on your shoes, ask yourself:"),
 ]

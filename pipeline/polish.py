@@ -65,6 +65,7 @@ def shade(im, R=None, dark=0.42, light=0.34, fall=0.12):
 
 def contact(base, sp, x, y, dx=6, dy=12, blur=9, k=0.42):
     """Darken what is already drawn on base (RGBA uint8 array) next to sprite sp, inside base's own silhouette."""
+    dx, dy, blur = int(dx), int(dy), max(blur, .8)
     pad = int(blur * 2.5 + max(abs(dx), abs(dy)))
     a = cv2.copyMakeBorder(sp[..., 3], pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
     a = cv2.GaussianBlur(a, (0, 0), blur)
