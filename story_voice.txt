@@ -1,0 +1,13 @@
+STORY VIDEO VOICE = Adam (ElevenLabs), chosen by the user on Dec 27, 2026: "Adam is way better". Story days only; "Why" days keep the free voice.
+
+1. Load the tools: ToolSearch "select:mcp__Elevenlabs_MCP__account_get_usage,mcp__Elevenlabs_MCP__creative_generate_speech,mcp__Elevenlabs_MCP__creative_get_flow_run_status".
+   If they don't exist, or anything below fails: use the free voice (tts.py am_adam 0.90, assemble.py, voice.py as in STORY_GUIDE.md), and say in the final message that Adam wasn't used and why. Never skip the day's video because of the voice.
+2. account_get_usage: a story costs about half a credit per character (1,260 characters = about 630). If fewer than 1,500 credits are left, use the free voice and say so.
+3. Finish and fact-check the script FIRST. Numbers can stay as digits. Put one word in CAPS to stress it. Then: python3 pipeline/blocky3d/voice_eleven.py text   (prints the exact prompt).
+4. creative_generate_speech ONCE: prompt = that text exactly, model_id "eleven_v4", voice_id "pNInz6obpgDQGcFmaJgB", generations_count 1 (the default of 2 costs double).
+   Never call it again to retry a slow one: each call is charged. Record again only if a check in step 7 fails, and at most once more.
+5. Wait 20 s, then creative_get_flow_run_status with the flow_id, session_ids and _save_result_to_file true. Repeat every 15 s until all_completed is true.
+6. python3 pipeline/blocky3d/voice_eleven.py build <the saved file>   -> /home/claude/wt/voice.wav and timeline.json (1.38x speed with pitch, a real pause after every sentence).
+   Longer breaths before twists: add GAPS = {sentence number: .5 to .85} to script_data.py and run build again. That is free. Don't run voice.py: it would overwrite Adam.
+7. Check with check.py (change its hard-coded 38 and 37 to the new story's sentence count): silence between sentences at least 0.25 s, and the transcript matches the script. Listen for live/lives ("liv"), read, close and place names.
+   The download needs elevenlabsusercontent.com, which the user allowed on Dec 27.
