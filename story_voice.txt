@@ -7,7 +7,8 @@ STORY VIDEO VOICE = Adam (ElevenLabs), chosen by the user on Dec 27, 2026: "Adam
 4. creative_generate_speech ONCE: prompt = that text exactly, model_id "eleven_v4", voice_id "pNInz6obpgDQGcFmaJgB", generations_count 1 (the default of 2 costs double).
    Never call it again to retry a slow one: each call is charged. Record again only if a check in step 7 fails, and at most once more.
 5. Wait 20 s, then creative_get_flow_run_status with the flow_id, session_ids and _save_result_to_file true. Repeat every 15 s until all_completed is true.
-6. python3 pipeline/blocky3d/voice_eleven.py build <the saved file>   -> /home/claude/wt/voice.wav and timeline.json (1.38x speed with pitch, a real pause after every sentence).
+6. If the saved result has no "words" list (it was missing on Dec 30, 2026), run python3 pipeline/blocky3d/align_words.py <the saved file> first (free, local; setup in its header) and build from words.json instead.
+   python3 pipeline/blocky3d/voice_eleven.py build <the saved file>   -> /home/claude/wt/voice.wav and timeline.json (1.38x speed with pitch, a real pause after every sentence).
    Longer breaths before twists: add GAPS = {sentence number: .5 to .85} to script_data.py and run build again. That is free. Don't run voice.py: it would overwrite Adam.
-7. Check with check.py (change its hard-coded 38 and 37 to the new story's sentence count): silence between sentences at least 0.25 s, and the transcript matches the script. Listen for live/lives ("liv"), read, close and place names.
+7. Check with check.py: silence between sentences at least 0.25 s, and the transcript matches the script. Listen for live/lives ("liv"), read, close and place names.
    The download needs elevenlabsusercontent.com, which the user allowed on Dec 27.

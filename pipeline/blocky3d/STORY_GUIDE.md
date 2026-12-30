@@ -7,7 +7,7 @@ Quality bar: the Whittier video (this folder is its full source). Match its look
 - The strange fact causes a problem for the kid. A joke, new fact or new picture every 2-4 s. A twist near the end. The last line calls back to a joke from the first 10 s and loops into line 1.
 - The kid, family and plot are invented. EVERY claim about the place must be true, checked in 2+ sources. Say "almost everyone", "about", "can get". Leave out what sources disagree on. Never name or draw a real resident.
 - Light and funny only: no deaths, disasters, crime, war, illness. Don't mock the people who live there.
-- Change the plot every time. Never reuse the surprise party, or swap a new place into an old script: YouTube limits repetitive, template-made channels.
+- Change the plot every time. Never reuse the surprise party or the dig-your-own-room circle, or swap a new place into an old script: YouTube limits repetitive, template-made channels.
 - Title: "In This Town, <strange thing>", under 60 characters, no hashtags. Description names the place and says the characters are made up.
 
 ## Look
@@ -40,7 +40,7 @@ Quality bar: the Whittier video (this folder is its full source). Match its look
 
 ## Place queue (take the first unchecked; every hook is a LEAD to verify, not a fact; skip it if it isn't true or isn't light)
 - [x] Whittier, Alaska: almost everyone lives in one building (made 2026-12-26)
-- [ ] Coober Pedy, Australia: many people live underground
+- [x] Coober Pedy, Australia: many people live underground (made 2026-12-30; kid digs his own room, digs in a circle)
 - [ ] Green Bank, West Virginia: radio quiet zone, no cell service or microwaves near the telescope
 - [ ] Mackinac Island, Michigan: no cars, horses instead
 - [ ] Rabbit Hash, Kentucky: the mayor is a dog
