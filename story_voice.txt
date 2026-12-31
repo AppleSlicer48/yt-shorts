@@ -1,4 +1,4 @@
-STORY VIDEO VOICE = Adam (ElevenLabs), chosen by the user on Dec 27, 2026: "Adam is way better". Story days only; "Why" days keep the free voice.
+STORY AND "WHY" VIDEO VOICE = Adam (ElevenLabs), chosen by the user on Dec 27, 2026: "Adam is way better". Since Dec 30, 2026 the "Why" days use Adam too (see pipeline/remotion_why/WHY_GUIDE.md).
 
 1. Load the tools: ToolSearch "select:mcp__Elevenlabs_MCP__account_get_usage,mcp__Elevenlabs_MCP__creative_generate_speech,mcp__Elevenlabs_MCP__creative_get_flow_run_status".
    If they don't exist, or anything below fails: use the free voice (tts.py am_adam 0.90, assemble.py, voice.py as in STORY_GUIDE.md), and say in the final message that Adam wasn't used and why. Never skip the day's video because of the voice.
