@@ -1,0 +1,23 @@
+Render test of the 3D "Why" look in a fresh cloud session
+Date: 2026-12-31
+Overall: PASS
+
+1. Repo and guide: PASS. The add_repo tool was not available in this session, but it was not needed: the repo was already cloned at /home/claude/yt-shorts and up to date with main.
+2. Copy and npm ci: PASS.
+3. Type check and stills: PASS. tsc had no errors. 4 stills in about 5.5 s. 3D manhole scene and faces in all four; captions in the heavy rounded font at 200 and 330; arrows with 26 in / 24 in labels at 330. Frames 0 and 120 have no caption because no word is spoken then (matches timeline.json).
+4. Parts and join: PASS. 1080x1920, 30 fps, 120 frames, 4.000000 s.
+   part 0 59:   34.2 s = 0.57 s per frame
+   part 60 119: 31.3 s = 0.52 s per frame
+   (2 cores; includes start-up. Guide says about 1.1 s per frame.)
+5. Tools: PASS. Checked by name only, except account_get_usage, which was called once and answered.
+   mcp__Elevenlabs_MCP__creative_generate_speech: exists (not called)
+   mcp__Elevenlabs_MCP__account_get_usage: exists, works
+   mcp__Metricool_Social_Media_Management__createScheduledPost: exists (not called)
+   python3 import numpy, scipy: OK (numpy 2.5.3, scipy 1.18.1)
+6. This file pushed to main: PASS if you can read it on GitHub.
+
+Browser used by render.sh: /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux-arm64/chrome-headless-shell
+
+Errors: none.
+Harmless warnings: "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead." / "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+Not tested: speech generation, sound mix, posting, a full-length render.
