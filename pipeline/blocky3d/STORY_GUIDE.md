@@ -3,6 +3,7 @@ Quality bar: the Whittier video (this folder is its full source). Match its look
 
 ## Story
 - First person, told by a kid (Leo and his friends are ours; reuse them). 55-75 s, about 210-250 words, 34-40 short sentences.
+- FIRST read pipeline/OPENINGS.md and do it: write three openings, score them, use the best one. Record the voice only after that.
 - Line 1 is the whole hook: "In this town, <the strange true thing>." Say the place's real name by about second 9 ("And this town is real.").
 - The strange fact causes a problem for the kid. A joke, new fact or new picture every 2-4 s. A twist near the end. The last line calls back to a joke from the first 10 s and loops into line 1.
 - The kid, family and plot are invented. EVERY claim about the place must be true, checked in 2+ sources. Say "almost everyone", "about", "can get". Leave out what sources disagree on. Never name or draw a real resident.

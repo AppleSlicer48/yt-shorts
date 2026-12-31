@@ -11,6 +11,7 @@ This folder is that sample, complete. Read src/ before you start: it is the qual
 - Use new sets, colors and objects for each video. Don't reuse the street every time.
 
 ## Script
+FIRST read pipeline/OPENINGS.md and do it: write three openings, score them, use the best one. Record the voice only after that.
 35-45 seconds, about 9-10 sentences, 100-130 words, same structure and fact rules as the daily task's "Why" sections (question, wrong guess, real reason step by step, twist, last line leads back to the start). Don't open with "Why are": it is heard as "wire". Use "Why do", "Why is" or put the object first.
 
 ## Voice: Adam (ElevenLabs), same as the story days
