@@ -17,7 +17,7 @@ This folder is that sample, complete. Read src/ before you start: it is the qual
 Follow steps 1-6 of story_voice.txt with these changes: script_data.py goes in /home/claude/why/ and `build_voice.sh <saved result>` replaces the build step. About 350 credits per video. If ElevenLabs is missing or fails, use the free voice as story_voice.txt says, and say so in the final message.
 
 ## Music and sounds
-See music_choice.txt. tools/mix_example.py makes voice + music + effects (`python3 mix_example.py A` or `B`). Copy it to /home/claude/why/, set the total length, and write new effect times (P(...) lines) for the new scenes. Keep it original. No humming or whistling lead. Finish with loudnorm to -14 LUFS, true peak -1.5.
+See music_choice.txt. tools/mix_example.py makes voice + music + effects (`python3 mix_example.py B`: William picked B, chill piano and a slow beat). Copy it to /home/claude/why/, set the total length, and write new effect times (P(...) lines) for the new scenes. Keep it original. No humming or whistling lead. Finish with loudnorm to -14 LUFS, true peak -1.5.
 
 ## Build
 1. mkdir -p /home/claude/why && cp -r pipeline/remotion_why /home/claude/why/app && cd /home/claude/why/app && npm ci
