@@ -42,7 +42,7 @@ Quality bar: the Whittier video (this folder is its full source). Match its look
 ## Place queue (take the first unchecked; every hook is a LEAD to verify, not a fact; skip it if it isn't true or isn't light)
 - [x] Whittier, Alaska: almost everyone lives in one building (made 2026-12-26)
 - [x] Coober Pedy, Australia: many people live underground (made 2026-12-30; kid digs his own room, digs in a circle)
-- [ ] Green Bank, West Virginia: radio quiet zone, no cell service or microwaves near the telescope
+- [x] Green Bank, West Virginia: radio quiet zone, cell phones barely work (made 2027-01-01; kid thinks a buzz is aliens, it's his dog's broken bed heater)
 - [ ] Mackinac Island, Michigan: no cars, horses instead
 - [ ] Rabbit Hash, Kentucky: the mayor is a dog
 - [ ] Monowi, Nebraska: a town of one (never use the resident's name or story details)
