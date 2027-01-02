@@ -45,5 +45,22 @@ Skip (and check off with a note) any topic whose facts turn out to be a myth or 
 - [x] Why jeans have a tiny pocket inside the pocket (1.2M in 3 days; found 2026-12-21) - pocket watch story, verify with Levi's own history - done 2026-12-25 (told as "Why Do Jeans Have a Tiny Pocket Inside the Pocket?"; twist: older than the left back pocket, added around 1901 (Heddels says 1902); rivets returning c1947 (Levi's only), cowboys and broken-watch reasons left out: single-source or not found)
 - [x] Why old teacups had a mustache guard (Victorian mustache cup, 2.9M; found 2026-12-21) - done 2026-12-26 (told as "Why Do Some Old Teacups Have a Secret Shelf?"; inventor hedged as "probably Harvey Adams"; invention date, Adams retiring rich, mustache spoons and gas masks left out: sources disagree, single-source or war theme)
 - [x] 3 products invented for something completely different (918K, 20x, FantasticFamily) - listicle, pick 3 we haven't covered - done 2026-12-27 (high heels / lava lamp / Super Soaker; red-heel law, date men stopped wearing heels, NASA as his 1982 employer and sales totals left out: sources disagree or single-source)
-- [ ] Things that used to be luxury items (2M, 195x, Earth facts) - listicle, pick 3 fun ones (e.g. pineapples, ketchup is done so skip it)
+- [x] Things that used to be luxury items (2M, 195x, Earth facts) - listicle, pick 3 fun ones (e.g. pineapples, ketchup is done so skip it) - done 2027-01-02 (told as "Why Did People Rent Pineapples?": pineapple, celery vase, aluminum; emperor's aluminum forks hedged as "the story goes"; carrying under the arm, years to grow and exact aluminum prices left out: single-source or sources disagree)
 - [x] Who eats the most KitKats (Japan, and why) (2.2M, 9x, Nuvora) — done 2026-12-17 as "Why Japanese Students Eat KitKats Before Tests"
+
+### Added 2027-01-02 from a free web search (ideas only: nothing here is fact-checked yet, and there are no view numbers)
+- [ ] Why do crackers have little holes
+- [ ] Why is there a loose metal hook on a tape measure
+- [ ] Why do keyboards have bumps on F and J
+- [ ] Why do sneakers have an extra lace hole at the top
+- [ ] Why do backpacks have that diamond patch with two slits
+- [ ] Why are instant ramen noodles wavy
+- [ ] Why does Swiss cheese have holes
+- [ ] Why do golf balls have dimples
+- [ ] Why are tennis balls yellow (and fuzzy)
+- [ ] Why are most pencils yellow
+- [ ] Why do donuts have a hole (legend vs what is known)
+- [ ] Why do beanies have a pom-pom (several stories: check which ones hold up)
+- [ ] Why does toothpaste come out striped
+- [ ] Why are stop signs the only eight-sided sign
+- [ ] Why do cereal pieces clump together in the milk
